@@ -12,7 +12,7 @@
   const secTxt = t => t<60 ? t+"초" : Math.floor(t/60)+"분"+(t%60?" "+(t%60)+"초":"");
   const goodStr = () => P.val.map((v,i)=>v===P.sol[i]?v:0).join("");
   function logEv(a,i,d,g,extra){
-    const e={t:P.sec,a}; if(i!=null) e.i=i; if(d!=null) e.d=d; if(g) e.g=g; if(extra) Object.assign(e,extra);
+    const e={t:P.sec,a,ms:Date.now()}; if(i!=null) e.i=i; if(d!=null) e.d=d; if(g) e.g=g; if(extra) Object.assign(e,extra);
     P.log.push(e); if (P.log.length>1500) P.log.shift();
     P.last=P.sec; P.nudge=0;
   }

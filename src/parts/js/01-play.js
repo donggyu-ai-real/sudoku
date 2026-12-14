@@ -167,6 +167,7 @@
       '<button class="x" data-a="cancel">닫기</button></div></div>');
   }
   function doCheck(k){
+    if (!P._gpass && isMR() && (k==="chk"||k==="contra"||k==="fix")) return mrGate(k, k==="fix"?"틀린 숫자 지우기":k==="chk"?"틀린 게 있는지 확인":"모순 짚어주기", ()=>{ P._gpass=1; doCheck(k); P._gpass=0; });
     hideVeil();
     const w=wrongCells(), ch=n=>{ if(!P.casual){ P.used[n]=(P.used[n]||0)+1; } logEv("check",null,null,null,{k:n}); };
     if (k==="chk"){
@@ -299,7 +300,7 @@
     const g=P.val.slice(), c=basicCands(g), steps=[]; let s;
     for (let n=0;n<30;n++){ s=SV.nextStep(g,c); if(!s) break; steps.push(s); if(s.k==="hidden"||s.k==="naked") break; SV.applyStep(g,c,s); }
     if (!s){ $("steps").innerHTML='<p class="muted">이 판은 여기서 다루는 기법으로는 다음 수를 찾지 못했어요.</p>'; return; }
-    P.hints++; logEv("hint"); P.plan={steps,place:s}; P.sel=-1;
+    P.hints++; logEv("hint",s.cell,s.d,P.val.join("")); P.plan={steps,place:s}; P.sel=-1;
     $("tech").textContent=stepText(s).t;
     $("steps").innerHTML=(steps.length>1?'<p class="muted" style="margin-bottom:10px">후보를 먼저 정리해야 다음 수가 보이는 판이에요.</p>':'')+
       '<ol class="steps">'+steps.map(st=>{ const t=stepText(st); return "<li>"+t.x+'<br><span class="tag">'+t.t+"</span></li>"; }).join("")+"</ol>";
@@ -349,6 +350,12 @@
     if (P.casual){
       save(); draw();
       setTimeout(()=>{ P.fx=null; draw(); showResult(sc,false,false,null,[], true); },950);
+      return;
+    }
+    // 사람이 할 수 없을 만큼 빠르게 채운 판은 기록·격파·레이팅 어디에도 넣지 않아요
+    if (hollowGame()){
+      P.void=1; save(); draw();
+      setTimeout(()=>{ P.fx=null; draw(); if (isMR()) mrShowVoid(sc); else showResult(sc,false,false,null,[], true); },950);
       return;
     }
     const r=Object.assign({n:0,clean:0,best:0,sum:0,top:0,pts:0},rec[P.level]||{});
@@ -446,7 +453,8 @@
     return {time,acc,ind,total,grade:gradeOf(total),points:total*MULT[P.level],par,cuts,guesses};
   }
   function tipFor(sc){
-    if (sc.total>=95) return P.level<5 ? "거의 완벽해요. "+LVN[P.level+1]+" 난이도로 올라갈 때예요." : "전문가 난이도를 이 점수로 풀었다면 상위권 실력이에요.";
+    if (sc.total>=95 && isMR()) return "거의 완벽한 판이었어요.";
+    if (sc.total>=95) return P.level<5 ? "거의 완벽해요. "+LVN[P.level+1]+" 난이도로 올라갈 때예요." : "전문가 난이도를 이 점수로 풀었다면 수준급이에요.";
     const parts=[["time",sc.time/40],["acc",sc.acc/30],["ind",sc.ind/30]].sort((a,b)=>a[1]-b[1]);
     const w=parts[0][0];
     if (w==="time") return "시간이 가장 아쉬웠어요. 숫자 하나를 정해서 박스 9개를 차례로 훑는 순서를 지켜 보세요.";
@@ -515,7 +523,7 @@
     if (a.dataset.r==="new") newGame();
     if (a.dataset.r==="up") newGame(P.level+1);
     if (a.dataset.r==="close") closeResult();
-    if (a.dataset.r==="report"){ closeResult(); openReport(ST.get("lastReport",null)); }
+    if (a.dataset.r==="report"){ closeResult(); REPFROM="result"; openReport(ST.get("lastReport",null)); }
   });
 
   /* ---- 덮개 ---- */

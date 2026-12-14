@@ -149,10 +149,12 @@
     }
     say((shown?"<p>":'<p class="good">맞았어요.</p><p>')+why+"</p>");
     $("lHint").disabled=true; $("lShow").disabled=true; $("lAfter").hidden=false;
-    if (!shown && learned.indexOf(les.id)<0){ learned.push(les.id); ST.set("learned",learned); }
+    if (!shown && learned.indexOf(les.id)<0){ learned.push(les.id); ST.set("learned",learned);
+      try{ if (isMR()){ const T=TECH.find(t=>t.les===L.idx); if (T) say((shown?"<p>":'<p class="good">맞았어요.</p><p>')+why+'</p><div class="tlearn"><p class="k">초식 습득</p><p class="n sf">'+T.n+' · 입문</p><p class="m">'+T.r+josa(T.r,"을","를").slice(-1)+' 익혔어요. 시험을 통과하면 소성이에요.</p><div class="tb"><button class="btn ink" data-tl="test" data-k="'+T.k+'">초식 시험 도전</button><button class="btn" data-tl="more">예제 더 풀기</button></div></div>'); } }catch(e){} }
     if (!shown){ SFX.line(); missionEvent({type:"lesson"}); checkAch(); }
     lDraw(); toc();
   }
+  $("vLearn").addEventListener("click",e=>{ const b=e.target.closest("[data-tl]"); if(!b) return; if (b.dataset.tl==="test") mrTest(b.dataset.k); else open(L.idx,true); });
   $("lHint").onclick=lHint; $("lShow").onclick=()=>solved(true);
   $("lOther").onclick=()=>open(L.idx,true); $("lAgain").onclick=()=>open(L.idx,true);
   $("lNext").onclick=()=>{ if(L.idx<5) open(L.idx+1); else tab("Play"); };

@@ -105,8 +105,8 @@
     if (miss) out.push(["훑는 순서를 고정하세요","놓침형 막힘이 "+miss+"번 있었어요. 막히면 숫자 1부터 9까지 차례로, 박스 9개를 빠짐없이 도는 순서를 지키세요. 60초 드릴 '박스 찾기'로 이 순서를 몸에 익히면 좋아요.","박스 찾기 드릴","drill","box"]);
     if (tl && tb && tl.n>=2 && tl.d/tl.n > (tb.d/tb.n)*1.6) out.push(["행·열 기준 스캔을 추가하세요","행·열 찾기로 풀리는 수는 발견까지 평균 "+secTxt(Math.round(tl.d/tl.n))+"가 걸렸어요. 크로스해칭(평균 "+secTxt(Math.round(tb.d/tb.n))+")보다 훨씬 늦어요. 박스만 보는 습관 때문이에요. 빈칸이 3~4개 남은 행과 열을 따로 확인하는 단계를 넣으세요.","줄 찾기 드릴","drill","line"]);
     if (tn && tn.n>=1 && (tn.d/tn.n)>=40) out.push(["'하나만 남은 칸' 세기를 빠르게","이 기법이 필요한 수는 발견까지 평균 "+secTxt(Math.round(tn.d/tn.n))+"가 걸렸어요. 숫자가 6~7개 찬 행과 열이 만나는 빈칸부터 1~9를 세는 연습을 하세요.","칸 숫자 드릴","drill","naked"]);
-    if (dg && dg.av>D.avgDelay*1.6 && dg.av>=20) out.push(["숫자 "+dg.d+"부터 훑어보세요","이번 판에서 숫자 "+eul(dg.d)+" 유독 늦게 찾았어요. 다음 판은 시작하자마자 "+dg.d+"부터 박스 9개를 한 바퀴 돌아보세요. 사람마다 잘 안 보이는 숫자가 있는데, 의식적으로 먼저 보면 금방 좋아져요.",null]);
-    if (D.chainRate<.3 && D.det.length>8) out.push(["넣은 숫자 주변부터 보세요","숫자를 넣은 뒤 그 덕분에 생긴 수를 바로 이어 둔 비율이 "+Math.round(D.chainRate*100)+"%예요. 숫자 하나를 넣으면 그 칸의 행·열·박스에서 새로 풀리는 칸이 없는지 먼저 확인하세요. 상위 선수들이 가장 많이 쓰는 습관이에요.",null]);
+    if (dg && dg.av>D.avgDelay*1.6 && dg.av>=20) out.push(["이번 판은 "+dg.d+" 찾기가 가장 오래 걸렸어요","숫자 "+dg.d+"이(가) 들어갈 칸을 찾는 데 평균 "+secTxt(Math.round(dg.av))+"가 걸렸어요. 한 판 기록이라 약점이라고 단정하긴 이르고, 다음 판에서는 "+dg.d+"이(가) 들어갈 박스부터 한 번 확인해 보세요.".replace(/(\d)이\(가\)/g,(m,d)=>iga(+d)),null]);
+    if (D.chainRate<.3 && D.det.length>8) out.push(["넣은 숫자 주변부터 보세요","숫자를 넣은 뒤 그 덕분에 생긴 수를 바로 이어 둔 비율이 "+Math.round(D.chainRate*100)+"%예요. 숫자 하나를 넣으면 그 칸의 행·열·박스에서 새로 풀리는 칸이 없는지 먼저 확인하세요.",null]);
     if (careless) out.push(["넣기 전 "+(D.dir.열>=D.dir.행&&D.dir.열>=D.dir.박스?"열":D.dir.행>=D.dir.박스?"행":"박스")+" 확인","이미 있는 숫자와 겹친 실수가 "+careless+"번이에요(행 "+D.dir.행+" · 열 "+D.dir.열+" · 박스 "+D.dir.박스+")."+(D.rushed?" 그중 "+D.rushed+"번은 직전 수 이후 4초 안에 넣은 성급한 수였어요.":"")+" 숫자를 넣기 직전에 가장 자주 놓친 방향을 한 번만 더 보세요.",null]);
     if (A.guesses.length>=3) out.push(["근거 한 번 더 말해 보기","앱이 근거를 못 짚은 수가 "+A.guesses.length+"번이에요. 직접 추론했다면 문제없어요. 다만 '이 칸이어야 하는 이유'가 한 문장으로 안 나왔다면, 두 후보를 메모해 두고 다른 곳을 먼저 풀어 보세요.","포인팅 레슨","lesson","3"]);
     if (!out.length) out.push(["다음 난이도로", R.level<5 ? "이번 판은 흠잡을 데가 거의 없어요. "+LVN[R.level+1]+"에서 새 기법이 필요한 순간을 만나 보세요." : "이제 목표는 시간이에요. 기준 시간의 60% 안에 들어오면 시간 점수가 만점이에요.",null]);
@@ -146,9 +146,9 @@
     // 풀이 습관
     const habit=(v,good,txt)=>'<div class="hb"><b class="'+(good?"up":"")+'">'+v+'</b><span>'+txt+'</span></div>';
     h+='<h3>풀이 습관</h3><div class="hbs">'+
-      habit(Math.round(D.chainRate*100)+'%',D.chainRate>=.45,'<strong>연쇄 활용률</strong> 직전에 넣은 숫자 덕분에 생긴 수를 바로 이어 둔 비율. 높을수록 효율적이에요 (상위권 50% 이상)')+
+      habit(Math.round(D.chainRate*100)+'%',D.chainRate>=.45,'<strong>연쇄 활용률</strong> 직전에 넣은 숫자 덕분에 생긴 수를 바로 이어 둔 비율. 높을수록 효율적이에요')+
       habit(Math.round(D.same*100)+'%',false,'<strong>같은 숫자로 이어 두기</strong> 직전과 같은 숫자를 이어서 둔 비율. 높으면 숫자 기준으로 훑는 스타일이에요')+
-      habit(D.jump.toFixed(1)+'칸',D.jump<=3.5,'<strong>시선 이동 거리</strong> 수와 수 사이 평균 거리. 짧을수록 주변부터 이어 푸는 스타일이에요')+'</div>';
+      habit(D.jump.toFixed(1)+'칸',D.jump<=3.5,'<strong>입력 칸 사이 거리</strong> 연달아 넣은 두 칸 사이의 평균 거리. 짧을수록 주변부터 이어 푸는 스타일이에요')+'</div>';
     // 구간별 속도
     const pm=Math.max(1,...D.phases.map(p=>p.av));
     h+='<h3>구간별 속도 '+sm+'· 한 수당 평균 시간</small></h3><div class="ph">'+["초반","중반","후반"].map((n,k)=>{ const p=D.phases[k];
@@ -259,7 +259,7 @@
       (wr?'<h3>실수 분석</h3>'+wsum+'<table class="tt"><tbody>'+wr+'</tbody></table>':'')+
       '<h3>다음 판 처방</h3><ol class="adv rx">'+adv+'</ol>'+
       '<h3>풀이 다시 보기</h3><div class="rp"><div class="mini"><div class="board" id="rpB"></div></div><div><div class="ctl"><button class="btn ink" data-p="play" id="rpPlay">재생</button><button class="btn" data-p="prev" aria-label="이전 수">이전</button><button class="btn" data-p="next" aria-label="다음 수">다음</button></div><input type="range" id="rpR" min="0" value="0"><div class="now" id="rpNow"></div></div></div>'+
-      '<div class="rep-btns"><button class="btn ink" data-p="new">새 퍼즐</button><button class="btn" data-p="drill">약점 드릴 · '+DM[weakMode(A)]+'</button><button class="btn" data-p="copy">Claude에게 보낼 기록 복사</button><button class="btn" data-p="close">닫기</button><span class="copied" id="copied"></span></div>'+
+      '<div class="rep-btns"><button class="btn ink" data-p="new">새 퍼즐</button><button class="btn" data-p="drill">약점 드릴 · '+DM[weakMode(A)]+'</button><button class="btn" data-p="copy">기록 복사</button><button class="btn" data-p="close">닫기</button><span class="copied" id="copied"></span></div>'+
       '<textarea id="copyArea" hidden></textarea>';
     $("report").hidden=false;
     if (A.stalls.length){ miniCells=makeBoard($("miniB"),()=>{}); showMoment(0); }
@@ -313,7 +313,7 @@
     if (D){
       lines.push("발견 지연 평균 "+fmt(Math.round(D.avgDelay))+" · 숫자별: "+[1,2,3,4,5,6,7,8,9].map(d=>d+"="+(D.byDigit[d].n?Math.round(D.byDigit[d].av)+"초":"-")).join(" "));
       lines.push("영역별(박스1~9): "+D.byBox.map((x,b)=>(b+1)+"="+(x.n?Math.round(x.av)+"초":"-")).join(" "));
-      lines.push("연쇄 활용률 "+Math.round(D.chainRate*100)+"% · 같은 숫자 이어두기 "+Math.round(D.same*100)+"% · 평균 시선 이동 "+D.jump.toFixed(1)+"칸");
+      lines.push("연쇄 활용률 "+Math.round(D.chainRate*100)+"% · 같은 숫자 이어두기 "+Math.round(D.same*100)+"% · 입력 칸 사이 평균 거리 "+D.jump.toFixed(1)+"칸");
       lines.push("구간별 한 수당: 초반 "+Math.round(D.phases[0].av)+"초, 중반 "+Math.round(D.phases[1].av)+"초, 후반 "+Math.round(D.phases[2].av)+"초");
       lines.push("퍼즐 성격: 외길 구간 "+D.forced+"번, 평균 선택지 "+D.optAvg.toFixed(1)+"개, 필요 기법 "+JSON.stringify(D.prof.cnt));
       A.stalls.forEach(s=>lines.push("막힘 유형 "+fmt(s.from)+": "+s.kind+"(선택지 "+s.opts+"개)"));
@@ -321,7 +321,8 @@
     lines.push("이 기록을 보고 내 풀이 습관을 코치해 줘.");
     return lines.join("\n");
   }
-  function closeReport(){ stopRp(); $("report").hidden=true; }
+  let REPFROM=null;
+  function closeReport(){ stopRp(); $("report").hidden=true; if (REPFROM==="result" && P.over){ $("result").hidden=false; } REPFROM=null; }
   function weakMode(A){
     const nk=A.stalls.filter(s=>s.avail&&s.avail.k==="naked").length, ez=A.stalls.filter(s=>s.avail&&(s.avail.k==="box"||s.avail.k==="line")).length;
     const tb=A.tech.box, tl=A.tech.line;
@@ -367,14 +368,14 @@
     const a=e.target.closest("[data-p]"); if(!a) return;
     const k=a.dataset.p;
     if (k==="close") closeReport();
-    if (k==="new"){ closeReport(); tab("Play"); newGame(); }
+    if (k==="new"){ REPFROM=null; closeReport(); tab("Play"); newGame(); }
     if (k==="play") playRp();
     if (k==="prev"){ stopRp(); rpShow(Math.max(0,RP.k-1)); }
     if (k==="next"){ stopRp(); rpShow(Math.min(RP.frames.length-1,RP.k+1)); }
-    if (k==="drill"){ const m=a.dataset.x||weakMode(REP.A); closeReport(); openDrill(m); }
+    if (k==="drill"){ const m=a.dataset.x||weakMode(REP.A); REPFROM=null; closeReport(); openDrill(m); }
     if (k==="lesson"){ closeReport(); tab("Learn"); open(+a.dataset.x||0); }
     if (k==="copy"){
-      const t=reportText(), done=()=>{ $("copied").textContent="복사했어요. Claude 대화창에 붙여 넣으세요."; };
+      const t=reportText(), done=()=>{ $("copied").textContent="복사했어요."; };
       const ta=$("copyArea"); ta.hidden=false; ta.value=t; ta.select();
       let ok=false; try{ ok=document.execCommand("copy"); }catch(_){}
       if (ok){ ta.hidden=true; done(); }

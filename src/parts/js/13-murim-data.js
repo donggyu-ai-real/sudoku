@@ -11,28 +11,30 @@
   ];
   // 상대: 지역마다 셋, 마지막이 지역 주인
   const FOES=[
-    {id:"f1", l:1,n:"수련터 사범",  c:{g:"A"},                  it:"b_sash",  lk:{hat:"topknot",weapon:"staff",robe:"short"}},
-    {id:"f2", l:1,n:"떠돌이 검객",  c:{g:"A",clean:1},          it:"r_long",  lk:{hat:"torn",weapon:"sword",robe:"short"}},
-    {id:"f3", l:1,n:"은거한 고수",  c:{g:"S"},                  it:"s_long",  lk:{hat:"none",weapon:"none",robe:"long",build:"old"}},
-    {id:"f4", l:2,n:"외팔 검객",    c:{g:"A"},                  it:"h_black", lk:{hat:"torn",weapon:"sword",robe:"long",oneArm:1}},
-    {id:"f5", l:2,n:"검은 삿갓",    c:{g:"A",clean:1},          it:"b_jade",  lk:{hat:"black",weapon:"sword",robe:"long"}, need:c=>c.naked>=2},
+    {id:"f1", l:1,n:"수련터 사범",  c:{g:"A"},                  it:"r_long",  lk:{hat:"topknot",weapon:"staff",robe:"short"}},
+    {id:"f2", l:1,n:"떠돌이 검객",  c:{g:"A",clean:1},          it:"h_black",  lk:{hat:"torn",weapon:"sword",robe:"short"}},
+    {id:"f3", l:1,n:"은거한 고수",  c:{g:"S"},                  it:"b_sash",  lk:{hat:"none",weapon:"none",robe:"long",build:"old"}},
+    {id:"f4", l:2,n:"외팔 검객",    c:{g:"A"},                  it:"r_layer", lk:{hat:"torn",weapon:"sword",robe:"long",oneArm:1}},
+    {id:"f5", l:2,n:"검은 삿갓",    c:{g:"A",clean:1},          it:"h_veil",  lk:{hat:"black",weapon:"sword",robe:"long"}, need:c=>c.naked>=2},
     {id:"f6", l:2,n:"나루의 주인",  c:{g:"S"},                  it:"r_red",   lk:{hat:"none",weapon:"blade",robe:"long",build:"big"}},
-    {id:"f7", l:3,n:"추적자",       c:{g:"A"},                  it:"h_bamboo",lk:{hat:"none",weapon:"short",robe:"short"}},
+    {id:"f7", l:3,n:"추적자",       c:{g:"A"},                  it:"s_long",lk:{hat:"none",weapon:"short",robe:"short"}},
     {id:"f8", l:3,n:"쌍검객",       c:{g:"A",solo:1},           it:"s_twin",  lk:{hat:"torn",weapon:"twin",robe:"long"}, need:c=>c.naked>=5},
-    {id:"f9", l:3,n:"죽림의 검객",  c:{g:"S"},                  it:"r_layer", lk:{hat:"bamboo",weapon:"long",robe:"layer"}},
+    {id:"f9", l:3,n:"죽림의 검객",  c:{g:"S"},                  it:"h_bamboo", lk:{hat:"bamboo",weapon:"long",robe:"layer"}},
     {id:"f10",l:4,n:"설산의 문지기",c:{g:"A"},                  it:"b_knot",  lk:{hat:"none",weapon:"spear",robe:"long",build:"big"}},
     {id:"f11",l:4,n:"백발 검객",    c:{g:"A",clean:1},          it:"s_dark",  lk:{hat:"none",weapon:"long",robe:"long",build:"old"}, need:c=>c.pair>=1},
-    {id:"f12",l:4,n:"설산의 주인",  c:{g:"S"},                  it:"h_veil",  lk:{hat:"veil",weapon:"sword",robe:"layer"}, need:c=>c.pointing>=2},
+    {id:"f12",l:4,n:"설산의 주인",  c:{g:"S"},                  it:"b_jade",  lk:{hat:"veil",weapon:"sword",robe:"layer"}, need:c=>c.pointing>=2},
     {id:"f13",l:5,n:"호위무사",     c:{g:"A"},                  it:"s_plain", lk:{hat:"heuk",weapon:"blade",robe:"long",build:"big"}},
     {id:"f14",l:5,n:"대장로",       c:{g:"A",solo:1},           it:"h_heuk",  lk:{hat:"none",weapon:"staff",robe:"long",build:"old"}},
     {id:"f15",l:5,n:"무림맹주",     c:{g:"S"},                  it:"r_plain", lk:{hat:"crown",weapon:"none",robe:"plain"}}
   ];
+  const FOED={"f1": "크로스해칭만으로 끝까지 풀리는 판이에요.", "f2": "실수 없이 마무리하는 연습이에요. 스스로 고친 오답은 괜찮아요.", "f3": "쉬움을 기준 시간 안에 깔끔하게 끝내야 해요.", "f4": "하나만 남은 칸이 처음 섞여 나와요.", "f5": "하나만 남은 칸이 두 번 이상 필요해요. 넣기 전에 한 번 더 확인하세요.", "f6": "보통 기법을 고르게 써야 하는 종합 시험이에요.", "f7": "단서가 적어 행·열 찾기를 자주 섞어야 해요.", "f8": "하나만 남은 칸이 다섯 번 이상 나와요. 도움 없이 끝내야 해요.", "f9": "어려움을 S로 끝내야 하는 지역 시험이에요.", "f10": "후보 정리 기법이 처음 필요해요.", "f11": "네이키드 페어가 꼭 필요한 판이에요.", "f12": "포인팅이 두 번 이상 필요한 판이에요.", "f13": "X-Wing이 필요한 판이에요.", "f14": "도움 없이 X-Wing까지 직접 찾아야 해요.", "f15": "전문가를 S로 끝내야 해요."};
   const ITEMS={
-    h_torn:{s:"hat",n:"해진 삿갓",v:"torn"},  h_black:{s:"hat",n:"검은 삿갓",v:"black"}, h_bamboo:{s:"hat",n:"죽립",v:"bamboo"}, h_veil:{s:"hat",n:"면사 삿갓",v:"veil"}, h_heuk:{s:"hat",n:"흑립",v:"heuk"},
-    r_short:{s:"robe",n:"해진 단의",v:"short"}, r_long:{s:"robe",n:"낡은 장포",v:"long"}, r_red:{s:"robe",n:"붉은 안감 장포",v:"red"}, r_layer:{s:"robe",n:"겹옷",v:"layer"}, r_plain:{s:"robe",n:"무명 장포",v:"plain"},
+    h_torn:{s:"hat",n:"해진 삿갓",v:"torn"},  h_black:{s:"hat",n:"넓은 삿갓",v:"black"}, h_bamboo:{s:"hat",n:"죽립",v:"bamboo"}, h_veil:{s:"hat",n:"면사 삿갓",v:"veil"}, h_heuk:{s:"hat",n:"흑립",v:"heuk"},
+    r_short:{s:"robe",n:"해진 단의",v:"short"}, r_long:{s:"robe",n:"낡은 장포",v:"long"}, r_red:{s:"robe",n:"붉은 안감 장포",v:"red"}, r_layer:{s:"robe",n:"어깨 겉옷",v:"layer"}, r_plain:{s:"robe",n:"무명 장포",v:"plain"},
     s_iron:{s:"sword",n:"낡은 철검",v:"iron"}, s_long:{s:"sword",n:"곧은 장검",v:"long"}, s_twin:{s:"sword",n:"쌍검",v:"twin"}, s_dark:{s:"sword",n:"묵검",v:"dark"}, s_plain:{s:"sword",n:"무명검",v:"plain"},
-    b_none:{s:"belt",n:"없음",v:"none"}, b_sash:{s:"belt",n:"무명 허리끈",v:"sash"}, b_jade:{s:"belt",n:"옥패",v:"jade"}, b_knot:{s:"belt",n:"흰 매듭",v:"knot"}
+    b_none:{s:"belt",n:"없음",v:"none"}, b_sash:{s:"belt",n:"붉은 허리끈",v:"sash"}, b_jade:{s:"belt",n:"옥패",v:"jade"}, b_knot:{s:"belt",n:"흰 매듭",v:"knot"}
   };
+  FOES.forEach(f=>f.d=FOED[f.id]);
   const SLOTS=[["hat","삿갓"],["robe","장포"],["sword","검"],["belt","허리"]];
   const SEALN=["미격파","격파","S 격파","완승"];
   const MR_RANKS=[
@@ -79,7 +81,7 @@
     for (const f of FOES) if (foeOpen(f) && !seal(f.id)) return f;
     return FOES[FOES.length-1];
   }
-  const condText=(f,short)=>(short?"":LVN[f.l]+" · ")+(f.c.g==="S"?"S등급":"A등급 이상")+(f.c.clean?" · 오답 없이":"")+(f.c.solo?" · 도움 없이":"");
+  const condText=(f,short)=>(short?"":LVN[f.l]+" · ")+(f.c.g==="S"?"S등급":"A등급 이상")+(f.c.clean?" · 제출 오답 없이":"")+(f.c.solo?" · 도움 없이":"");
   const mrNg = y => { y=Math.round(y); const g=Math.floor(y/60), r=y%60; return g? g+"갑자"+(r?" "+r+"년":"") : r+"년"; };
   const dayKey=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
   const dayAdd=(s,n)=>{ const d=new Date(s+"T12:00:00"); d.setDate(d.getDate()+n); return dayKey(d); };
@@ -99,13 +101,32 @@
     const gOk = f.c.g==="S" ? sc.grade==="S" : (sc.grade==="A"||sc.grade==="S");
     return gOk && (!f.c.clean || g.clean) && (!f.c.solo || sc.ind===30);
   }
-  function condGap(f,sc,g){ // 왜 졌는지 한 줄
-    const out=[];
-    if (f.c.g==="S" && sc.grade!=="S") out.push("S등급까지 "+(95-sc.total)+"점");
-    if (f.c.g==="A" && sc.grade!=="A" && sc.grade!=="S") out.push("A등급까지 "+(85-sc.total)+"점");
-    if (f.c.clean && !g.clean) out.push("오답 "+(g.mis)+"개");
-    if (f.c.solo && sc.ind<30) out.push("도움 기능 사용");
-    return out.join(" · ");
+  // 조건 항목별 결과 (결과 화면의 ✓/✕)
+  function condList(f,sc,g){
+    const need=f.c.g==="S"?95:85, out=[];
+    out.push({t:f.c.g==="S"?"S등급 (95점 이상)":"A등급 이상 (85점 이상)", ok:sc.total>=need, v:sc.total+"점 "+sc.grade+(sc.total<need?" · "+(need-sc.total)+"점 모자람":"")});
+    if (f.c.clean) out.push({t:"제출 오답 없이", ok:g.clean, v:g.clean?(g.fixed?"고친 오답 "+g.fixed+"개는 괜찮아요":"없음"):"제출 오답 "+g.rev+"개"});
+    if (f.c.solo) out.push({t:"도움 없이", ok:sc.ind===30, v:sc.ind===30?"없음":sc.cuts.filter(c=>!/^오답/.test(c)).join(", ")});
+    return out;
+  }
+  function condGap(f,sc,g){ return condList(f,sc,g).filter(c=>!c.ok).map(c=>c.t+" · "+c.v).join(" / "); }
+  // 입력이 사람이 할 수 없을 만큼 빠른 판 (애매하면 인정)
+  function hollowGame(){
+    const ms=(P.log||[]).filter(e=>(e.a==="place"||e.a==="enter"||e.a==="wrong")&&e.ms).map(e=>e.ms);
+    if (ms.length<15) return false;
+    let fast=0; for (let k=1;k<ms.length;k++) if (ms[k]-ms[k-1]<600) fast++;
+    return fast/(ms.length-1)>=.8 && P.sec<parNow()*.25;
+  }
+  function moveMedian(){
+    const ms=(P.log||[]).filter(e=>(e.a==="place"||e.a==="enter")&&e.ms).map(e=>e.ms), d=[];
+    for (let k=1;k<ms.length;k++) d.push((ms[k]-ms[k-1])/1000);
+    d.sort((a,b)=>a-b); return d.length?d[(d.length/2)|0]:0;
+  }
+  // 그 판 상태에서 i칸의 d가 싱글로 확정되나
+  function singleAt(g,i,d){
+    const c=basicCands(g); if (g[i]||!(c[i]&(1<<d))) return false;
+    if (SV.pc(c[i])===1) return true;
+    return [UNITS[ROW(i)],UNITS[9+COL(i)],UNITS[18+BOX(i)]].some(u=>u.cells.filter(j=>!g[j]&&(c[j]&(1<<d))).length===1);
   }
   function mrRankCan(){
     let r=0;
@@ -147,50 +168,77 @@
     const L=P.level, f=MRX.foe && MRX.foe.l===L ? MRX.foe : null;
     const before={ng:MR.ng,rank:MR.rank,seal:f?seal(f.id):0};
     let A=null, D=null; try{ A=analyze(R); D=deepAnalyze(R,A); }catch(e){}
-    const places=A?A.places:[], med=(()=>{ const s=places.map(m=>m.dt).sort((a,b)=>a-b); return s.length?s[(s.length/2)|0]:0; })();
-    const g={l:L,ts:Date.now(),s:sc.total,g:sc.grade,t:P.sec,mv:+(med||0).toFixed(1),clean:(P.mis||0)===0&&(P.rev||0)===0,solo:sc.ind===30,ch:D?+D.chainRate.toFixed(2):0,mis:Math.max(P.mis||0,P.rev||0),foe:f?f.id:""};
-    const hollow = med<1 && P.sec<PAR[L]*.2;   // 숫자만 빠르게 채운 판
+    const rev=P.rev||0, mis=P.mis||0;
+    const g={l:L,ts:Date.now(),s:sc.total,g:sc.grade,t:P.sec,mv:+moveMedian().toFixed(1),clean:rev===0,flawless:mis===0,rev,fixed:Math.max(0,mis-rev),solo:sc.ind===30,ch:D?+D.chainRate.toFixed(2):0,foe:f?f.id:""};
     const shieldUsed=mrMarkDay();
     const today=todayStr(), firstToday = MR.dayFirst!==today;
-    // 내공
-    let gain=0; const parts=[];
-    if (!hollow){
-      gain+=10; parts.push(["완주",10]);
-      const perf=Math.round(sc.total/10); if (perf){ gain+=perf; parts.push(["성과",perf]); }
-      if (firstToday){ gain+=5; parts.push(["오늘 첫 완주",5]); MR.dayFirst=today; }
-    }
+    let gain=10; const parts=[["완주",10]];
+    const perf=Math.round(sc.total/10); if (perf){ gain+=perf; parts.push(["성과",perf]); }
+    if (firstToday){ gain+=5; parts.push(["오늘 첫 완주",5]); MR.dayFirst=today; }
     // 상대
-    let win=false, first=false, newSeal=0, item=null, opened=null;
+    let win=false, first=false, newSeal=0, item=null, opened=null, tries=0, from=null, conds=null;
     if (f){
       const st=MR.f[f.id]||{s:0,n:0,best:0};
-      st.n++; if (sc.total>st.best) st.best=sc.total;
-      win=condMet(f,sc,g);
+      st.n++; tries=st.n; st.first=st.first||today;
+      st.hist=(st.hist||[]).concat(sc.total).slice(-10); from=st.hist[0];
+      if (sc.total>st.best) st.best=sc.total;
+      conds=condList(f,sc,g); win=conds.every(c=>c.ok);
       if (win){
-        newSeal = sc.grade==="S" ? (g.clean&&sc.ind===30?3:2) : 1;
-        if (!st.s){ first=true; st.at=today; item=f.it; if (MR.inv.indexOf(f.it)<0) MR.inv.push(f.it); if(!hollow){ gain+=10; parts.push(["첫 격파",10]); }
+        newSeal = sc.grade==="S" ? (g.flawless&&sc.ind===30?3:2) : 1;
+        if (!st.s){ first=true; st.at=today; st.winAt=st.n; item=f.it; if (MR.inv.indexOf(f.it)<0) MR.inv.push(f.it); gain+=10; parts.push(["첫 격파",10]);
           const rf=regFoes(f.l); if (f===rf[2] && f.l<5) opened=f.l+1; MR.sel=""; }
         if (newSeal>st.s) st.s=newSeal; else newSeal=0;
       } else st.lose=(st.lose||0)+1;
       MR.f[f.id]=st;
     }
+    // 난이도별 첫 S
+    MR.firstS=MR.firstS||{}; let firstS=null;
+    if (sc.grade==="S" && !MR.firstS[L]){
+      const prev=MR.games.filter(x=>x.l===L), avg=a=>a.length?Math.round(a.reduce((s,x)=>s+x.t,0)/a.length):0;
+      const old=prev.slice(-5), rec5=[g].concat(prev.slice(0,4));
+      firstS={l:L,at:today,s:sc.total,n:prev.length+1,days:prev.length?Math.round((Date.now()-prev[prev.length-1].ts)/864e5):0,
+        best0:prev.length?Math.max(...prev.map(x=>x.s)):null,t0:prev.length>=5?avg(old):null,t1:prev.length>=5?avg(rec5):null};
+      MR.firstS[L]={at:today,s:sc.total,n:firstS.n};
+    }
     MR.ng+=gain; MR.n++;
-    // 기록
     MR.games.unshift(g); MR.games=MR.games.slice(0,120);
-    // 결정적인 순간 (가장 길게 멈춘 곳에서 놓친 수)
-    let key=null;
+    // 결정적인 순간: 진 원인에 따라
+    let key=null, cause=null, extra=null;
+    const log=R.log||[];
+    if (f && !win){
+      const bad=conds.filter(c=>!c.ok).map(c=>c.t);
+      if (bad.some(t=>/오답/.test(t)) || (bad.length && sc.acc<30 && sc.acc<=sc.ind)) cause="wrong";
+      else if (bad.some(t=>/도움/.test(t)) || (sc.ind<30 && (30-sc.ind)>=(40-sc.time))) cause="help";
+      else cause="stall";
+    }
+    const mk=(gs,cell,d,k,via,at,dur,why,mark,wd)=>({g:gs,sol:R.sol,cell,d,k,via:via||[],l:L,at,dur,ts:Date.now(),done:0,why,mark,wd});
+    if (cause==="wrong"){
+      const revAt=(log.find(e=>e.a==="check"&&(e.k==="full"||e.k==="fix"))||{}).t;
+      const ws=log.filter(e=>e.a==="wrong"&&e.g&&(revAt==null||e.t<=revAt)).filter(e=>!log.some(x=>x!==e&&x.i===e.i&&(x.a==="place"||x.a==="enter"||x.a==="erase")&&x.t>=e.t&&(revAt==null||x.t<revAt)&&log.indexOf(x)>log.indexOf(e)));
+      const e=ws[0]||log.find(x=>x.a==="wrong"&&x.g);
+      if (e){ const gs=parse(e.g), m=firstMove(gs.slice()), right=+R.sol[e.i];
+        const det=singleAt(gs,e.i,right);
+        key=mk(e.g,m&&m.step?m.step.cell:e.i,m&&m.step?m.step.d:right,m?m.k:"box",m&&m.via,e.t,0,"wrong",e.i,e.d);
+        key.det=det; key.right=right; }
+    }
+    if (cause==="help"){
+      const e=log.find(x=>x.a==="hint"&&x.g) ;
+      if (e){ const gs=parse(e.g), m=firstMove(gs.slice()); key=mk(e.g.replace(/./g,(ch,k)=>ch!=="0"&&+ch!==+R.sol[k]?"0":ch),e.i!=null?e.i:(m&&m.step.cell),e.d!=null?e.d:(m&&m.step.d),m?m.k:"box",m&&m.via,e.t,0,"help"); }
+    }
     if (A){
-      const st=A.stalls.filter(s=>s.avail&&s.avail.step).sort((a,b)=>b.dur-a.dur);
-      st.slice(0,2).forEach((s,k)=>{
-        const it={g:s.g.join(""),sol:R.sol,cell:s.avail.step.cell,d:s.avail.step.d,k:s.avail.k,via:s.avail.via||[],l:L,at:s.from,dur:Math.round(s.dur),ts:Date.now(),done:0};
-        MR.miss.unshift(it); if(!k) key=it;
-      });
+      // 메모를 계속 하던 구간은 "후보 정리 중"으로 보고 뒤로 미룸
+      const memo=s=>log.filter(e=>e.a==="note"&&e.t>s.from&&e.t<=s.to).length>=3;
+      const st=A.stalls.filter(s=>s.avail&&s.avail.step).sort((a,b)=>(memo(a)-memo(b))||(b.dur-a.dur));
+      const s0=st[0];
+      if (s0){ const it=mk(s0.g.join(""),s0.avail.step.cell,s0.avail.step.d,s0.avail.k,s0.avail.via,s0.from,Math.round(s0.dur),"stall"); it.memo=memo(s0);
+        if (!key && (cause==="stall"||!cause)) key=it; else extra=it; }
+      if (key) MR.miss.unshift(key); if (extra) MR.miss.unshift(extra);
       MR.miss=MR.miss.slice(0,30);
-      // 완성 단계: 실전에서 도움 없이 그 기법이 필요한 수를 둔 횟수
       if (sc.ind===30){ const mv=mrMoves(A); Object.entries(mv).forEach(([k,n])=>{ const t=MR.tech[k]=MR.tech[k]||{}; t.real=(t.real||0)+n; }); }
     }
     const nr=mrRankCan(), rankUp = nr>MR.rank ? {from:MR.rank,to:nr} : null; if (rankUp) MR.rank=nr;
     mrSave();
-    return {L,f,gain,parts,hollow,before,win,first,newSeal,item,opened,rankUp,shieldUsed,key,game:g,A};
+    return {L,f,gain,parts,before,win,first,newSeal,item,opened,rankUp,shieldUsed,key,extra,cause,conds,tries,from,firstS,game:g,A};
   }
   // 초식 단계
   function techLv(k){

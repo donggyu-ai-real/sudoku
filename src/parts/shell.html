@@ -44,7 +44,7 @@
   <section id="vPlay" class="play" hidden>
     <div>
       <div class="bar">
-        <button class="mrback" id="mrBack" aria-label="강호로"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3 5 8l5 5"/></svg>강호</button>        <div class="lv" id="lv">
+        <button class="mrback" id="mrBack" aria-label="홈으로"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3 5 8l5 5"/></svg>홈</button>        <div class="lv" id="lv">
           <button data-l="1">쉬움</button><button data-l="2">보통</button><button data-l="3">어려움</button><button data-l="4">고급</button><button data-l="5">전문가</button>
         </div>
         <div class="clock">
@@ -152,7 +152,7 @@
 
   <!-- 드릴 -->
   <section id="vDrill" class="play" hidden>
-    <div class="mrtitle" style="grid-column:1/-1"><button class="mrback2" onclick="document.getElementById('tTrain').click()">훈련</button><b>60초 훈련</b></div>
+    <div class="mrtitle" style="grid-column:1/-1"><button class="mrback2" onclick="document.getElementById('tTrain').click()">훈련</button><b id="dTitle">60초 훈련</b></div>
     <div>
       <div class="bar">
         <div class="lv" id="dMode">
@@ -167,7 +167,7 @@
       <p class="dq" id="dQ"></p>
       <div class="keys" id="dKeys" hidden></div>
     </div>
-    <aside class="side">
+    <aside class="side dside">
       <div class="card panel">
         <h3>60초 스피드 드릴</h3>
         <p class="muted">판 전체를 풀지 않고, 한 수만 빠르게 찾는 훈련이에요. 60초 동안 몇 개를 맞히는지 재요. 틀리면 2초가 줄고 콤보가 끊겨요.</p>
@@ -210,6 +210,7 @@
     <button data-t="Rec"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 20 V13 M10 20 V7 M16 20 V10 M2 20 H22"/></svg></span>기록</button>
   </nav>
   <div id="mrSheet" hidden></div>
+  <button id="mrResBack" class="mrresback" hidden>결과 보기</button>
   <div id="mrVs" class="mrvs" hidden></div>
   <canvas id="mrInk" hidden></canvas>
   <div id="mrEnter"></div>
@@ -220,7 +221,7 @@
   <div class="boss" id="boss" hidden></div>
   <div class="promo" id="promo" hidden></div>
   <div class="toasts" id="toasts" aria-live="polite"></div>
-  <p class="ver">v32</p>
+  <p class="ver">v33</p>
 </div>
 
 <script>

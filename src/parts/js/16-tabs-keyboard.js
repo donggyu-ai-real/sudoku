@@ -1,7 +1,7 @@
   /* ================= 탭·키보드 ================= */
   function tab(w){
     closeSheet();
-    if (w!=="Drill") D.test=null;
+    if (w!=="Drill"){ D.test=null; document.body.classList.remove("dtest"); if ($("dTitle")) $("dTitle").textContent="60초 훈련"; }
     ["Home","Play","Learn","Drill","Rec","Hero","Train","Quiz"].forEach(k=>{ $("v"+k).hidden = k!==w; $("t"+k).classList.toggle("on",k===w); });
     const nv={Learn:"Train",Drill:"Train",Quiz:"Train"}[w]||w;
     document.querySelectorAll("#mnav button").forEach(b=>b.classList.toggle("on",b.dataset.t===nv));

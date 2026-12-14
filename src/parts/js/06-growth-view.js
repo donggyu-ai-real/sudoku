@@ -111,7 +111,7 @@
     let head='<div class="gx-head">'+emblem(t.i,84)+'<div><h2>나의 성장</h2><p>'+
       (d>0 ? '첫 판 레이팅 '+first+'에서 지금 '+RT.r+'까지 <b style="color:var(--ink)">'+d+'점</b> 올랐어요.' : '지금 레이팅은 '+RT.r+'이에요.')+
       (promos.length ? ' 그동안 '+promos.join(" → ")+'으로 승급했어요.' : '')+
-      (prev&&cur ? ' 가장 많이 큰 능력은 <b style="color:var(--ink)">'+SKN[cur.map((v,k)=>v-prev[k]).reduce((bi,v,k,a)=>v>a[bi]?k:bi,0)]+'</b>이에요.' : '')+'</p></div></div>';
+      (prev&&cur ? ' 가장 많이 오른 능력: <b style="color:var(--ink)">'+SKN[cur.map((v,k)=>v-prev[k]).reduce((bi,v,k,a)=>v>a[bi]?k:bi,0)]+'</b>' : '')+'</p></div></div>';
     let nums='<div class="gx-nums"><div><b style="color:'+t.col+'">'+RT.r+'</b><span>지금 · '+t.name+'</span></div>'+
       '<div><b class="'+(d>=0?"up":"down")+'">'+sg(d)+'</b><span>첫 판 대비</span></div>'+
       '<div><b>'+(wd==null?"–":'<span class="'+(wd>=0?"up":"down")+'">'+sg(wd)+'</span>')+'</b><span>최근 7일</span></div>'+

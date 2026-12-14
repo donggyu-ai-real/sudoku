@@ -22,20 +22,28 @@
   function sheetClose(id){ $(id).hidden=true; }
 
   /* ---- 홈 ---- */
+  function foeRecord(f){
+    const st=MR.f[f.id]||{}; if (!st.n) return "";
+    const h=st.hist||[], need=f.c.g==="S"?95:85;
+    if (!st.s){ const best=st.best||0; return st.n+"전 "+st.n+"패 · 최고 "+best+"점"+(best<need?" · 격파까지 "+(need-best)+"점":"")+(h.length>1?'<span class="trend">'+h.slice(-6).join(" → ")+'</span>':''); }
+    return (st.winAt?st.winAt+"번째 도전에 격파":"격파")+" · 최고 "+(st.best||0)+"점";
+  }
   function mrHome(){
     const v=$("vHome");
     if (!v.querySelector(".mrhub")){ v.innerHTML='<div class="mrhub"><canvas class="mrsc"></canvas><div class="mrvig"></div><div class="mrhud"></div></div>'; HUB=mrScene(v.querySelector(".mrsc"),"hub"); }
-    const ip=inProgress(), f = ip && MRX.foe ? MRX.foe : mrCurFoe(), st=MR.f[f.id]||{}, sl=st.s||0, k=regFoes(f.l).indexOf(f)+1;
+    const ip=inProgress(), f = ip && MRX.foe ? MRX.foe : mrCurFoe(), st=MR.f[f.id]||{}, sl=st.s||0;
     HUB.set({region:f.l,rank:MR.rank,me:lookOfMe(),foe:f.lk}); HUB.start();
     mrShieldRefill(); const streak=mrStreak();
     const it=ITEMS[f.it];
+    const seals=regFoes(f.l).map(x=>'<i class="'+(x===f?"cur ":"")+(seal(x.id)?"won":"")+'" title="'+x.n+'"></i>').join("");
     const reward = !sl ? '<p class="rw"><span>격파 보상</span><b>'+it.n+'</b></p>'
-      : '<p class="rw">'+SEALI(sl,18)+'<span>'+SEALN[sl]+(sl<3?' · 다음 인장: '+(sl===1?"S등급":"S등급 · 오답·도움 없이"):'')+'</span>'+(st.best?'<span class="bst">최고 '+st.best+'</span>':'')+'</p>';
+      : '<p class="rw">'+SEALI(sl,18)+'<span>'+SEALN[sl]+(sl<3?' · 다음 인장: '+(sl===1?"S등급":"S등급 · 실수·도움 없이"):'')+'</span></p>';
+    const rcd=foeRecord(f);
     v.querySelector(".mrhud").innerHTML=
       '<div class="mtop"><button class="me" data-m="hero">'+SEAL(MR_RANKS[MR.rank].n)+'<b class="sf">'+bxEsc(MR.name||"이름 없는 검객")+'</b></button>'+
-        '<div class="mtr"><button class="pill" data-m="days">'+ICON.fire+(streak?'<b>'+streak+'</b>일':'오늘 첫 판')+'</button><button class="gear" data-m="set" aria-label="설정">'+ICON.gear+'</button></div></div>'+
-      '<p class="mreg">'+MR_REG[f.l].n+' <span>'+k+' / 3</span></p>'+
-      '<div class="mfoe"><p class="n sf">'+f.n+'</p><p class="c">'+condText(f)+'</p>'+reward+'</div>'+
+        '<div class="mtr"><button class="pill" data-m="days">'+ICON.fire+(streak?'<b>'+streak+'</b>':'0')+'</button><button class="gear" data-m="set" aria-label="설정">'+ICON.gear+'</button></div></div>'+
+      '<div class="mreg"><span>'+MR_REG[f.l].n+'</span><span class="rs">'+seals+'</span></div>'+
+      '<div class="mfoe"><p class="n sf">'+f.n+'</p><p class="c">'+condText(f)+'</p>'+(f.d?'<p class="fd">'+f.d+'</p>':'')+(rcd?'<p class="rcd">'+rcd+'</p>':'')+reward+'</div>'+
       '<div class="mainb"><button class="brush" data-m="go">'+mrBrush()+'<span class="t"><b>'+(ip?"이어하기":"비무 시작")+'</b>'+(ip?'<small>'+fmt(P.sec)+'</small>':'')+'</span></button></div>'+
       '<div class="msub"><button data-m="map">상대 변경</button><i></i><button data-m="free">자유 연습</button></div>';
   }
@@ -68,14 +76,22 @@
     const cur=mrCurFoe();
     let h='<div class="mrsh-h"><b class="sf">상대 고르기</b><button data-x>닫기</button></div>';
     for (let l=1;l<=5;l++){
-      const op=regOpen(l), ms=masteryOf(l);
-      h+='<div class="mrgn'+(op?"":" lock")+'"><p class="rh"><b class="sf">'+(op?MR_REG[l].n:"닫힌 곳")+'</b><span>'+LVN[l]+'</span>'+(op&&regDone(l)?'<em>숙달 S '+ms.s+' / 10</em>':'')+'</p>';
-      regFoes(l).forEach(f=>{ const fo=foeOpen(f), s=seal(f.id), st=MR.f[f.id]||{};
-        h+='<button class="mfo'+(f===cur?" on":"")+'" data-f="'+f.id+'"'+(fo?"":" disabled")+'>'+SEALI(s)+'<span><b>'+(fo?f.n:"???")+'</b><small>'+(fo?condText(f,1):"앞 상대를 꺾으면 나와요")+'</small></span><em>'+(s?(st.best?"최고 "+st.best:""):fo?"보상 · "+ITEMS[f.it].n:"")+'</em></button>'; });
+      const op=regOpen(l), done=regDone(l), ms=masteryOf(l);
+      if (!op){
+        if (l===1||regOpen(l-1)) h+='<div class="mrgn next"><p class="rh"><b class="sf">'+MR_REG[l].n+'</b><span>'+LVN[l]+'</span><em>'+regFoes(l-1)[2].n+'을(를) 꺾으면 열려요</em></p></div>'.replace("을(를)",josa(regFoes(l-1)[2].n,"을","를").slice(-1));
+        else h+='<div class="mrgn far"><p class="rh"><b class="sf">'+MR_REG[l].n+'</b><span>'+LVN[l]+'</span></p></div>';
+        continue;
+      }
+      const openRow=!done || l===cur.l;
+      h+='<div class="mrgn'+(openRow?"":" done")+'"><p class="rh"><b class="sf">'+MR_REG[l].n+'</b><span>'+LVN[l]+'</span><em>'+(done?masteryTxt(l):regBeaten(l)+" / 3 격파")+'</em>'+(openRow?'':'<span class="ss">'+regFoes(l).map(x=>SEALI(seal(x.id),16)).join("")+'</span>')+'</p>';
+      if (openRow || l===cur.l) regFoes(l).forEach(f=>{ const fo=foeOpen(f), s=seal(f.id);
+        h+='<button class="mfo'+(f===cur?" on":"")+(fo?"":" wait")+'" data-f="'+f.id+'"'+(fo?"":" disabled")+'>'+SEALI(s)+'<span><b>'+f.n+'</b><small>'+condText(f,1)+(fo&&foeRecord(f)?' · '+foeRecord(f).replace(/<span.*$/,''):'')+'</small></span><em>'+(s?SEALN[s]:fo?"보상 · "+ITEMS[f.it].n:"차례 대기")+'</em></button>'; });
+      else h+='<button class="mrgn-open" data-open="'+l+'">상대 보기</button>';
       h+='</div>';
     }
     sheet("mrSheet",h);
   }
+  function masteryTxt(l){ const m=masteryOf(l); return m.n<10 ? "최근 "+m.n+"판 중 S "+m.s+"회 · 숙달 조건 최근 10판 중 S 7회" : "최근 10판 중 S "+m.s+"회"+(m.s>=7?" · 숙달":" · 숙달까지 "+(7-m.s)+"회"); }
   function mrFree(){
     let h='<div class="mrsh-h"><b class="sf">자유 연습</b><button data-x>닫기</button></div><p class="mrnote">기록·내공·상대에 반영되지 않아요. 도움 기능(틀린 숫자 표시, 후보 채우기 등)을 마음껏 쓸 수 있어요.</p><div class="mlvl">'+
       [1,2,3,4,5].map(l=>'<button data-free="'+l+'">'+LVN[l]+'</button>').join("")+'</div>';
@@ -103,6 +119,7 @@
   $("mrSheet").addEventListener("click",e=>{
     if (e.target===$("mrSheet") || e.target.closest("[data-x]")) return sheetClose("mrSheet");
     const f=e.target.closest("[data-f]"); if (f){ MR.sel=f.dataset.f; mrSave(); sheetClose("mrSheet"); mrHome(); return; }
+    const op=e.target.closest("[data-open]"); if (op){ const l=+op.dataset.open, f2=regFoes(l).find(x=>foeOpen(x)&&!seal(x.id))||regFoes(l)[0]; MR.sel=f2.id; mrSave(); mrMap(); return; }
     const fr=e.target.closest("[data-free]"); if (fr){ sheetClose("mrSheet"); MRX.free=true; MRX.foe=null; tab("Play"); newGame(+fr.dataset.free); return; }
     const h=e.target.closest("[data-h]"); if (h && h.dataset.h.indexOf("sy")===0) return syClick(h.dataset.h);
   });
@@ -163,6 +180,7 @@
     const le=e.target.closest("[data-les]"); if (le){ tab("Learn"); open(+le.dataset.les); return; }
     const te=e.target.closest("[data-test]"); if (te){ mrTest(te.dataset.test); return; }
   }
+  $("mrSheet").addEventListener("click",e=>{ const t=e.target.closest("[data-tgo]"); if (t) mrTest(t.dataset.tgo,true); });
   $("mrSheet").addEventListener("click",e=>{ const q=e.target.closest("[data-eq]"); if(!q) return; const k=q.dataset.eq; MR.eq[ITEMS[k].s]=k; mrSave(); sheetClose("mrSheet"); mrHero(); });
 
   /* ---- 훈련 ---- */
@@ -204,12 +222,18 @@
   function qShow(){
     const Q=MRX.quiz, it=Q.items[Q.i]; if (!it){ return; }
     const g=parse(it.g), cls={}; if (Q.sel>=0) cls[Q.sel]="sel";
+    if (it.mark!=null && !Q.okAt) cls[it.mark]=(cls[it.mark]?cls[it.mark]+" ":"")+"markx";
     if (Q.reveal){ cls[it.cell]="tgt ring"; }
     const notes = it.adv ? basicCands(g) : null;
     if (Q.okAt!=null){ g[Q.okAt[0]]=Q.okAt[1]; cls[Q.okAt[0]]="tgt"; }
     drawBoard(qCells,{g,given:parse(it.g),notes,cls});
-    $("qHead").innerHTML='<button class="mrback2" data-q="back">'+(Q.mode==="test"?"그만하기":"훈련")+'</button><b class="sf">'+Q.title+'</b><span>'+(Q.i+1)+' / '+Q.items.length+'</span>';
-    $("qText").innerHTML=Q.msg || (it.adv?'후보가 적혀 있어요. <b>'+it.tech+'</b>으로 후보를 정리하면 정해지는 칸을 찾아 숫자를 넣어 보세요.':'이 판에서 지금 바로 들어갈 수 있는 숫자를 하나 찾아보세요.'+(it.at!=null?'<small>실전 '+fmt(it.at)+'에 '+it.dur+'초 멈췄던 자리</small>':''));
+    $("qHead").innerHTML='<button class="mrback2" data-q="back">'+(Q.mode==="test"?"그만하기":Q.from==="Home"?"홈":"훈련")+'</button><b class="sf">'+Q.title+'</b><span>'+(Q.i+1)+' / '+Q.items.length+'</span>';
+    let lead;
+    if (it.adv) lead='후보가 적혀 있어요. <b>'+it.tech+'</b>'+josa(it.tech,"으로","로",true).slice(it.tech.length)+' 후보를 정리하면 정해지는 칸을 찾아 숫자를 넣어 보세요.';
+    else if (it.why==="wrong") lead=(it.at!=null?fmt(it.at)+'에 ':'')+'붉은 테두리 칸('+cellN(it.mark)+')에 '+it.wd+'을(를) 넣었는데 틀렸어요. 그때 판으로 돌아왔어요. 확실하게 정해지는 칸을 하나 찾아보세요.'.replace("을(를)",josa(String(it.wd),"을","를").slice(-1))+(it.det?'<small>그 칸은 '+it.right+'(으)로 정해지는 자리였어요.</small>'.replace("(으)로",josa(String(it.right),"으로","로",true).slice(1)):'<small>그 시점에는 그 칸이 아직 확정되지 않았어요.</small>');
+    else if (it.why==="help") lead=(it.at!=null?fmt(it.at)+'에 ':'')+'힌트를 눌렀던 자리예요. 힌트 없이 다음 수를 찾아보세요.';
+    else lead='이 판에서 지금 바로 들어갈 수 있는 숫자를 하나 찾아보세요.'+(it.at!=null?'<small>실전 '+fmt(it.at)+'에 '+it.dur+'초 멈췄던 자리'+(it.memo?' (메모하며 후보를 정리하던 구간)':'')+'</small>':'');
+    $("qText").innerHTML=Q.msg || lead;
     $("qBtns").innerHTML = Q.okAt!=null||Q.reveal ? '<button class="btn ink" data-q="next">'+(Q.i+1<Q.items.length?"다음":"끝")+'</button>' : '<button class="btn" data-q="show">답 보기</button>';
   }
   function qClick(i){ const Q=MRX.quiz; if(!Q||Q.okAt!=null||Q.reveal) return; const g=parse(Q.items[Q.i].g); if (g[i]) return; Q.sel=i; Q.msg=""; qShow(); }
@@ -224,14 +248,14 @@
   function qDigit(d){
     const Q=MRX.quiz; if(!Q||Q.sel<0||Q.okAt!=null||Q.reveal) return; const it=Q.items[Q.i];
     const dt=(performance.now()-Q.t0)/1000;
-    if (qGood(it,Q.sel,d)){ Q.okAt=[Q.sel,d]; Q.ok+=(Q.tries?0:1); Q.times.push(dt); Q.msg='<b class="good">맞았어요.</b> '+(it.why||""); SFX.write(); if (it.ref) it.ref.done=1; mrSave(); }
-    else { Q.tries++; SFX.wrong(); Q.msg = Q.tries>=2 ? '두 번 틀렸어요. 답을 표시했어요. '+(it.why||"") : '아니에요. 다시 찾아보세요.'; if (Q.tries>=2){ Q.reveal=true; Q.times.push(dt); } }
+    if (qGood(it,Q.sel,d)){ Q.okAt=[Q.sel,d]; Q.ok+=(Q.tries?0:1); Q.times.push(dt); Q.msg='<b class="good">맞았어요.</b> '+(it.ex||""); SFX.write(); if (it.ref) it.ref.done=1; mrSave(); }
+    else { Q.tries++; SFX.wrong(); Q.msg = Q.tries>=2 ? '두 번 틀렸어요. 답을 표시했어요. '+(it.ex||"") : '아니에요. 다시 찾아보세요.'; if (Q.tries>=2){ Q.reveal=true; Q.times.push(dt); } }
     qShow();
   }
   $("vQuiz").addEventListener("click",e=>{
     const b=e.target.closest("[data-q]"); if(!b) return; const Q=MRX.quiz; const k=b.dataset.q;
     if (k==="back"){ MRX.quiz=null; tab(Q&&Q.from||"Train"); return; }
-    if (k==="show"){ Q.reveal=true; Q.tries=2; Q.times.push((performance.now()-Q.t0)/1000); Q.msg=Q.items[Q.i].why||""; qShow(); return; }
+    if (k==="show"){ Q.reveal=true; Q.tries=2; Q.times.push((performance.now()-Q.t0)/1000); Q.msg=Q.items[Q.i].ex||""; qShow(); return; }
     if (k==="next"){ Q.i++; Q.sel=-1; Q.okAt=null; Q.reveal=false; Q.tries=0; Q.msg=""; Q.t0=performance.now();
       if (Q.i>=Q.items.length) return qDone(); qShow(); return; }
     if (k==="drill"){ D.test=null; tab("Drill"); document.querySelectorAll("#dMode button").forEach(x=>{ if(x.dataset.m===b.dataset.mode) x.click(); }); return; }
@@ -239,19 +263,19 @@
     if (k==="train") { tab("Train"); return; }
   });
   function whyOf(it){
-    if (it.adv) return it.tech+"으로 후보를 지우면 "+cellN(it.cell)+"에 "+it.d+"만 남아요.";
-    return it.k==="box"?"박스 크로스해칭으로 찾을 수 있었어요." : it.k==="line"?"행·열 찾기로 찾을 수 있었어요." : it.k==="naked"?"그 칸의 행·열·박스에 다른 숫자가 모두 있어요.":"";
+    if (it.adv) return it.tech+josa(it.tech,"으로","로",true).slice(it.tech.length)+" 후보를 지우면 "+cellN(it.cell)+"에 "+it.d+"만 남아요.";
+    const n=KIND(it.k); return it.k==="naked" ? cellN(it.cell)+"의 행·열·박스에 다른 숫자가 모두 있어서 "+it.d+"만 남아요." : n ? n+josa(n,"으로","로",true).slice(n.length)+" "+cellN(it.cell)+"에 "+it.d+josa(String(it.d),"을","를").slice(-1)+" 찾을 수 있었어요." : "";
   }
   function mrQuiz(o){ MRX.quiz=Object.assign({i:0,sel:-1,okAt:null,reveal:false,tries:0,ok:0,times:[],msg:"",t0:performance.now(),from:"Train"},o); tab("Quiz"); qShow(); }
   function mrQuizMiss(only){
     const list = only ? [only] : MR.miss.filter(m=>!m.done).slice(0,5).concat(MR.miss.filter(m=>m.done)).slice(0,5);
     if (!list.length) return;
-    mrQuiz({mode:"miss",title:"놓친 수 다시 풀기",from:only?"Home":"Train",items:list.map(m=>({g:m.g,sol:m.sol,cell:m.cell,d:m.d,k:m.k,adv:m.k==="adv",tech:"후보 정리",at:m.at,dur:m.dur,ref:m,why:whyOf(m)})),single:!!only});
+    mrQuiz({mode:"miss",title:"놓친 수 다시 풀기",from:only?"Home":"Train",items:list.map(m=>{ const it={g:m.g,sol:m.sol,cell:m.cell,d:m.d,k:m.k,adv:m.k==="adv",tech:"후보 정리",at:m.at,dur:m.dur,ref:m,why:m.why,mark:m.mark,wd:m.wd,det:m.det,right:m.right,memo:m.memo}; it.ex=whyOf(it); return it; }),single:!!only});
   }
   function qDone(){
     const Q=MRX.quiz;
     if (Q.mode==="test") return testDone(Q.k,Q.ok,Q.items.length,Q.times);
-    const it=Q.items[0], dm = it.k==="adv" ? null : it.k;
+    const it=Q.items[0], dm = it.k==="adv"||it.why==="wrong"||it.why==="help" ? (it.k&&it.k!=="adv"?it.k:null) : it.k;
     $("qText").innerHTML='<b class="sf">'+Q.ok+' / '+Q.items.length+'</b> 맞혔어요.';
     $("qBtns").innerHTML=(dm?'<button class="btn" data-q="drill" data-mode="'+dm+'">60초 훈련 · '+KIND(dm)+'</button>':'')+(Q.single?'<button class="btn ink" data-q="retry">바로 재도전</button>':'<button class="btn ink" data-q="train">훈련으로</button>');
     if (!MR.trainDay || MR.trainDay!==todayStr()){ MR.trainDay=todayStr(); MR.ng+=2; mrSave(); }
@@ -273,15 +297,25 @@
     }
     return null;
   }
-  function mrTest(k){
-    const T=TECH.find(x=>x.k===k); if (techLv(k)<1) return;
+  function mrTest(k,go){
+    const T=TECH.find(x=>x.k===k), L=techLv(k); if (L<1) return;
+    if (!go){
+      const n=T.test==="drill"?10:5, need=T.test==="drill"?8:4, t=MR.tech[k]||{};
+      sheet("mrSheet",'<div class="mrsh-h"><b class="sf">'+T.n+' 시험</b><button data-x>닫기</button></div><div class="tintro"><p class="r">'+T.r+'</p>'+
+        '<p><span>문제</span><b>'+n+'문제</b></p><p><span>통과 기준</span><b>'+need+'문제 이상</b></p><p><span>지금 단계</span><b>'+TLV[L]+'</b></p><p><span>다음 단계</span><b>'+(L<4?TLV[L+1]:"없음")+'</b></p>'+
+        (L===2?'<p class="nt">대성은 소성을 딴 날('+(t.p1||"")+')과 다른 날, 평균 '+T.tgt+'초 안에 통과해야 해요.</p>':'')+
+        (t.last?'<p class="nt">지난 시험 '+t.last.ok+' / '+t.last.n+' · 평균 '+t.last.avg+'초 · '+t.last.d.slice(5).replace("-","/")+'</p>':'')+
+        '<p class="nt">시간 제한은 없어요. 틀려도 다음 문제로 넘어가요.</p><button class="btn ink" data-tgo="'+k+'">시험 시작</button></div>');
+      return;
+    }
+    sheetClose("mrSheet");
     if (T.test==="drill"){
       tab("Drill"); document.querySelectorAll("#dMode button").forEach(x=>{ if(x.dataset.m===k) x.click(); });
-      D.test={k,n:0,ok:0,times:[]}; dStart(); D.end=performance.now()+36e5; return;
+      D.test={k,n:0,ok:0,times:[]}; document.body.classList.add("dtest"); $("dTitle")&&($("dTitle").textContent=T.n+" 시험"); dStart(); D.end=performance.now()+36e5; return;
     }
-    $("qText").textContent="문제를 고르는 중이에요…"; tab("Quiz");
+    $("qText").textContent="문제를 고르는 중이에요…"; $("qHead").innerHTML=""; $("qBtns").innerHTML=""; tab("Quiz");
     setTimeout(()=>{
-      const items=[]; for (let i=0;i<5;i++){ const it=genAdv(k); if (it){ it.tech=T.r; it.why=whyOf(it); items.push(it); } }
+      const items=[]; for (let i=0;i<5;i++){ const it=genAdv(k); if (it){ it.tech=T.r; it.ex=whyOf(it); items.push(it); } }
       if (items.length<3){ toast({n:"문제를 못 만들었어요",d:"잠시 뒤 다시 시도해 주세요.",kind:"시험",ic:"시험"}); tab("Train"); return; }
       mrQuiz({mode:"test",k,title:T.n+" 시험",items});
     },40);
@@ -314,18 +348,23 @@
     return s+'</svg>';
   }
   function mrRecTop(){
-    const f=mrCurFoe(), l=f.l, list=gamesOf(l,10).slice().reverse(), n=list.length;
+    const l=MR.recL||mainLevel(), list=gamesOf(l,10).slice().reverse(), n=list.length;
     const S=list.filter(g=>g.g==="S").length, best=n?Math.max(...list.map(g=>g.s)):0, avg=n?Math.round(list.reduce((a,g)=>a+g.s,0)/n):0;
     const cl=list.filter(g=>g.clean).length, so=list.filter(g=>g.solo).length;
-    const sk=skillNow(), c=sk.cur, pv=sk.prev;
-    const MET=[["eye","안력",c&&("한 수 중앙값 "+c.mv.toFixed(1)+"초")],["prec","정교",c&&("오답 없이 완주 "+Math.round(c.cl*100)+"%")],["grit","심력",c&&("도움 없이 완주 "+Math.round(c.so*100)+"%")],["chain","연환",c&&("이어서 찾은 비율 "+Math.round(c.ch*100)+"%")]];
+    const sk=skillNow(), c=sk.cur, pv=sk.prev, fs=(MR.firstS||{})[l];
+    const mv=x=>x<.5?"0.5초 미만":x.toFixed(1)+"초";
+    const MET=[["eye","안력",c&&("한 수 중앙값 "+mv(c.mv))],["prec","정교",c&&("제출 오답 없이 완주 "+Math.round(c.cl*100)+"%")],["grit","심력",c&&("도움 없이 완주 "+Math.round(c.so*100)+"%")],["chain","연환",c&&("이어서 찾은 비율 "+Math.round(c.ch*100)+"%")]];
     let wk="";
     if (c&&pv){ const d=MET.map(m=>[m[1],c[m[0]]-pv[m[0]]]).sort((a,b)=>b[1]-a[1]); wk='<p class="wk"><span>이번 주 가장 좋아진 것</span><b>'+d[0][0]+' '+(d[0][1]>=0?"+":"")+d[0][1]+'</b></p><p class="wk"><span>아직 부족한 것</span><b>'+d[3][0]+' '+(d[3][1]>=0?"+":"")+d[3][1]+'</b></p>'; }
-    return '<div class="mframe rtop"><p class="k">'+LVN[l]+' S등급 도전</p><p class="big sf">최근 '+n+'판 중 S <b>'+S+'</b>회</p>'+
-      (n?'<div class="rgrid"><p><span>최고 점수</span><b>'+best+'점</b></p><p><span>최근 평균</span><b>'+avg+'점</b></p><p><span>오답 없이 완주</span><b>'+cl+' / '+n+'</b></p><p><span>힌트 없이 완주</span><b>'+so+' / '+n+'</b></p></div>'+chartSvg(list):'<p class="d">'+LVN[l]+' 실전을 풀면 여기에 기록이 쌓여요.</p>')+wk+'</div>'+
-      '<p class="lbl">실력 분석 <b>'+LVN[sk.l]+' 기준'+(c?' · 최근 '+c.n+'판':'')+'</b></p><div class="mframe skl">'+
-      MET.map(m=>'<p><span class="sf">'+m[1]+'</span><small>'+(m[2]||"측정 중 · "+Math.min(5,gamesOf(sk.l,15).length)+" / 5판")+'</small><b>'+(c?c[m[0]]:"–")+(c&&pv?'<i>'+(c[m[0]]-pv[m[0]]>=0?"+":"")+(c[m[0]]-pv[m[0]])+'</i>':'')+'</b></p>').join("")+'</div><p class="lbl">전체 기록</p>';
+    const pick='<div class="rlv">'+[1,2,3,4,5].map(x=>'<button data-rl="'+x+'" class="'+(x===l?"on":"")+'">'+LVN[x]+'</button>').join("")+'</div>';
+    return '<p class="lbl">최근 실력</p>'+pick+'<div class="mframe rtop"><p class="k">'+LVN[l]+' S등급 '+(fs?'· 첫 S '+fs.at.slice(5).replace("-","/"):'도전')+'</p><p class="big sf">최근 '+n+'판 중 S <b>'+S+'</b>회</p>'+
+      (n<10&&n?'<p class="d2">숙달 조건 · 최근 10판 중 S 7회</p>':'')+
+      (n?'<div class="rgrid"><p><span>최고 점수</span><b>'+best+'점</b></p><p><span>평균 점수</span><b>'+avg+'점</b></p><p><span>제출 오답 없이</span><b>'+cl+' / '+n+'</b></p><p><span>도움 없이</span><b>'+so+' / '+n+'</b></p></div>'+chartSvg(list):'<p class="d">'+LVN[l]+' 실전을 풀면 여기에 기록이 쌓여요.</p>')+wk+'</div>'+
+      '<p class="lbl">기량 <b>'+LVN[sk.l]+' 기준'+(c?' · 최근 '+c.n+'판':'')+'</b></p><div class="mframe skl">'+
+      MET.map(m=>'<p><span class="sf">'+m[1]+'</span><small>'+(m[2]||"측정 중 · "+Math.min(5,gamesOf(sk.l,15).length)+" / 5판")+'</small><b>'+(c?c[m[0]]:"–")+(c&&pv?'<i>'+(c[m[0]]-pv[m[0]]>=0?"+":"")+(c[m[0]]-pv[m[0]])+'</i>':'')+'</b></p>').join("")+'</div>'+
+      '<p class="lbl">풀이 기록</p>';
   }
+  $("vRec").addEventListener("click",e=>{ const b=e.target.closest("[data-rl]"); if(!b) return; MR.recL=+b.dataset.rl; mrSave(); renderRec(); });
 
   /* ---- 실전 머리 ---- */
   let PBX={foe:null,pose:0};
@@ -334,18 +373,27 @@
     if (!isMR()) return;
     const f=MRX.foe, free=P.casual;
     const empties=P.puz?P.puz.filter(v=>!v).length:1, filled=P.puz?P.val.filter((v,i)=>v&&!P.puz[i]).length:0, left=empties-filled;
-    const pose = left<=10 ? 1 : 0;
-    if (free || !f){ band.className="mrband free"; if (PBX.foe!=="free"){ band.innerHTML='<div class="bt"><b class="sf">자유 연습</b><span>'+LVN[P.level]+' · 기록에 남지 않아요</span></div>'; PBX.foe="free"; } return; }
-    if (PBX.foe!==f.id || PBX.pose!==pose){
-      band.className="mrband";
-      band.innerHTML='<canvas class="bp"></canvas><div class="bt"><b class="sf">'+f.n+'</b><span>'+condText(f)+'</span><div class="bg"><i></i></div><div class="bk"><i></i></div></div><div class="bl"><b></b><small>남은 칸</small></div>';
-      requestAnimationFrame(()=>portrait(band.querySelector(".bp"),f.lk,{flip:1,lean:pose?-.08:0,rim:pose?"#8d3931":"#6f6b63"}));
-      PBX.foe=f.id; PBX.pose=pose;
+    const stage = left<=10 ? 2 : filled>=empties/2 ? 1 : 0;
+    if (free || !f){ band.className="mrband free"; if (PBX.foe!=="free"){ band.innerHTML='<div class="bt"><b class="sf">자유 연습</b><span>'+LVN[P.level]+' · 기록에 남지 않아요</span></div>'; PBX.foe="free"; } mrCosts(); return; }
+    if (PBX.foe!==f.id || PBX.pose!==stage){
+      band.className="mrband s"+stage;
+      band.innerHTML='<canvas class="bp"></canvas><div class="bt"><b class="sf">'+f.n+'</b><span>'+condText(f)+'</span><div class="bg" title="상대 방어선"><i></i></div><div class="bk" title="기세"><i></i></div></div><div class="bl"><b></b><small>남은 칸</small></div>';
+      requestAnimationFrame(()=>portrait(band.querySelector(".bp"),f.lk,{flip:1,lean:stage===2?-.1:stage===1?-.04:0,rim:stage===2?"#c06a5c":stage===1?"#8a857b":"#6f6b63",bg0:stage===2?"#3a2022":"#2a2326"}));
+      PBX.foe=f.id; PBX.pose=stage;
     }
-    band.querySelector(".bg i").style.width=(filled/empties*100).toFixed(1)+"%";
+    band.querySelector(".bg i").style.width=(left/empties*100).toFixed(1)+"%";
     band.querySelector(".bl b").textContent=left;
     const k=Math.min(1,P.sec/parNow()); const bk=band.querySelector(".bk");
-    bk.hidden=!!opts.hideTime; bk.querySelector("i").style.width=(k*100).toFixed(1)+"%"; bk.querySelector("i").style.opacity=(.35+k*.5).toFixed(2);
+    bk.hidden=!!opts.hideTime; bk.querySelector("i").style.width=(k*100).toFixed(1)+"%";
+    mrCosts();
+  }
+  // 도구 버튼에 감점 표시 (실전만)
+  function mrCosts(){
+    const on=isMR()&&!P.casual&&!P.over;
+    const left=(cap,per,used)=>Math.min(per,Math.max(0,cap-used*per));
+    const hc=left(30,6,P.hints||0), pc=left(10,2,(P.used&&P.used.peek)||0);
+    $("bHint").dataset.cost = on&&hc ? "−"+hc : "";
+    $("bFill").dataset.cost = on&&pc ? "−"+pc : "";
   }
   function mrOnPlace(i,units,last){
     if (!isMR()||opts.office) return;
@@ -378,51 +426,112 @@
     const done=e=>{ if(!e.target.closest("[data-e]")) return; e.stopPropagation(); o.removeEventListener("click",done,true); o.hidden=true; o.className="evo"; cb&&cb(); };
     o.addEventListener("click",done,true);
   }
+  const CK_I='<svg width="14" height="14" viewBox="0 0 14 14"><path d="M2.5 7.5 5.6 10.4 11.5 3.8" fill="none" stroke="#9cc2a4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const CK_X='<svg width="14" height="14" viewBox="0 0 14 14"><path d="M3.5 3.5 10.5 10.5M10.5 3.5 3.5 10.5" fill="none" stroke="#d18471" stroke-width="1.8" stroke-linecap="round"/></svg>';
   function mrShowResult(sc,g){
     MRX.lastRes={sc,g};
-    const f=g.f, L=g.L, reg=MR_REG[L];
-    const head='<div class="mr-h"><span class="sf">'+(f?f.n:LVN[L])+'</span><span>'+(opts.hideTime?'':fmt(P.sec)+' <small>/ 기준 '+fmt(sc.par)+'</small>')+'</span></div>';
-    const grade='<div class="mr-g"><div class="mgrade g-'+sc.grade+'"><b class="sf">'+sc.grade+'</b></div><div><p class="sc"><b class="sf" id="resNum">0</b><small>점</small></p><p class="br">시간 '+sc.time+' · 정확 '+sc.acc+' · 혼자 힘 '+sc.ind+'</p></div></div>';
-    const ng = g.hollow ? '<p class="mnote">숫자를 너무 빠르게 채운 판이라 내공에 넣지 않았어요.</p>' : '<div class="mrow"><span class="k">내공</span><span class="v up">+'+g.gain+'년</span></div><p class="mnote">'+g.parts.map(p=>p[0]+' '+p[1]).join(" · ")+'</p>';
+    if (g.firstS && !MRX.fsShown){ MRX.fsShown=1; return mrFirstS(g.firstS,()=>mrShowResult(sc,g)); }
+    MRX.fsShown=0;
+    const f=g.f, L=g.L;
+    const grade='<div class="mr-g sm"><div class="mgrade g-'+sc.grade+'"><b class="sf">'+sc.grade+'</b></div><div><p class="sc"><b class="sf" id="resNum">0</b><small>점</small></p><p class="br">시간 '+sc.time+' · 정확 '+sc.acc+' · 혼자 힘 '+sc.ind+(opts.hideTime?'':' · '+fmt(P.sec))+'</p></div></div>';
+    const conds = g.conds ? '<div class="conds">'+g.conds.map(c=>'<p class="'+(c.ok?"ok":"no")+'">'+(c.ok?CK_I:CK_X)+'<span>'+c.t+'</span><em>'+c.v+'</em></p>').join("")+'</div>' : '';
+    const ng='<div class="mrow"><span class="k">내공</span><span class="v up">+'+g.gain+'년</span></div><p class="mnote">'+g.parts.map(p=>p[0]+' '+p[1]).join(" · ")+'</p>';
     const rep='<button class="replink" data-r="report">이번 판 분석 보기</button>';
     let body="", btns="";
+    const seq = g.tries>1 && g.from!=null ? g.tries+'번째 도전 · '+g.from+'점에서 '+sc.total+'점까지' : '첫 도전에 격파';
     if (f && g.win && g.first){
-      const it=ITEMS[g.item];
-      body='<p class="vict sf">승리</p>'+grade+'<div class="mev r"><span><b class="sf">'+f.n+'</b>'+josa(f.n,"을","를").slice(-1)+' 꺾었다</span></div>'+
-        '<div class="loot"><span class="li">'+ICON[it.s]+'</span><div><small>얻은 장비 · '+SLOTS.find(x=>x[0]===it.s)[1]+'</small><b class="sf">'+it.n+'</b></div></div>'+
+      const it=ITEMS[g.item], before=lookOfMe(), after=Object.assign({},before); after[it.s==="sword"?"weapon":it.s]=it.v;
+      body='<p class="verdict win sf">격파</p><p class="vsub">'+f.n+' · '+seq+'</p>'+grade+conds+
+        '<div class="loot2"><p class="k">얻은 장비 · '+SLOTS.find(x=>x[0]===it.s)[1]+'</p><p class="n sf">'+it.n+'</p><div class="ba"><figure><canvas data-lk="b"></canvas><figcaption>지금</figcaption></figure><span class="ar">→</span><figure class="nw"><canvas data-lk="a"></canvas><figcaption>착용 후</figcaption></figure></div></div>'+
         (g.opened?'<div class="mev"><span><b class="sf">'+MR_REG[g.opened].n+'</b> 열림</span><small>'+LVN[g.opened]+'</small></div>':'')+ng+rep;
       btns='<div class="mbtns one"><button class="btn ink" data-r="wear">착용하고 다음 상대 보기</button></div><div class="mbtns2"><button data-r="home">착용하지 않고 홈으로</button></div>';
+      MRX.preview={before,after};
     } else if (f && !seal(f.id)){
-      const k=g.key;
-      body=head+grade+'<p class="gap">'+condGap(f,sc,g.game)+'</p>'+
-        (k?'<div class="moment"><p class="k">이번 판의 결정적인 순간</p><p>'+(opts.hideTime?'':fmt(k.at)+'에 ')+k.dur+'초 멈췄던 자리에 <b>'+KIND(k.k)+'</b>로 찾을 수 있는 수가 있었어요.</p></div>':'')+
-        '<p class="res-tip">'+tipFor(sc)+'</p>'+ng+rep;
-      btns='<div class="mbtns">'+(k?'<button class="btn" data-r="miss">놓친 한 수 다시 풀기</button>':'<button class="btn" data-r="home">홈으로</button>')+'<button class="btn ink" data-r="retry">바로 재도전</button></div>'+(k?'<div class="mbtns2"><button data-r="home">홈으로</button></div>':'');
+      const k=g.key, why=g.cause;
+      const causeT = why==="wrong" ? "제출 오답 "+g.game.rev+"개" : why==="help" ? (sc.ind<30?"도움 기능 −"+(30-sc.ind)+"점":"도움 기능 사용") : "시간";
+      let mom="";
+      if (k && why==="wrong") mom='<div class="moment"><p class="k">패배 원인 · '+causeT+'</p><p>'+(opts.hideTime?'':fmt(k.at)+'에 ')+cellN(k.mark)+'에 넣은 '+k.wd+josa(String(k.wd),"이","가").slice(-1)+' 틀렸어요. '+(k.det?'그 칸은 '+k.right+josa(String(k.right),"으로","로",true).slice(1)+' 정해지는 자리였어요.':'그 시점에는 아직 확정되지 않은 칸이었어요.')+'</p></div>';
+      else if (k && why==="help") mom='<div class="moment"><p class="k">패배 원인 · '+causeT+'</p><p>'+(opts.hideTime?'':fmt(k.at)+'에 ')+'힌트를 눌렀던 자리를 힌트 없이 다시 풀어 보세요.</p></div>';
+      else if (k) mom='<div class="moment"><p class="k">가장 오래 멈춘 구간</p><p>'+(opts.hideTime?'':fmt(k.at)+'부터 ')+k.dur+'초 멈췄어요. '+KIND(k.k)+josa(KIND(k.k),"으로","로",true).slice(KIND(k.k).length)+' 찾을 수 있는 수가 있었어요.</p></div>';
+      const ext = g.extra && why!=="stall" ? '<p class="mnote">추가 복습 · '+(opts.hideTime?'':fmt(g.extra.at)+'부터 ')+g.extra.dur+'초 멈춘 구간</p>' : '';
+      const rcd=foeRecord(f);
+      body='<p class="verdict lose sf">격파 실패</p><p class="vsub">'+f.n+(rcd?' · '+rcd.replace(/<span.*$/,''):'')+'</p>'+grade+conds+(g.game.fixed&&g.game.clean&&f.c.clean?'<p class="mnote">스스로 고친 오답 '+g.game.fixed+'개는 감점도, 조건 위반도 아니에요.</p>':'')+mom+ext+ng+rep;
+      btns='<div class="mbtns">'+(k?'<button class="btn" data-r="miss">'+(why==="wrong"?"틀렸던 한 수 다시 보기":why==="help"?"힌트 없이 다시 풀기":"놓친 한 수 다시 풀기")+'</button>':'<button class="btn" data-r="home">홈으로</button>')+'<button class="btn ink" data-r="retry">바로 재도전</button></div>'+(k?'<div class="mbtns2"><button data-r="home">홈으로</button></div>':'');
     } else {
       const st=f?MR.f[f.id]:null, prev=gamesOf(L,11).slice(1), med=prev.length?prev.map(x=>x.s).sort((a,b)=>a-b)[(prev.length/2)|0]:null;
-      body=head+grade+
+      body='<p class="verdict sf">'+(f?"재대결":"실전")+'</p><p class="vsub">'+(f?f.n:LVN[L])+'</p>'+grade+conds+
         (g.newSeal?'<div class="mev r">'+SEALI(g.newSeal,20)+'<span>인장 · <b class="sf">'+SEALN[g.newSeal]+'</b></span></div>':'')+
-        '<div class="cmp">'+(st&&st.best===sc.total&&st.n>1?'<p><span>개인 기록</span><b>경신</b></p>':'')+(med!=null?'<p><span>최근 '+LVN[L]+' 중앙값</span><b>'+med+'점 <i>'+(sc.total-med>=0?"+":"")+(sc.total-med)+'</i></b></p>':'')+
-        (regDone(L)?'<p><span>숙달</span><b>최근 10판 중 S '+masteryOf(L).s+'</b></p>':'')+'</div>'+
-        (g.win?'':'<p class="gap">'+(f?condGap(f,sc,g.game):"")+'</p>')+ng+rep;
+        '<div class="cmp">'+(st&&st.best===sc.total&&st.n>1?'<p><span>이 상대 최고 기록</span><b>경신</b></p>':'')+(med!=null?'<p><span>최근 '+LVN[L]+' 중앙값</span><b>'+med+'점 <i>'+(sc.total-med>=0?"+":"")+(sc.total-med)+'</i></b></p>':'')+
+        (regDone(L)?'<p><span>숙달</span><b>'+masteryTxt(L)+'</b></p>':'')+'</div>'+ng+rep;
       btns='<div class="mbtns"><button class="btn" data-r="home">홈으로</button><button class="btn ink" data-r="retry">다음 판</button></div>';
     }
     $("resBody").className="card res mrres";
     $("resBody").innerHTML=body+btns+'<div class="mbtns2"><button data-r="close">판 다시 보기</button></div>';
-    $("result").hidden=false;
+    $("result").hidden=false; $("mrResBack").hidden=true;
+    if (MRX.preview && g.first){ requestAnimationFrame(()=>{ const cb=$("resBody").querySelector('[data-lk=b]'), ca=$("resBody").querySelector('[data-lk=a]'); if(cb) portrait(cb,MRX.preview.before,{full:1,bg0:"#1d1e23",bg1:"#141519"}); if(ca) portrait(ca,MRX.preview.after,{full:1,bg0:"#2a2023",bg1:"#141519",rim:"#b8a98e"}); }); }
     const t0=performance.now(), end=sc.total;
     (function up(){ const p=Math.min(1,(performance.now()-t0)/800); const el=$("resNum"); if(!el) return; el.textContent=Math.round(end*(1-Math.pow(1-p,3))); if(p<1) requestAnimationFrame(up); })();
+  }
+  // 기록에 넣지 않는 판
+  function mrShowVoid(sc){
+    MRX.lastRes={sc,g:{void:1}};
+    $("resBody").className="card res mrres";
+    $("resBody").innerHTML='<p class="verdict sf">기록 제외</p><p class="vsub">입력이 비정상적으로 빨라서 이번 판은 기록·격파·내공에 넣지 않았어요.</p>'+
+      '<div class="mr-g sm"><div class="mgrade g-B"><b class="sf">–</b></div><div><p class="sc"><b class="sf">'+sc.total+'</b><small>점 (참고)</small></p></div></div>'+
+      '<button class="replink" data-r="report">이번 판 분석 보기</button><div class="mbtns"><button class="btn" data-r="home">홈으로</button><button class="btn ink" data-r="retry">다시 비무</button></div>';
+    $("result").hidden=false; $("mrResBack").hidden=true;
+  }
+  // 난이도별 첫 S
+  function mrFirstS(fs,cb){
+    const o=$("evo"), d=fs.at.slice(5).split("-"), rows=[];
+    if (fs.n>1) rows.push(["첫 도전 이후",fs.days+"일"],["총 도전",fs.n+"판"]);
+    if (fs.best0!=null) rows.push(["최고점",fs.best0+"점 → "+fs.s+"점"]);
+    if (fs.t0) rows.push(["평균 풀이 시간",fmt(fs.t0)+" → "+fmt(fs.t1)]);
+    o.innerHTML='<div class="mrup fs"><p class="k">'+LVN[fs.l]+' · 첫 S등급</p><div class="sealbig">'+SEAL("S","big")+'</div><p class="dt sf">'+(+d[0])+'월 '+(+d[1])+'일 · '+fs.s+'점</p>'+
+      '<p class="nx">'+LVN[fs.l]+' 난이도에서 처음으로 S등급을 받았어요.</p>'+(rows.length?'<div class="fsr">'+rows.map(r=>'<p><span>'+r[0]+'</span><b>'+r[1]+'</b></p>').join("")+'</div>':'')+'<button class="btn ink" data-e="ok">기록 남기기</button></div>';
+    o.className="evo mr"; o.hidden=false;
+    setTimeout(()=>{ SFX.stamp&&SFX.stamp(); buzz([30,50,30]); },700);
+    const done=e=>{ if(!e.target.closest("[data-e]")) return; e.stopPropagation(); o.removeEventListener("click",done,true); o.hidden=true; o.className="evo"; cb&&cb(); };
+    o.addEventListener("click",done,true);
   }
   $("result").addEventListener("click",e=>{
     if (!isMR() || !MRX.lastRes || $("resBody").className.indexOf("mrres")<0) return;
     const a=e.target.closest("[data-r]"); if(!a) return; const k=a.dataset.r, g=MRX.lastRes.g;
-    if (k==="report"||k==="close") return;   // 기본 동작
+    if (k==="report") return;   // 기본 동작 (닫으면 결과로 돌아옴)
+    if (k==="close"){ setTimeout(()=>{ $("mrResBack").hidden=false; },0); return; }
     e.stopPropagation(); closeResult();
     if (k==="home") tab("Home");
     if (k==="wear"){ const it=ITEMS[g.item]; MR.eq[it.s]=g.item; mrSave(); tab("Home"); }
-    if (k==="retry"){ const f=g.f||mrCurFoe(); mrStart(f,true); }
+    if (k==="retry"){ const f=(g&&g.f)||MRX.foe||mrCurFoe(); mrStart(f,true); }
     if (k==="miss" && g.key) mrQuizMiss(g.key);
   },true);
+  $("mrResBack").onclick=()=>{ $("mrResBack").hidden=true; $("result").hidden=false; };
+
+  /* ---- 도움 기능 확인: 목표가 불가능해지는 순간에만 ---- */
+  function scoreIf(kind){
+    const u=JSON.parse(JSON.stringify(P.used)), h=P.hints, rv=P.rev;
+    if (kind==="hint") P.hints++; else if (kind==="fix") P.rev=(P.rev||0)+wrongCells().length; else P.used[kind]=(P.used[kind]||0)+1;
+    const sc=scoreGame(); P.used=u; P.hints=h; P.rev=rv; return sc;
+  }
+  function meets(f,sc){ return sc.total>=(f.c.g==="S"?95:85) && (!f.c.solo||sc.ind===30) && (!f.c.clean||(P.rev||0)===0); }
+  function mrGate(kind,name,go){
+    const f=MRX.foe;
+    if (!isMR()||P.casual||!f||P.over||(P.gateOk&&P.gateOk[kind])) return go();
+    const now=scoreGame(); if (!meets(f,now)) return go();
+    const aft=scoreIf(kind);
+    const cleanBreak = kind==="fix" && f.c.clean && wrongCells().length;
+    if (meets(f,aft) && !cleanBreak) return go();
+    let why;
+    if (f.c.solo) why=f.n+josa(f.n,"은","는").slice(-1)+" 도움 없이 꺾어야 해요. "+name+"을(를) 쓰면 이번 판은 격파할 수 없어요.";
+    else if (cleanBreak) why="틀린 숫자 지우기를 쓰면 제출 오답으로 쳐요. "+f.n+" 조건(제출 오답 없이)을 못 채워요.";
+    else why=name+"을(를) 쓰면 이번 판 최고 "+aft.total+"점이에요. "+f.n+josa(f.n,"은","는").slice(-1)+" "+(f.c.g==="S"?"95점(S)":"85점(A)")+"이 필요해요.";
+    why=why.replace(/을\(를\)/g,josa(name,"을","를").slice(-1));
+    sheet("mrSheet",'<div class="mrsh-h"><b class="sf">'+name+josa(name,"을","를").slice(-1)+' 쓸까요?</b></div><p class="mrnote">'+why+'</p><div class="mbtns"><button class="btn ink" data-gate="no">계속 풀기</button><button class="btn" data-gate="yes">'+name+' 쓰기</button></div>');
+    MRX.gate=()=>{ P.gateOk=P.gateOk||{}; P.gateOk[kind]=1; go(); };
+  }
+  $("mrSheet").addEventListener("click",e=>{ const b=e.target.closest("[data-gate]"); if(!b) return; sheetClose("mrSheet"); if (b.dataset.gate==="yes"&&MRX.gate) MRX.gate(); MRX.gate=null; });
+  $("bHint").onclick=()=>mrGate("hint","힌트",hint);
+  $("bFill").onclick=()=>{ if (P.casual) fillCands(); else if (P.sel<0||P.puz[P.sel]) peekCell(); else mrGate("peek","칸 후보",peekCell); };
 
   /* ---- 이름 맞추기 ---- */
   function mrNames(){
