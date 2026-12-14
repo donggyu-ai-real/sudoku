@@ -1,8 +1,14 @@
 # index.html 만들기: python3 build.py
-import os
+# 소스는 src/parts/ 에 나뉘어 있어요. 합친 결과를 src/app2.html(참고용)과 index.html로 씁니다.
+import os,glob
 here=os.path.dirname(os.path.abspath(__file__))
-src=lambda f: open(os.path.join(here,'src',f),encoding='utf-8').read()
-s=src('app2.html').replace('/*CORE*/',src('core.js')).replace('/*DATA*/',src('data.js'))
+P=lambda *a: os.path.join(here,'src',*a)
+rd=lambda f: open(f,encoding='utf-8').read()
+def cat(pat):  # 파일 끝 줄바꿈 하나는 이어 붙일 때 뺌
+    return '\n'.join(rd(f)[:-1] if rd(f).endswith('\n') else rd(f) for f in sorted(glob.glob(P('parts',pat))))
+app=rd(P('parts','shell.html')).replace('/*@CSS*/',cat('css/*.css'),1).replace('/*@JS*/',cat('js/*.js'),1)
+open(P('app2.html'),'w',encoding='utf-8').write(app)
+s=app.replace('/*CORE*/',rd(P('core.js'))).replace('/*DATA*/',rd(P('data.js')))
 head='''<link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f4f5f9">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
