@@ -278,7 +278,7 @@
     const it=Q.items[0], dm = it.k==="adv"||it.why==="wrong"||it.why==="help" ? (it.k&&it.k!=="adv"?it.k:null) : it.k;
     $("qText").innerHTML='<b class="sf">'+Q.ok+' / '+Q.items.length+'</b> 맞혔어요.';
     $("qBtns").innerHTML=(dm?'<button class="btn" data-q="drill" data-mode="'+dm+'">60초 훈련 · '+KIND(dm)+'</button>':'')+(Q.single?'<button class="btn ink" data-q="retry">바로 재도전</button>':'<button class="btn ink" data-q="train">훈련으로</button>');
-    if (!MR.trainDay || MR.trainDay!==todayStr()){ MR.trainDay=todayStr(); MR.ng+=2; mrSave(); }
+    if (!MR.trainDay || MR.trainDay!==todayStr()){ MR.trainDay=todayStr(); MR.ng+=1; mrSave(); }
   }
 
   /* ---- 초식 시험 ---- */

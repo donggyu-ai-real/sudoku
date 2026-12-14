@@ -1632,7 +1632,7 @@
   <div class="boss" id="boss" hidden></div>
   <div class="promo" id="promo" hidden></div>
   <div class="toasts" id="toasts" aria-live="polite"></div>
-  <p class="ver">v33</p>
+  <p class="ver">v34</p>
 </div>
 
 <script>
@@ -4511,12 +4511,12 @@
   const SEALN=["미격파","격파","S 격파","완승"];
   const MR_RANKS=[
     {n:"삼류"},
-    {n:"이류",ng:60, reg:1},
-    {n:"일류",ng:180,reg:2},
-    {n:"절정",ng:360,reg:3},
-    {n:"초절정",ng:600,reg:4},
-    {n:"화경",ng:900,reg:5},
-    {n:"현경",ng:1200,master:5}
+    {n:"이류",ng:15, reg:1},
+    {n:"일류",ng:30, reg:2},
+    {n:"절정",ng:60, reg:3},
+    {n:"초절정",ng:120,reg:4},
+    {n:"화경",ng:180,reg:5},
+    {n:"현경",ng:300,master:5}
   ];
   const TECH=[ // 무협 이름 · 실제 기법 · 레슨 id · 시험 방식
     {k:"box",n:"십자베기",r:"박스 크로스해칭",les:0,test:"drill",tgt:8},
@@ -4533,10 +4533,11 @@
     let m=ST.get("mr",null);
     if (!m || m.v!==2){
       const old=m||{};
-      m={v:2,name:old.name||"",ng:0,rank:0,f:{},eq:{hat:"h_torn",robe:"r_short",sword:"s_iron",belt:"b_none"},inv:["h_torn","r_short","s_iron","b_none"],
+      m={v:2,ngs:2,name:old.name||"",ng:0,rank:0,f:{},eq:{hat:"h_torn",robe:"r_short",sword:"s_iron",belt:"b_none"},inv:["h_torn","r_short","s_iron","b_none"],
          games:[],miss:[],tech:{},days:{},shield:1,shWeek:"",sel:"",n:0,dayFirst:"",trainDay:""};
       ST.set("mr",m);
     }
+    if (m.ngs!==2){ m.ng=Math.round((m.ng||0)/3.5); m.ngs=2; ST.set("mr",m); } // v34: 내공 단위를 무협 기준(1갑자=절정)으로 맞춤
     return m;
   }
   let MR=mrLoad();
@@ -4644,9 +4645,9 @@
     const g={l:L,ts:Date.now(),s:sc.total,g:sc.grade,t:P.sec,mv:+moveMedian().toFixed(1),clean:rev===0,flawless:mis===0,rev,fixed:Math.max(0,mis-rev),solo:sc.ind===30,ch:D?+D.chainRate.toFixed(2):0,foe:f?f.id:""};
     const shieldUsed=mrMarkDay();
     const today=todayStr(), firstToday = MR.dayFirst!==today;
-    let gain=10; const parts=[["완주",10]];
-    const perf=Math.round(sc.total/10); if (perf){ gain+=perf; parts.push(["성과",perf]); }
-    if (firstToday){ gain+=5; parts.push(["오늘 첫 완주",5]); MR.dayFirst=today; }
+    let gain=2; const parts=[["완주",2]];
+    const perf=Math.round(sc.total/25); if (perf){ gain+=perf; parts.push(["성과",perf]); }
+    if (firstToday){ gain+=1; parts.push(["오늘 첫 완주",1]); MR.dayFirst=today; }
     // 상대
     let win=false, first=false, newSeal=0, item=null, opened=null, tries=0, from=null, conds=null;
     if (f){
@@ -4657,7 +4658,7 @@
       conds=condList(f,sc,g); win=conds.every(c=>c.ok);
       if (win){
         newSeal = sc.grade==="S" ? (g.flawless&&sc.ind===30?3:2) : 1;
-        if (!st.s){ first=true; st.at=today; st.winAt=st.n; item=f.it; if (MR.inv.indexOf(f.it)<0) MR.inv.push(f.it); gain+=10; parts.push(["첫 격파",10]);
+        if (!st.s){ first=true; st.at=today; st.winAt=st.n; item=f.it; if (MR.inv.indexOf(f.it)<0) MR.inv.push(f.it); gain+=3; parts.push(["첫 격파",3]);
           const rf=regFoes(f.l); if (f===rf[2] && f.l<5) opened=f.l+1; MR.sel=""; }
         if (newSeal>st.s) st.s=newSeal; else newSeal=0;
       } else st.lose=(st.lose||0)+1;
@@ -5365,7 +5366,7 @@
     const it=Q.items[0], dm = it.k==="adv"||it.why==="wrong"||it.why==="help" ? (it.k&&it.k!=="adv"?it.k:null) : it.k;
     $("qText").innerHTML='<b class="sf">'+Q.ok+' / '+Q.items.length+'</b> 맞혔어요.';
     $("qBtns").innerHTML=(dm?'<button class="btn" data-q="drill" data-mode="'+dm+'">60초 훈련 · '+KIND(dm)+'</button>':'')+(Q.single?'<button class="btn ink" data-q="retry">바로 재도전</button>':'<button class="btn ink" data-q="train">훈련으로</button>');
-    if (!MR.trainDay || MR.trainDay!==todayStr()){ MR.trainDay=todayStr(); MR.ng+=2; mrSave(); }
+    if (!MR.trainDay || MR.trainDay!==todayStr()){ MR.trainDay=todayStr(); MR.ng+=1; mrSave(); }
   }
 
   /* ---- 초식 시험 ---- */

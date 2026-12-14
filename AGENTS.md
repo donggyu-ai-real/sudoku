@@ -78,7 +78,7 @@ JS 파일들은 하나의 `{ "use strict"; ... }` 블록 안에 순서대로 이
 
 - 모든 저장은 `localStorage` 의 `sdk2-` 접두사 키예요. `ST.get(k)` / `ST.set(k,v)` 로 다뤄요. `ST.set` 은 동기화 예약도 같이 해요.
 - 주요 키: `sdk2-opts`(설정), `sdk2-game`(진행 중인 판), `sdk2-rec`(옛 기록·레이팅), `sdk2-mr`(무협 진행), `sdk2-learned`(배운 레슨), `sdk2-lastReport`(마지막 판 로그).
-- `sdk2-mr` 구조(v:2): `ng`(내공 년), `rank`(경지 0~6), `f`(상대별 `{s:인장 0~3, n:도전 수, best, at, lose}`), `eq`/`inv`(장비), `games`(최근 판 요약, 최신이 앞), `miss`(놓친 수 복습 목록), `tech`(초식 시험 기록), `days`(수련 일지), `shield`, `sel`, `name`.
+- `sdk2-mr` 구조(v:2): `ng`(내공 년. 무협 기준에 맞춰 이류 15년, 일류 30년, 절정 1갑자, 초절정 2갑자, 화경 3갑자, 현경 5갑자. 판당 대략 3~8년), `rank`(경지 0~6), `f`(상대별 `{s:인장 0~3, n:도전 수, best, at, lose}`), `eq`/`inv`(장비), `games`(최근 판 요약, 최신이 앞), `miss`(놓친 수 복습 목록), `tech`(초식 시험 기록), `days`(수련 일지), `shield`, `sel`, `name`.
 - **구조를 바꾸면 `mrLoad()` 에 이전 버전을 옮기는 코드를 꼭 넣어요.** 기록은 Supabase 에도 동기화되기 때문에, 옛 구조의 데이터가 서버에서 내려올 수 있어요.
 - `config.js` 의 키는 공개용(publishable) 키예요. 그 외 비밀 키(`service_role`, `sb_secret_`)는 절대 저장소에 넣지 않아요.
 
