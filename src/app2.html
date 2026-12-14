@@ -874,7 +874,7 @@
   :root[data-office] .petx,:root[data-office] .fxl,:root[data-office] .petmini{display:none!important}
   /* 계정 */
   .sycard .syrow{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-  .sycard input{flex:1;min-width:0;height:42px;border:1px solid var(--rule);border-radius:12px;padding:0 14px;font:500 15px "Gothic A1",sans-serif;background:var(--card);color:var(--ink);outline:none}
+  .sycard input{flex:1 1 160px;min-width:0;height:42px;border:1px solid var(--rule);border-radius:12px;padding:0 14px;font:500 15px "Gothic A1",sans-serif;background:var(--card);color:var(--ink);outline:none}
   .sycard input:focus{border-color:var(--pencil);box-shadow:0 0 0 3px color-mix(in srgb,var(--pencil) 20%,transparent)}
   .sycard #syCode{letter-spacing:.4em;font-variant-numeric:tabular-nums;text-align:center;font-size:18px}
   .sycard .syme{display:flex;flex-direction:column;gap:2px}
@@ -2861,7 +2861,7 @@
     $("vHome").innerHTML=h;
   }
   $("vHome").addEventListener("keydown",e=>{
-    if (e.target.id==="syEmail"||e.target.id==="syCode"){ e.stopPropagation(); if (e.key==="Enter") syClick(e.target.id==="syEmail"?"sysend":"syverify"); }
+    if (e.target.id==="syEmail"||e.target.id==="syPw"){ e.stopPropagation(); if (e.key==="Enter") syClick("syin"); }
   });
   $("vHome").addEventListener("click",e=>{
     const b=e.target.closest("[data-h]"); if(!b||b.disabled) return;
@@ -3403,31 +3403,30 @@
     document.addEventListener("visibilitychange",()=>{ if (!SY.user) return; if (document.hidden){ if (SY.dirty) syPush(); } else syPull(false); });
     try{ const m=sessionStorage.getItem("sdk2-syncmsg"); if(m){ sessionStorage.removeItem("sdk2-syncmsg"); SY.msg=m; } }catch(e){}
   }
-  async function sySend(){
-    const em=(($("syEmail")||{}).value||"").trim(); if(!/^\S+@\S+\.\S+$/.test(em)){ SY.msg="이메일 주소를 확인해 주세요"; syPaint(); return; }
+  async function syAuth(mode){
+    const em=(($("syEmail")||{}).value||"").trim(), pw=(($("syPw")||{}).value||"");
+    if(!/^\S+@\S+\.\S+$/.test(em)){ SY.msg="이메일 주소를 확인해 주세요"; syPaint(); return; }
+    if(pw.length<6){ SY.msg="비밀번호는 6자 이상이에요"; SY.email=em; syPaint(); return; }
     SY.busy=true; SY.email=em; SY.msg=""; syPaint();
-    const {error}=await SY.sb.auth.signInWithOtp({email:em, options:{shouldCreateUser:true}});
+    const r = mode==="up" ? await SY.sb.auth.signUp({email:em,password:pw}) : await SY.sb.auth.signInWithPassword({email:em,password:pw});
     SY.busy=false;
-    if (error){ SY.msg=error.message.indexOf("rate")>=0?"잠시 후 다시 시도해 주세요":"코드를 못 보냈어요 · "+error.message; }
-    else { SY.step="code"; SY.msg=em+"로 6자리 코드를 보냈어요"; }
-    syPaint();
-  }
-  async function syVerify(){
-    const code=(($("syCode")||{}).value||"").replace(/\D/g,""); if(code.length<6){ SY.msg="6자리 코드를 넣어 주세요"; syPaint(); return; }
-    SY.busy=true; syPaint();
-    const {error}=await SY.sb.auth.verifyOtp({email:SY.email, token:code, type:"email"});
-    SY.busy=false;
-    if (error){ SY.msg="코드가 맞지 않거나 시간이 지났어요"; syPaint(); return; }
-    SY.step="email"; SY.msg="";
+    if (r.error){
+      const m=r.error.message||"";
+      SY.msg = /Invalid login/i.test(m) ? "이메일이나 비밀번호가 맞지 않아요. 처음이면 '처음이에요'를 눌러 주세요"
+             : /already registered/i.test(m) ? "이미 가입된 이메일이에요. 로그인을 눌러 주세요"
+             : /confirm/i.test(m) ? "메일 확인이 켜져 있어요. Supabase에서 Confirm email을 꺼 주세요"
+             : /rate/i.test(m) ? "잠시 후 다시 시도해 주세요" : "로그인 실패 · "+m;
+      syPaint(); return;
+    }
+    if (mode==="up" && !r.data.session){ SY.msg="가입은 됐는데 메일 확인이 필요해요. Supabase에서 Confirm email을 꺼 주세요"; syPaint(); return; }
+    SY.msg="";
   }
   async function syOut(){ if(SY.dirty) await syPush(); await SY.sb.auth.signOut(); localStorage.removeItem("sdk2-sync"); SY.user=null; SY.state="out"; syPaint(); }
   function syCard(){
     if (SY.state==="nocfg") return "";
     let b='';
     if (!SY.user){
-      b = SY.step==="email"
-        ? '<p class="muted">로그인하면 휴대폰과 PC 기록이 하나로 이어져요. 비밀번호 없이 메일로 받은 코드만 넣으면 돼요.</p><div class="syrow"><input id="syEmail" type="email" inputmode="email" autocomplete="email" placeholder="이메일 주소" value="'+bxEsc(SY.email)+'"><button class="btn ink" data-h="sysend"'+(SY.busy?" disabled":"")+'>코드 받기</button></div>'
-        : '<p class="muted">'+bxEsc(SY.email)+'로 온 메일의 6자리 코드를 넣어 주세요.</p><div class="syrow"><input id="syCode" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="000000"><button class="btn ink" data-h="syverify"'+(SY.busy?" disabled":"")+'>확인</button></div><button class="sylink" data-h="syback">다른 이메일로</button>';
+      b='<p class="muted">로그인하면 휴대폰과 PC 기록이 하나로 이어져요.</p><div class="syrow"><input id="syEmail" type="email" inputmode="email" autocomplete="email" placeholder="이메일" value="'+bxEsc(SY.email)+'"><input id="syPw" type="password" autocomplete="current-password" placeholder="비밀번호 (6자 이상)"></div><div class="syrow"><button class="btn ink" data-h="syin"'+(SY.busy?" disabled":"")+'>로그인</button><button class="btn" data-h="syup"'+(SY.busy?" disabled":"")+'>처음이에요 · 가입</button></div>';
     } else if (SY.conflict){
       b='<p>이 기기와 서버에 서로 다른 기록이 있어요. 어느 쪽을 쓸까요?</p><div class="sycf"><button class="btn" data-h="syhere"><b>이 기기 기록</b><small>'+SY.conflict.here+'</small></button><button class="btn" data-h="sythere"><b>서버 기록</b><small>'+SY.conflict.there+'</small></button></div><p class="muted">고르지 않은 쪽 기록은 사라져요.</p>';
     } else {
@@ -3438,8 +3437,7 @@
   }
   function syPaint(){ const c=$("syCard"); if (c) c.outerHTML=syCard(); }
   function syClick(k){
-    if (k==="sysend") sySend(); if (k==="syverify") syVerify();
-    if (k==="syback"){ SY.step="email"; SY.msg=""; syPaint(); }
+    if (k==="syin") syAuth("in"); if (k==="syup") syAuth("up");
     if (k==="synow") syPull(false); if (k==="syout") syOut();
     if (k==="syhere") syResolve("here"); if (k==="sythere") syResolve("there");
   }
