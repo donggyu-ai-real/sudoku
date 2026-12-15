@@ -183,13 +183,33 @@
     FOES.forEach(f=>{ const st=MR.f[f.id]; if (st&&st.s&&st.at) MR.chron.push({id:"foe-"+f.id,t:f.n+" 격파",d:st.at,ts:Date.parse(st.at)||0}); });
     Object.keys(MR.firstS||{}).forEach(L=>{ const fs=MR.firstS[L]; if (fs&&fs.at) MR.chron.push({id:"fs-"+L,t:LVN[L]+" 첫 S등급 · "+fs.s+"점",d:fs.at,ts:Date.parse(fs.at)+1,fs:+L}); });
     MR.chron.sort((a,b)=>a.ts-b.ts); mrSave(); }
+  // 격파를 가로막은 원인: 감점 하나를 없앴다면 이겼는지로 판단해요
+  // x: {s, tm, ac, ind, clean, solo}. 돌려주는 값: wrong(제출 오답) · help(도움) · time(시간) · mix(여러 감점이 겹침) · null(이김)
+  function lossCause(f,x){
+    const need=f.c.g==="S"?95:85;
+    if (f.c.clean && x.clean===false) return "wrong";
+    if (f.c.solo && x.solo===false) return "help";
+    const gap=need-x.s; if (gap<=0) return null;
+    if (x.tm==null||x.ac==null||x.ind==null) return "unknown";
+    const L=[["time",x.tm!=null?40-x.tm:null],["wrong",x.ac!=null?30-x.ac:null],["help",x.ind!=null?30-x.ind:null]].filter(a=>a[1]!=null&&a[1]>=gap).sort((a,b)=>b[1]-a[1]);
+    return L.length ? L[0][0] : "mix";
+  }
+  function peakOf(w){ const n=w.length; return {avg:+(w.reduce((a,x)=>a+x.s,0)/n).toFixed(1), s:w.filter(x=>x.g==="S").length, t:Math.round(w.reduce((a,x)=>a+x.t,0)/n), clean:w.filter(x=>x.clean).length, n, from:w[n-1].ts, to:w[0].ts}; }
+  function keepTag(rid,tag,on,R,g){ const K=ST.get("keep",{}); let e=K[rid];
+    if (on){ if (!e){ if (!R) R=ST.get("reps",[]).find(x=>x&&String(x.rid)===String(rid)); if (!R) return false; e=K[rid]=Object.assign({},R,{g:g||MR.games.find(x=>String(x.rid)===String(rid)),tags:[]}); } if (e.tags.indexOf(tag)<0) e.tags.push(tag); }
+    else if (e){ e.tags=e.tags.filter(t=>t!==tag); if (!e.tags.length) delete K[rid]; }
+    ST.set("keep",K); return true; }
+  // 예전 기록으로 전성기 채우기
+  [1,2,3,4,5].forEach(L=>{ MR.lv=MR.lv||{}; if (MR.lv[L]&&MR.lv[L].peak) return; const all=MR.games.filter(x=>x.l===L); let best=null;
+    for (let i=0;i+10<=all.length;i++){ const pk=peakOf(all.slice(i,i+10)); if (!best||pk.avg>best.avg||(pk.avg===best.avg&&pk.s>best.s)) best=pk; }
+    if (best){ MR.lv[L]=MR.lv[L]||{ts0:all[all.length-1].ts,n:all.length,best:Math.max(...all.map(x=>x.s)),t5:all.slice(-5).reverse().map(x=>x.t)}; MR.lv[L].peak=best; } });
   // 실전 한 판이 끝났을 때
   function mrAfterGame(sc,R){
     const L=P.level, f=MRX.foe && MRX.foe.l===L ? MRX.foe : null;
     const before={ng:MR.ng,rank:MR.rank,seal:f?seal(f.id):0};
     let A=null, D=null; try{ A=analyze(R); D=deepAnalyze(R,A); }catch(e){}
     const rev=P.rev||0, mis=P.mis||0;
-    const g={l:L,ts:Date.now(),s:sc.total,g:sc.grade,t:P.sec,mv:+moveMedian().toFixed(1),clean:rev===0,flawless:mis===0,rev,fixed:Math.max(0,mis-rev),solo:sc.ind===30,ch:D?+D.chainRate.toFixed(2):0,foe:f?f.id:"",tm:sc.time};
+    const g={l:L,ts:Date.now(),s:sc.total,g:sc.grade,t:P.sec,mv:+moveMedian().toFixed(1),clean:rev===0,flawless:mis===0,rev,fixed:Math.max(0,mis-rev),solo:sc.ind===30,ch:D?+D.chainRate.toFixed(2):0,foe:f?f.id:"",tm:sc.time,ac:sc.acc,ind:sc.ind};
     // 기법별 한 수 평균 시간 (그 기법으로 풀리는 칸을 채우기까지)
     if (A&&A.tech){ g.tk={}; ["box","line","naked"].forEach(k=>{ const t=A.tech[k]; if (t&&t.n>=2) g.tk[k]=[t.n,+(t.sum/t.n).toFixed(1)]; }); }
     const shieldUsed=mrMarkDay();
@@ -232,14 +252,17 @@
     }
     MR.ng+=gain; MR.n++;
     g.rid=R&&R.rid; MR.games.unshift(g); MR.games=MR.games.slice(0,120);
+    // 나의 전성기: 같은 난이도 연속 10판의 평균이 가장 높았던 때 (기록에서 사라져도 남아요)
+    { const w=MR.games.filter(x=>x.l===L).slice(0,10); if (w.length===10){ const pk=peakOf(w); MR.lv=MR.lv||{}; const LVp=MR.lv[L]=MR.lv[L]||{ts0:Date.now(),n:0,best:0,t5:[]};
+      if (!LVp.peak || pk.avg>LVp.peak.avg || (pk.avg===LVp.peak.avg && pk.s>LVp.peak.s)) LVp.peak=pk; } }
     // 결정적인 순간: 진 원인에 따라
     let key=null, cause=null, extra=null;
     const log=R.log||[];
     if (f && !win){
-      const bad=conds.filter(c=>!c.ok).map(c=>c.t);
-      if (bad.some(t=>/오답/.test(t)) || (bad.length && sc.acc<30 && sc.acc<=sc.ind)) cause="wrong";
-      else if (bad.some(t=>/도움/.test(t)) || (sc.ind<30 && (30-sc.ind)>=(40-sc.time))) cause="help";
-      else cause="stall";
+      const lc=lossCause(f,{s:sc.total,tm:sc.time,ac:sc.acc,ind:sc.ind,clean:rev===0,solo:sc.ind===30});
+      if (lc==="mix"){ const m=[["stall",40-sc.time],["wrong",30-sc.acc],["help",30-sc.ind]].sort((a,b)=>b[1]-a[1]); cause=m[0][0]; }
+      else cause = lc==="time" ? "stall" : lc||"stall";
+      g.lc=lc;
     }
     const mk=(gs,cell,d,k,via,at,dur,why,mark,wd)=>({g:gs,sol:R.sol,cell,d,k,via:via||[],l:L,at,dur,ts:Date.now(),done:0,why,mark,wd});
     if (cause==="wrong"){
@@ -273,6 +296,10 @@
     const nr=mrRankCan(), rankUp = nr>MR.rank ? {from:MR.rank,to:nr} : null; if (rankUp) MR.rank=nr;
     // 연대기
     const snap={lk:lookOfMe(),l:L};
+    // 중요한 판은 상세 기록을 따로 계속 남겨요 (일반 판은 최근 30판)
+    if (R&&R.rid){ const tags=[]; if (firstS) tags.push("첫 S"); if (win&&first&&f===regFoes(f.l)[2]) tags.push("지역 정복");
+      const LV=MR.lv&&MR.lv[L]; if (LV && sc.total>=LV.best && sc.total>(LV.keepBest||0)){ tags.push("최고 기록"); if (LV.bestRid) keepTag(LV.bestRid,"최고 기록",false); LV.bestRid=R.rid; LV.keepBest=sc.total; }
+      tags.forEach(t=>keepTag(R.rid,t,true,R,g)); }
     if (win && first){ chron("win1","첫 비무 승리"); chron("foe-"+f.id,f.n+" 격파",Object.assign({big:1,sub:((MR.f[f.id].n||1)>1?MR.f[f.id].n+"번째 도전 · ":"첫 도전 · ")+sc.total+"점",it:ITEMS[f.it].n,flk:f.lk},snap)); if (f===regFoes(f.l)[2]) chron("reg-"+f.l,MR_REG[f.l].n+" 정복",Object.assign({big:1,sub:LVN[f.l]+" 상대 셋을 모두 꺾음"},snap)); }
     if (firstS) chron("fs-"+L,LVN[L]+" 첫 S등급 · "+sc.total+"점",Object.assign({fs:L,big:1,sub:(firstS.n>1?firstS.n+"번째 도전":"첫 판")},snap));
     if (rankUp) chron("rank-"+rankUp.to,MR_RANKS[rankUp.to].n+" 도달",Object.assign({big:1,sub:"내공 "+mrNg(MR.ng)},snap));

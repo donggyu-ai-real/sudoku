@@ -1603,6 +1603,29 @@
   html.mr .mfoe .c .ab{display:inline-block;margin-right:8px;padding:1px 7px;border:1px solid #4a4a52;border-radius:2px;font-size:11.5px;color:var(--ink)}
   html.mr .mfo.on{border-color:#8d3931;background:#1d1718}
   html.mr .mfo:not(.on) .sealicon{opacity:1}
+  /* v39 */
+  html.mr .mrres .wline{display:flex;align-items:center;gap:10px;margin:2px 0 12px}
+  html.mr .mrres .wline .mgrade{width:34px;height:34px} html.mr .mrres .wline>b{font-size:30px} html.mr .mrres .wline small{color:var(--soft)}
+  html.mr .mrres .wline .ng{margin-left:auto;font-size:14px;color:#d18471;font-weight:600}
+  html.mr .mrres .sdet{margin:10px 0 0;border-top:1px solid #2e2f36;padding-top:6px}
+  html.mr .mrres .sdet summary{cursor:pointer;font-size:13px;color:var(--soft);padding:6px 0}
+  html.mr .mrres.winloot .sdet .mr-g.sm .br,html.mr .mrres.winloot .sdet .mnote{display:block}
+  html.mr .gsheet .gtags{display:flex;gap:6px;margin:0 0 8px} html.mr .gsheet .gtags span{font-size:12px;padding:2px 8px;border:1px solid #8d3931;color:#d18471}
+  html.mr .ckv .cap{display:block;margin-top:4px;color:var(--soft)}
+  html.mr .mfoe button.rcd{padding:8px 4px;font-size:13px;min-height:36px}
+  html.mr .mfoe .rcd .more{font-size:12.5px;padding:2px 0}
+  html.mr .mfoe .fd,html.mr .mfoe .rw{font-size:13px}
+  html.mr .mfoe .c .ab{font-size:12.5px;padding:2px 8px}
+  html.mr .mreg .rs{gap:5px} html.mr .mreg .rs i{width:9px;height:9px}
+  html.mr .tool[data-cost]::after{font-size:11.5px;top:2px}
+  html.mr .pill small{font-size:12px;color:var(--soft)}
+  html.mr .baseg button{font-size:13.5px}
+  html.mr #board.notemode .cell.sel{outline:2px dashed #8fa7b8;outline-offset:-3px}
+  html.mr .peak{padding:10px 14px}
+  html.mr .peak p{display:grid;grid-template-columns:1fr 118px 58px;gap:6px;margin:5px 0;font-size:13.5px;align-items:baseline}
+  html.mr .peak p span{color:var(--soft)} html.mr .peak p b{text-align:right;font-variant-numeric:tabular-nums} html.mr .peak p .nw{color:var(--soft);font-weight:500}
+  html.mr .peak .ph b{font-size:12px;color:#d18471;font-weight:600;text-align:right} html.mr .peak .ph .nw{color:var(--soft)}
+  html.mr .peak .pn{display:block;font-size:12.5px;color:var(--soft);margin-top:8px}
 </style>
 </head>
 <body>
@@ -1811,7 +1834,7 @@
   <div class="boss" id="boss" hidden></div>
   <div class="promo" id="promo" hidden></div>
   <div class="toasts" id="toasts" aria-live="polite"></div>
-  <p class="ver">v38</p>
+  <p class="ver">v39</p>
 </div>
 
 <script>
@@ -2289,12 +2312,12 @@ var XWING_BANK=["000070900000000002020900073010000506504008031000060080005009010
     if (P.over||P.paused) return;
     if (P.pend) judgeWrong();
     coachHide(); closeSheet();
-    const cost=k=>P.casual?"":"<em>−"+CK[k]+"</em>";
+    const cost=k=>P.casual?"":"<em>−"+costIf(()=>{ P.used=Object.assign({},P.used); P.used[k]=(P.used[k]||0)+1; })+"</em>";
     showVeil('<div class="ckv"><h2>판 점검</h2>'+(msg?'<p class="chkmsg">'+msg+'</p>':'<p>어디서 꼬였는지 모를 때 써요.</p>')+
       '<div class="chk">'+
       '<button data-a="ck-contra"><b>모순 짚어주기</b>'+cost("contra")+'<small>겹친 숫자나 들어갈 숫자가 없는 칸을 하나 보여줘요. 모순이 아직 없으면 감점 없어요.</small></button>'+
       (msg?'':'<button data-a="ck-chk"><b>틀린 게 있는지만</b>'+cost("chk")+'<small>위치 없이 개수와 언제쯤 넣은 숫자인지만 알려줘요.</small></button>')+
-      '<button data-a="ck-fix"><b>틀린 숫자 지우기</b>'+(P.casual?"":"<em>한 개 −8</em>")+'<small>틀린 숫자를 지우고, 그 때문에 지워진 메모도 되살려요. 다 채운 뒤 드러나는 것과 같은 감점이에요.</small></button>'+
+      '<button data-a="ck-fix"><b>틀린 숫자 지우기</b>'+(P.casual?"":"<em>한 개 −8</em>")+(P.casual?"":'<small class="cap">정확 점수가 0점이 되면 더 깎이지 않아요. 몇 개를 지울지는 누르기 전에는 알 수 없어요.</small>')+'<small>틀린 숫자를 지우고, 그 때문에 지워진 메모도 되살려요. 다 채운 뒤 드러나는 것과 같은 감점이에요.</small></button>'+
       '<button class="x" data-a="cancel">닫기</button></div></div>');
   }
   function doCheck(k){
@@ -2565,6 +2588,8 @@ var XWING_BANK=["000070900000000002020900073010000506504008031000060080005009010
   const PAR={1:360,2:480,3:600,4:900,5:1320};      // 난이도별 기준 시간(초)
   const MULT={1:10,2:12,3:15,4:22,5:30};          // 난이도 배율: 100점 만점 × 배율 = 획득 포인트
   function gradeOf(t){ return t>=95?"S":t>=85?"A":t>=70?"B":t>=55?"C":"D"; }
+  // 도움 기능을 한 번 더 쓰면 실제로 몇 점이 깎이는지: 채점 함수로 전후를 비교해요
+  function costIf(mut){ const h=P.hints, u=Object.assign({},P.used), r=P.rev; const a=scoreGame().total; mut(); const b=scoreGame().total; P.hints=h; P.used=u; P.rev=r; return a-b; }
   function scoreGame(){
     const par=parNow(), r=P.sec/par;
     const time = r<=0.6 ? 40 : r>=2 ? 5 : Math.round(40-(r-0.6)/1.4*35);
@@ -2725,7 +2750,7 @@ var XWING_BANK=["000070900000000002020900073010000506504008031000060080005009010
       b.classList.toggle("done",prac&&!left); b.classList.toggle("on",P.fd===k+1&&sel<0); b.classList.toggle("stamp",P.keyFx===k+1);
       b.querySelector("small").textContent = prac&&left ? left+"개" : "";
     });
-    $("keys").classList.toggle("note",P.note);
+    $("keys").classList.toggle("note",P.note); $("board").classList.toggle("notemode",!!P.note);
     const pb=$("penbar");
     if (opts.dfirst && !P.over){
       pb.hidden=false;
@@ -5003,13 +5028,33 @@ var XWING_BANK=["000070900000000002020900073010000506504008031000060080005009010
     FOES.forEach(f=>{ const st=MR.f[f.id]; if (st&&st.s&&st.at) MR.chron.push({id:"foe-"+f.id,t:f.n+" 격파",d:st.at,ts:Date.parse(st.at)||0}); });
     Object.keys(MR.firstS||{}).forEach(L=>{ const fs=MR.firstS[L]; if (fs&&fs.at) MR.chron.push({id:"fs-"+L,t:LVN[L]+" 첫 S등급 · "+fs.s+"점",d:fs.at,ts:Date.parse(fs.at)+1,fs:+L}); });
     MR.chron.sort((a,b)=>a.ts-b.ts); mrSave(); }
+  // 격파를 가로막은 원인: 감점 하나를 없앴다면 이겼는지로 판단해요
+  // x: {s, tm, ac, ind, clean, solo}. 돌려주는 값: wrong(제출 오답) · help(도움) · time(시간) · mix(여러 감점이 겹침) · null(이김)
+  function lossCause(f,x){
+    const need=f.c.g==="S"?95:85;
+    if (f.c.clean && x.clean===false) return "wrong";
+    if (f.c.solo && x.solo===false) return "help";
+    const gap=need-x.s; if (gap<=0) return null;
+    if (x.tm==null||x.ac==null||x.ind==null) return "unknown";
+    const L=[["time",x.tm!=null?40-x.tm:null],["wrong",x.ac!=null?30-x.ac:null],["help",x.ind!=null?30-x.ind:null]].filter(a=>a[1]!=null&&a[1]>=gap).sort((a,b)=>b[1]-a[1]);
+    return L.length ? L[0][0] : "mix";
+  }
+  function peakOf(w){ const n=w.length; return {avg:+(w.reduce((a,x)=>a+x.s,0)/n).toFixed(1), s:w.filter(x=>x.g==="S").length, t:Math.round(w.reduce((a,x)=>a+x.t,0)/n), clean:w.filter(x=>x.clean).length, n, from:w[n-1].ts, to:w[0].ts}; }
+  function keepTag(rid,tag,on,R,g){ const K=ST.get("keep",{}); let e=K[rid];
+    if (on){ if (!e){ if (!R) R=ST.get("reps",[]).find(x=>x&&String(x.rid)===String(rid)); if (!R) return false; e=K[rid]=Object.assign({},R,{g:g||MR.games.find(x=>String(x.rid)===String(rid)),tags:[]}); } if (e.tags.indexOf(tag)<0) e.tags.push(tag); }
+    else if (e){ e.tags=e.tags.filter(t=>t!==tag); if (!e.tags.length) delete K[rid]; }
+    ST.set("keep",K); return true; }
+  // 예전 기록으로 전성기 채우기
+  [1,2,3,4,5].forEach(L=>{ MR.lv=MR.lv||{}; if (MR.lv[L]&&MR.lv[L].peak) return; const all=MR.games.filter(x=>x.l===L); let best=null;
+    for (let i=0;i+10<=all.length;i++){ const pk=peakOf(all.slice(i,i+10)); if (!best||pk.avg>best.avg||(pk.avg===best.avg&&pk.s>best.s)) best=pk; }
+    if (best){ MR.lv[L]=MR.lv[L]||{ts0:all[all.length-1].ts,n:all.length,best:Math.max(...all.map(x=>x.s)),t5:all.slice(-5).reverse().map(x=>x.t)}; MR.lv[L].peak=best; } });
   // 실전 한 판이 끝났을 때
   function mrAfterGame(sc,R){
     const L=P.level, f=MRX.foe && MRX.foe.l===L ? MRX.foe : null;
     const before={ng:MR.ng,rank:MR.rank,seal:f?seal(f.id):0};
     let A=null, D=null; try{ A=analyze(R); D=deepAnalyze(R,A); }catch(e){}
     const rev=P.rev||0, mis=P.mis||0;
-    const g={l:L,ts:Date.now(),s:sc.total,g:sc.grade,t:P.sec,mv:+moveMedian().toFixed(1),clean:rev===0,flawless:mis===0,rev,fixed:Math.max(0,mis-rev),solo:sc.ind===30,ch:D?+D.chainRate.toFixed(2):0,foe:f?f.id:"",tm:sc.time};
+    const g={l:L,ts:Date.now(),s:sc.total,g:sc.grade,t:P.sec,mv:+moveMedian().toFixed(1),clean:rev===0,flawless:mis===0,rev,fixed:Math.max(0,mis-rev),solo:sc.ind===30,ch:D?+D.chainRate.toFixed(2):0,foe:f?f.id:"",tm:sc.time,ac:sc.acc,ind:sc.ind};
     // 기법별 한 수 평균 시간 (그 기법으로 풀리는 칸을 채우기까지)
     if (A&&A.tech){ g.tk={}; ["box","line","naked"].forEach(k=>{ const t=A.tech[k]; if (t&&t.n>=2) g.tk[k]=[t.n,+(t.sum/t.n).toFixed(1)]; }); }
     const shieldUsed=mrMarkDay();
@@ -5052,14 +5097,17 @@ var XWING_BANK=["000070900000000002020900073010000506504008031000060080005009010
     }
     MR.ng+=gain; MR.n++;
     g.rid=R&&R.rid; MR.games.unshift(g); MR.games=MR.games.slice(0,120);
+    // 나의 전성기: 같은 난이도 연속 10판의 평균이 가장 높았던 때 (기록에서 사라져도 남아요)
+    { const w=MR.games.filter(x=>x.l===L).slice(0,10); if (w.length===10){ const pk=peakOf(w); MR.lv=MR.lv||{}; const LVp=MR.lv[L]=MR.lv[L]||{ts0:Date.now(),n:0,best:0,t5:[]};
+      if (!LVp.peak || pk.avg>LVp.peak.avg || (pk.avg===LVp.peak.avg && pk.s>LVp.peak.s)) LVp.peak=pk; } }
     // 결정적인 순간: 진 원인에 따라
     let key=null, cause=null, extra=null;
     const log=R.log||[];
     if (f && !win){
-      const bad=conds.filter(c=>!c.ok).map(c=>c.t);
-      if (bad.some(t=>/오답/.test(t)) || (bad.length && sc.acc<30 && sc.acc<=sc.ind)) cause="wrong";
-      else if (bad.some(t=>/도움/.test(t)) || (sc.ind<30 && (30-sc.ind)>=(40-sc.time))) cause="help";
-      else cause="stall";
+      const lc=lossCause(f,{s:sc.total,tm:sc.time,ac:sc.acc,ind:sc.ind,clean:rev===0,solo:sc.ind===30});
+      if (lc==="mix"){ const m=[["stall",40-sc.time],["wrong",30-sc.acc],["help",30-sc.ind]].sort((a,b)=>b[1]-a[1]); cause=m[0][0]; }
+      else cause = lc==="time" ? "stall" : lc||"stall";
+      g.lc=lc;
     }
     const mk=(gs,cell,d,k,via,at,dur,why,mark,wd)=>({g:gs,sol:R.sol,cell,d,k,via:via||[],l:L,at,dur,ts:Date.now(),done:0,why,mark,wd});
     if (cause==="wrong"){
@@ -5093,6 +5141,10 @@ var XWING_BANK=["000070900000000002020900073010000506504008031000060080005009010
     const nr=mrRankCan(), rankUp = nr>MR.rank ? {from:MR.rank,to:nr} : null; if (rankUp) MR.rank=nr;
     // 연대기
     const snap={lk:lookOfMe(),l:L};
+    // 중요한 판은 상세 기록을 따로 계속 남겨요 (일반 판은 최근 30판)
+    if (R&&R.rid){ const tags=[]; if (firstS) tags.push("첫 S"); if (win&&first&&f===regFoes(f.l)[2]) tags.push("지역 정복");
+      const LV=MR.lv&&MR.lv[L]; if (LV && sc.total>=LV.best && sc.total>(LV.keepBest||0)){ tags.push("최고 기록"); if (LV.bestRid) keepTag(LV.bestRid,"최고 기록",false); LV.bestRid=R.rid; LV.keepBest=sc.total; }
+      tags.forEach(t=>keepTag(R.rid,t,true,R,g)); }
     if (win && first){ chron("win1","첫 비무 승리"); chron("foe-"+f.id,f.n+" 격파",Object.assign({big:1,sub:((MR.f[f.id].n||1)>1?MR.f[f.id].n+"번째 도전 · ":"첫 도전 · ")+sc.total+"점",it:ITEMS[f.it].n,flk:f.lk},snap)); if (f===regFoes(f.l)[2]) chron("reg-"+f.l,MR_REG[f.l].n+" 정복",Object.assign({big:1,sub:LVN[f.l]+" 상대 셋을 모두 꺾음"},snap)); }
     if (firstS) chron("fs-"+L,LVN[L]+" 첫 S등급 · "+sc.total+"점",Object.assign({fs:L,big:1,sub:(firstS.n>1?firstS.n+"번째 도전":"첫 판")},snap));
     if (rankUp) chron("rank-"+rankUp.to,MR_RANKS[rankUp.to].n+" 도달",Object.assign({big:1,sub:"내공 "+mrNg(MR.ng)},snap));
@@ -5159,7 +5211,7 @@ var XWING_BANK=["000070900000000002020900073010000506504008031000060080005009010
   Fig.prototype.draw=function(g,x,y,s,T,wind,o){
     o=o||{}; const k=this.look, ch=this.ch, flip=o.flip?-1:1, rank=k.rank||0;
     let big=k.build==="big"?1.18:1; const old=k.build==="old";
-    const calm = rank>=6 ? .35 : 1+Math.min(rank,4)*.06;
+    const calm = rank>=6 ? .35 : rank>=5 ? .6 : 1+Math.min(rank,4)*.06;
     const W=wind*calm, br=1+Math.sin(T*1.5)*(rank>=6?.003:.006);
     // 상대별 후반 변화 (o.stage 0·1·2)
     const st=o.stage||0, beh=k.beh; let lean=o.lean||0, headUp=0;
@@ -5281,7 +5333,13 @@ var XWING_BANK=["000070900000000002020900073010000506504008031000060080005009010
       if (!o.flat && !dark){ const tip=P(ex,ey), gl=.2+.25*Math.max(0,Math.sin(T*.7)); const tg=g.createRadialGradient(tip[0],tip[1],0,tip[0],tip[1],12); tg.addColorStop(0,"rgba(240,232,215,"+gl+")"); tg.addColorStop(1,"rgba(240,232,215,0)"); g.fillStyle=tg; g.fillRect(tip[0]-12,tip[1]-12,24,24); }
     };
     const rimC = o.rim || (rank>=5 ? "#b8a98e" : "#8a857b");
-    g.save(); g.translate(1.2*flip,-.9); body(rimC); g.restore();
+    // 경지 고유 변화 (장비와 무관): 현경은 머리 뒤 달무리, 절정 이상은 발밑 먼지가 감돎
+    if (!o.flat && rank>=6){ const hp=P(.5,-92), hr=26*s, hg=g.createRadialGradient(hp[0],hp[1],hr*.55,hp[0],hp[1],hr); hg.addColorStop(0,"rgba(214,206,188,0)"); hg.addColorStop(.85,"rgba(214,206,188,.16)"); hg.addColorStop(1,"rgba(214,206,188,0)"); g.fillStyle=hg; g.beginPath(); g.arc(hp[0],hp[1],hr,0,7); g.fill(); }
+    if (!o.flat && rank>=3){ g.save(); for (let i=0;i<(rank>=5?7:4);i++){ const a=T*(.6+i*.07)+i*1.7, rx=(22+i*3)*s, px=x+Math.cos(a)*rx, py=y-2*s+Math.sin(a)*rx*.14; g.fillStyle="rgba(190,182,166,"+(.18+.12*Math.sin(a))+")"; g.beginPath(); g.arc(px,py,(.5+(i%3)*.25)*s,0,7); g.fill(); } g.restore(); }
+    // 일류부터 윤곽이 또렷해져요
+    const rimW = 1+Math.min(rank,4)*.18;
+    g.save(); g.translate(1.2*rimW*flip,-.9*rimW); body(rimC); g.restore();
+    if (rank>=2){ g.save(); g.translate(-.7*flip,-.6); body("rgba(120,116,108,.5)"); g.restore(); }
     g.save(); g.translate(.55*flip,-.4); body("#4a4845"); g.restore();
     body(o.ink||"#07080a");
     // 옷 주름과 경계 (작게 그릴 때는 생략)
@@ -5290,7 +5348,7 @@ var XWING_BANK=["000070900000000002020900073010000506504008031000060080005009010
       const hx=old?3:.5, hy=old?-85:-87;
       g.lineCap="round"; g.lineJoin="round";
       g.fillStyle="#17171b"; g.fillRect(-10.4,-54.2,20.8,3.6);
-      g.strokeStyle="rgba(158,152,140,.34)"; g.lineWidth=.55; g.beginPath();
+      g.strokeStyle="rgba(158,152,140,"+(.3+Math.min(rank,4)*.04)+")"; g.lineWidth=.55; g.beginPath();
       g.moveTo(-2.8,-81);g.quadraticCurveTo(1.4,-73,5.2,-62.4);            // 앞섶
       g.moveTo(3,-81.4);g.quadraticCurveTo(.6,-76,-1.2,-71.6);
       g.moveTo(-10.4,-54.2);g.lineTo(10.4,-54.2); g.moveTo(-10.4,-50.6);g.lineTo(10.4,-50.6);   // 허리띠
@@ -5300,6 +5358,7 @@ var XWING_BANK=["000070900000000002020900073010000506504008031000060080005009010
       for (let i=0;i<3;i++){ const yy=-13+i*3.6; g.moveTo(-11.6,yy);g.lineTo(-5.2,yy+1.6); g.moveTo(8.2,yy);g.lineTo(13.8,yy+1.4); }  // 행전
       g.moveTo(-11.8,-1.2);g.lineTo(-3.6,-1.2); g.moveTo(8,-1.2);g.lineTo(16,-1.2);
       g.stroke();
+      if (rank>=4){ g.strokeStyle="rgba(169,71,60,.7)"; g.lineWidth=.7; g.beginPath(); g.moveTo(-2.8,-81);g.quadraticCurveTo(1.4,-73,5.2,-62.4); g.stroke(); }
       if (beh==="reveal"&&st===2){ g.fillStyle="rgba(190,182,166,.55)"; g.beginPath(); g.ellipse(hx+2.6,hy+1.4,1.6,2.6,.2,0,7); g.fill(); g.fillStyle="#d18471"; g.fillRect(hx+2.4,hy-.4,1.6,.7); }
       g.restore();
     }
@@ -5362,7 +5421,12 @@ var XWING_BANK=["000070900000000002020900073010000506504008031000060080005009010
         sky(g,"#0d0f14","#1e2128","#141519"); stars(g,90,.36); moon(g,W*.62,H*.24,Math.min(W,H)*.13,1);
         if (!DONE){ // 정복 전에는 구름이 달을 반쯤 가려요
           const mx=W*.62,my=H*.24,mr=Math.min(W,H)*.13;
-          [[-.5,.15,2.4,.42],[.45,.45,2.0,.36],[-.1,-.25,1.5,.3]].forEach(([dx,dy,rw,rh])=>{ const cx=mx+dx*mr, cy=my+dy*mr; g.save(); g.translate(cx,cy); g.scale(1,rh/rw); const cg=g.createRadialGradient(0,0,0,0,0,mr*rw); cg.addColorStop(0,"rgba(26,28,34,.88)"); cg.addColorStop(.6,"rgba(26,28,34,.6)"); cg.addColorStop(1,"rgba(26,28,34,0)"); g.fillStyle=cg; g.beginPath(); g.arc(0,0,mr*rw,0,7); g.fill(); g.restore(); }); }
+          // 뭉게구름: 작은 원을 겹쳐 가장자리를 울퉁불퉁하게, 달에 닿는 윗면만 살짝 밝게
+          const R2=rng(77), cloud=(cx,cy,w,h,n)=>{ const P2=[]; for (let k=0;k<n;k++){ const u=k/(n-1), px=cx-w/2+u*w+(R2()-.5)*h*.6, rr=h*(.45+.55*Math.sin(Math.PI*u))*(.7+R2()*.5); P2.push([px,cy-rr*.35+(R2()-.5)*h*.2,rr]); }
+            const puff=(dy,col,bl)=>{ g.save(); g.filter=bl?"blur("+bl+"px)":"none"; g.fillStyle=col; g.beginPath(); P2.forEach(([a,b2,r])=>{ g.moveTo(a+r,b2+dy); g.arc(a,b2+dy,r,0,7); }); g.rect(cx-w/2,cy-h*.1+dy,w,h*.35); g.fill(); g.restore(); };
+            g.save(); g.beginPath(); g.arc(mx,my,mr*1.02,0,7); g.clip(); puff(-1.8,"rgba(214,206,188,.5)",1.2); g.restore();
+            puff(0,"rgba(26,28,34,.95)",2.2); puff(0,"rgba(24,26,32,.6)",0); };
+          cloud(mx-mr*.3,my+mr*.45,mr*3.2,mr*.42,9); cloud(mx+mr*.9,my-mr*.15,mr*1.6,mr*.26,6); }
         ridge(g,5,H*.42,H*.08,.006,"#2a2d34","#25282f","#2a2c32",true,w);
         ridge(g,9,H*.49,H*.07,.008,"#21242a","#1d1f25","#23252b",true,w);
         ridge(g,13,H*.55,H*.05,.011,"#191b20","#16171c","#1c1e23",false,w);
@@ -5658,9 +5722,9 @@ var XWING_BANK=["000070900000000002020900073010000506504008031000060080005009010
     const rcd=foeRecord(f);
     v.querySelector(".mrhud").innerHTML=
       '<div class="mtop"><button class="me" data-m="hero">'+SEAL(MR_RANKS[MR.rank].n)+'<b class="sf">'+bxEsc(MR.name||"이름 없는 검객")+'</b></button>'+
-        '<div class="mtr"><button class="pill" data-m="days">'+ICON.fire+(streak?'<b>'+streak+'</b>':'0')+'</button><button class="gear" data-m="set" aria-label="설정">'+ICON.gear+'</button></div></div>'+
+        '<div class="mtr"><button class="pill" data-m="days">'+ICON.fire+(streak?'<b>'+streak+'</b>':'<small>첫날</small>')+'</button><button class="gear" data-m="set" aria-label="설정">'+ICON.gear+'</button></div></div>'+
       '<div class="mreg"><span>'+MR_REG[f.l].n+'</span><span class="rs">'+seals+'</span></div>'+
-      '<div class="mfoe"><p class="n sf">'+f.n+'</p><p class="c"><span class="ab">'+f.ab+'</span>'+condText(f)+'</p>'+(sl?vsSelf(f)+(regDone(f.l)?mstLine(f.l):''):f.d&&!(MR.f[f.id]||{}).n?'<p class="fd">'+f.d+'</p>':'')+(rcd?'<button class="rcd" data-m="foerev">'+rcd+'<span class="more">기록</span></button>':'')+reward+'</div>'+
+      '<div class="mfoe"><p class="n sf">'+f.n+'</p><p class="c"><span class="ab">'+f.ab+'</span>'+condText(f)+'</p>'+(sl?vsSelf(f)+(regDone(f.l)?mstLine(f.l):''):f.d&&!(MR.f[f.id]||{}).n?'<p class="fd">'+f.d+'</p>':'')+(rcd?'<button class="rcd" data-m="foerev">'+rcd+'<span class="more">전적 보기 〉</span></button>':'')+reward+'</div>'+
       '<div class="mainb"><button class="brush" data-m="go">'+mrBrush()+'<span class="t"><b>'+(ip?"이어하기":"비무 시작")+'</b>'+(ip?'<small>'+fmt(P.sec)+'</small>':'')+'</span></button></div>'+
       '<div class="msub"><button data-m="map">상대 변경</button><i></i><button data-m="free">자유 연습</button></div>';
   }
@@ -5692,17 +5756,21 @@ var XWING_BANK=["000070900000000002020900073010000506504008031000060080005009010
   function foeReview(f){
     const st=MR.f[f.id]||{}, gs=MR.games.filter(x=>x.foe===f.id), need=f.c.g==="S"?95:85;
     const hist=(st.hist||gs.slice(0,8).map(x=>x.s).reverse()).slice(-8);
-    const lost=gs.filter(x=>!(x.s>=need && (!f.c.clean||x.clean) && (!f.c.solo||x.solo)));
-    const why={time:0,pts:0,help:0,wrong:0};
-    lost.forEach(x=>{ if (x.s<need){ if (x.tm!=null&&x.tm<40) why.time++; else why.pts++; } if (f.c.solo&&!x.solo) why.help++; if (f.c.clean&&!x.clean) why.wrong++; });
-    const W=[["시간 점수 부족",why.time],["정확·도움 감점으로 점수 부족",why.pts],["도움 사용",why.help],["제출 오답",why.wrong]].filter(x=>x[1]);
+    const reps=ST.get("reps",[]).concat(Object.values(ST.get("keep",{})));
+    const full=x=>{ if (x.ac!=null) return x; const R=x.rid&&reps.find(r=>r&&String(r.rid)===String(x.rid)); return R&&R.ac!=null?Object.assign({},x,{ac:R.ac,ind:R.ind}):Object.assign({},x,{ac:x.clean?30:null,ind:x.solo?30:null}); };
+    const lost=gs.map(full).map(x=>Object.assign(x,{lc:lossCause(f,x)})).filter(x=>x.lc);
+    const why={help:0,time:0,wrong:0,mix:0,unknown:0}; lost.forEach(x=>why[x.lc]++);
+    const W=[["도움 사용",why.help],["시간 부족",why.time],["제출 오답·정확 감점",why.wrong],["여러 감점이 겹침",why.mix],["예전 판 (점수 구성 기록 없음)",why.unknown]].filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);
     const r3=gs.slice(0,3), obs=[];
+    { const r3l=r3.map(full).filter(x=>lossCause(f,x)); const nh=r3l.filter(x=>x.ind!=null&&x.ind<30&&lossCause(f,Object.assign({},x,{s:x.s+(30-x.ind),ind:30,solo:true}))===null).length, nt=r3l.filter(x=>x.tm!=null&&x.tm<40&&lossCause(f,Object.assign({},x,{s:x.s+(40-x.tm),tm:40}))===null).length;
+      if (nh) obs.push("최근 "+r3.length+"판 중 "+nh+"판은 도움 기능을 쓰지 않았다면 격파할 수 있었어요.");
+      if (nt) obs.push("최근 "+r3.length+"판 중 "+nt+"판은 시간 점수가 만점이었다면 격파할 수 있었어요."); }
     if (r3.length===3){ if (r3.every(x=>x.tm===40)) obs.push("최근 3판은 시간 점수가 모두 만점이에요."); if (r3.every(x=>x.clean)) obs.push("최근 3판은 제출 오답이 없었어요."); if (r3.every(x=>x.solo)) obs.push("최근 3판은 도움 없이 풀었어요."); }
     const rids=new Set(gs.map(x=>String(x.rid))), miss=MR.miss.filter(m=>rids.has(String(m.rid))).slice(0,5);
     sheet("mrSheet",'<div class="mrsh-h"><b class="sf">'+f.n+'</b><button data-x>닫기</button></div><div class="frev">'+
       '<p class="fc">'+condText(f)+'</p><p class="fr">'+(st.n?(st.s?(st.winAt?st.winAt+"번째 도전에 격파":"격파"):st.n+"전 "+st.n+"패")+' · 최고 '+(st.best||0)+'점':'아직 도전 기록이 없어요.')+'</p>'+
       (hist.length>1?'<p class="lbl">최근 점수</p><p class="trend2">'+hist.map((x,i)=>'<b'+(x>=need?' class="ok"':'')+'>'+x+'</b>').join('<i>→</i>')+'</p>':'')+
-      (W.length&&!st.s?'<p class="lbl">아직 격파하지 못한 이유 · '+lost.length+'판</p>'+W.map(x=>'<p class="row"><span>'+x[0]+'</span><b>'+x[1]+'회</b></p>').join(""):'')+
+      (W.length&&!st.s?'<p class="lbl">격파를 가로막은 원인 · '+lost.length+'판</p>'+W.map(x=>'<p class="row"><span>'+x[0]+'</span><b>'+x[1]+'회</b></p>').join(""):'')+
       (obs.length?'<p class="obs">'+obs.join(" ")+'</p>':'')+
       '<div class="tb">'+(miss.length?'<button class="btn" data-fr="miss">놓친 수 복습 '+miss.length+'</button>':'')+'<button class="btn ink" data-fr="go">'+(st.n?"다시 비무":"비무 시작")+'</button></div></div>');
     MRX.fr={f,miss};
@@ -5754,7 +5822,7 @@ var XWING_BANK=["000070900000000002020900073010000506504008031000060080005009010
     sheet("mrSheet",'<div class="mrsh-h"><b class="sf">설정</b><button data-x>닫기</button></div>'+syCard()+
       '<div class="mset">'+
       T("office","회사 모드","스프레드시트처럼 보이고 무협 연출이 모두 꺼져요. ` 키로 업무 화면 전환")+
-      T("hideTime","시계와 기세 숨기기","실전에서 시간 압박을 느끼지 않게. 점수 계산은 같아요")+
+      T("hideTime","시계 숨기기","실전에서 시간 압박을 느끼지 않게. 점수 계산은 같아요")+
       T("fxlite","연출 줄이기","대치 장면을 건너뛰고 효과를 최소로")+
       T("sound","효과음·진동")+
       T("one","마지막 한 칸 보기","8칸이 찬 줄의 남은 숫자를 연하게. 감점 없음")+
@@ -5909,7 +5977,7 @@ var XWING_BANK=["000070900000000002020900073010000506504008031000060080005009010
     else lead='이 판에서 지금 바로 들어갈 수 있는 숫자를 하나 찾아보세요.'+(it.at!=null?'<small>실전 '+fmt(it.at)+'에 '+it.dur+'초 멈췄던 자리'+(it.memo?' (메모하며 후보를 정리하던 구간)':'')+'</small>':'');
     $("qText").innerHTML=Q.msg || lead;
     const canMore = Q.mode==="miss" && !it.extra && (Q.okAt!=null||Q.reveal) && !(Q.items[Q.i+1]&&Q.items[Q.i+1].extra);
-    $("qBtns").innerHTML = Q.okAt!=null||Q.reveal ? (canMore?'<button class="btn" data-q="more">같은 유형 한 문제 더</button>':'')+'<button class="btn ink" data-q="next">'+(Q.i+1<Q.items.length?"다음":"끝")+'</button>' : '<button class="btn" data-q="show">답 보기</button>';
+    $("qBtns").innerHTML = Q.okAt!=null||Q.reveal ? (canMore?'<button class="btn" data-q="more">'+(it.why==="help"?"힌트가 알려준 기법으로 한 문제 더":"같은 유형 한 문제 더")+'</button>':'')+'<button class="btn ink" data-q="next">'+(Q.i+1<Q.items.length?"다음":"끝")+'</button>' : '<button class="btn" data-q="show">답 보기</button>';
   }
   function qClick(i){ const Q=MRX.quiz; if(!Q||Q.okAt!=null||Q.reveal) return; const g=parse(Q.items[Q.i].g); if (g[i]) return; Q.sel=i; Q.msg=""; qShow(); }
   // 오답 복습: 그 칸이 그때 정해지는 자리였으면 그 칸을 다시 맞혀야 해요
@@ -6051,6 +6119,12 @@ var XWING_BANK=["000070900000000002020900073010000506504008031000060080005009010
     list.forEach((g,i)=>s+='<circle cx="'+x(i)+'" cy="'+y(g.s)+'" r="'+(g.g==="S"?3.6:2.4)+'" fill="'+(g.g==="S"?"#d18471":"#e2dbcf")+'"/>');
     return s+'</svg>';
   }
+  function peakBox(l){ const pk=MR.lv&&MR.lv[l]&&MR.lv[l].peak; if (!pk) return "";
+    const now=gamesOf(l,10); const cur=now.length===10?peakOf(now):null; const d=new Date(pk.to), wk=Math.ceil(d.getDate()/7);
+    const row=(k,a,b,fm)=>'<p><span>'+k+'</span><b>'+fm(a)+'</b><b class="nw">'+(b!=null?fm(b):"–")+'</b></p>';
+    return '<p class="lbl">나의 전성기 <b>'+LVN[l]+' 연속 10판</b></p><div class="mframe peak"><p class="ph"><span></span><b>최고 상태 · '+(d.getMonth()+1)+'월 '+wk+'째 주</b><b class="nw">지금</b></p>'+
+      row("평균 점수",pk.avg,cur&&cur.avg,x=>x+"점")+row("S등급",pk.s,cur&&cur.s,x=>x+" / 10")+(opts.hideTime?'':row("평균 시간",pk.t,cur&&cur.t,x=>fmt(x)))+row("제출 오답 없이",pk.clean,cur&&cur.clean,x=>x+" / 10")+
+      (cur&&cur.avg>=pk.avg?'<p class="pn">지금이 전성기예요.</p>':cur?'<p class="pn">평균 '+(pk.avg-cur.avg).toFixed(1)+'점을 더 올리면 전성기를 넘어요.</p>':'')+'</div>'; }
   function mrRecTop(){
     const l=MR.recL||mainLevel(), list=gamesOf(l,10).slice().reverse(), n=list.length;
     const S=list.filter(g=>g.g==="S").length, best=n?Math.max(...list.map(g=>g.s)):0, avg=n?Math.round(list.reduce((a,g)=>a+g.s,0)/n):0;
@@ -6064,27 +6138,31 @@ var XWING_BANK=["000070900000000002020900073010000506504008031000060080005009010
     return '<p class="lbl">최근 실력</p>'+pick+'<div class="mframe rtop"><p class="k">'+LVN[l]+' S등급 '+(fs?'· 첫 S '+fs.at.slice(5).replace("-","/"):'도전')+'</p><p class="big sf">최근 '+n+'판 중 S <b>'+S+'</b>회</p>'+
       (n<10&&n?'<p class="d2">숙달 조건 · 최근 10판 중 S 7회</p>':'')+
       (n?'<div class="rgrid"><p><span>최고 점수</span><b>'+best+'점</b></p><p><span>평균 점수</span><b>'+avg+'점</b></p><p><span>제출 오답 없이</span><b>'+cl+' / '+n+'</b></p><p><span>도움 없이</span><b>'+so+' / '+n+'</b></p></div>'+chartSvg(list):'<p class="d">'+LVN[l]+' 실전을 풀면 여기에 기록이 쌓여요.</p>')+wk+'</div>'+
+      peakBox(l)+
       '<p class="lbl">기량 <b>'+LVN[sk.l]+' 기준'+(c?' · 최근 '+c.n+'판':'')+'</b></p><div class="mframe skl">'+
       MET.map(m=>'<p><span class="sf">'+m[1]+'</span><small>'+(m[2]||"측정 중 · "+Math.min(5,gamesOf(sk.l,15).length)+" / 5판")+'</small><b>'+(c?c[m[0]]:"–")+(c&&pv?'<i>'+(c[m[0]]-pv[m[0]]>=0?"+":"")+(c[m[0]]-pv[m[0]])+'</i>':'')+'</b></p>').join("")+'</div>'+
       '<p class="lbl">풀이 기록</p>';
   }
   // 지난 판 상세: 결과 요약, 감점 내역, 코치 분석, 그 판의 복습 문제
   function gameSheet(rid){
-    const R=ST.get("reps",[]).find(x=>x&&String(x.rid)===String(rid)), g=MR.games.find(x=>String(x.rid)===String(rid)); if (!g) return;
+    const K=ST.get("keep",{}), ke=K[rid], R=ST.get("reps",[]).find(x=>x&&String(x.rid)===String(rid))||ke, g=MR.games.find(x=>String(x.rid)===String(rid))||(ke&&ke.g); if (!g) return;
+    const pinned=!!(ke&&ke.tags.indexOf("고정")>=0), npin=Object.values(K).filter(e=>e.tags.indexOf("고정")>=0).length;
     const f=foeById(g.foe), u=(R&&R.used)||{}, d=new Date(g.ts), miss=MR.miss.filter(m=>String(m.rid)===String(rid));
     const ded=[]; if (R){ if (R.hints) ded.push(["힌트 "+R.hints+"번",-Math.min(30,R.hints*6)]); if (u.peek) ded.push(["칸 후보 "+u.peek+"번",-Math.min(10,u.peek*2)]);
       if (u.fill) ded.push(["후보 채우기",-8]); if (u.chk) ded.push(["점검 "+u.chk+"번",-Math.min(6,u.chk*2)]); if (u.contra) ded.push(["모순 점검 "+u.contra+"번",-Math.min(9,u.contra*3)]); if (R.rev) ded.push(["제출 오답 "+R.rev+"개",-8*R.rev]); }
     let h='<div class="mrsh-h"><b class="sf">'+(f?f.n:LVN[g.l]+" 실전")+'</b><button data-x>닫기</button></div><div class="gsheet">'+
       '<p class="gd">'+(d.getMonth()+1)+'월 '+d.getDate()+'일 · '+LVN[g.l]+(opts.hideTime?'':' · '+fmt(g.t))+'</p>'+
+      (ke&&ke.tags.length?'<p class="gtags">'+ke.tags.map(t=>'<span>'+t+'</span>').join("")+'</p>':'')+
       '<p class="gs"><span class="mgrade g-'+g.g+'"><b class="sf">'+g.g+'</b></span><b class="sf">'+g.s+'</b><small>점</small></p>'+
       (R&&R.tm!=null?'<p class="row"><span>시간 · 정확 · 혼자 힘</span><b>'+R.tm+' · '+R.ac+' · '+R.ind+'</b></p>':'')+
       '<p class="lbl">감점 내역</p>'+(ded.length?ded.map(x=>'<p class="row"><span>'+x[0]+'</span><b>'+x[1]+'</b></p>').join(""):'<p class="row"><span>도움·제출 오답</span><b>없음</b></p>')+
-      '<div class="tb">'+(R?'<button class="btn" data-gs="rep">코치 분석</button>':'')+(miss.length?'<button class="btn ink" data-gs="miss">이 판 복습 '+miss.length+'문제</button>':'')+'</div>'+
-      (R?'':'<p class="tnx">이 판은 분석 기록이 남아 있지 않아요. v35 이후 판부터 남아요.</p>')+'</div>';
+      '<div class="tb">'+(R?'<button class="btn" data-gs="rep">코치 분석</button>':'')+(R?'<button class="btn" data-gs="pin"'+(!pinned&&npin>=10?' disabled':'')+'>'+(pinned?"고정 풀기":"이 판 고정")+'</button>':'')+(miss.length?'<button class="btn ink" data-gs="miss">이 판 복습 '+miss.length+'문제</button>':'')+'</div>'+
+      '<p class="tnx">'+(R?(pinned||(ke&&ke.tags.length)?'이 판의 상세 기록은 계속 남아요.':'상세 기록은 최근 30판까지 남아요. 고정하면 계속 남아요(최대 10판).'):'이 판은 상세 기록이 남아 있지 않아요. 최근 30판과 첫 S·지역 정복·최고 기록·고정한 판만 남아요.')+'</p></div>';
     sheet("mrSheet",h); MRX.gs=rid;
   }
   $("mrSheet").addEventListener("click",e=>{ const b=e.target.closest("[data-gs]"); if (!b) return; const rid=MRX.gs; sheetClose("mrSheet");
-    if (b.dataset.gs==="rep"){ const R=ST.get("reps",[]).find(x=>x&&String(x.rid)===String(rid)); if (R) openReport(R); }
+    if (b.dataset.gs==="rep"){ const R=ST.get("reps",[]).find(x=>x&&String(x.rid)===String(rid))||ST.get("keep",{})[rid]; if (R) openReport(R); }
+    else if (b.dataset.gs==="pin"){ const ke=ST.get("keep",{})[rid]; keepTag(rid,"고정",!(ke&&ke.tags.indexOf("고정")>=0)); gameSheet(rid); return; }
     else { const l=MR.miss.filter(m=>String(m.rid)===String(rid)); l.from="Rec"; mrQuizMiss(l); } });
   $("vRec").addEventListener("click",e=>{ const r=e.target.closest("[data-rid]"); if (r){ gameSheet(r.dataset.rid); return; }
     const ra=e.target.closest("[data-rall]"); if (ra){ MR.recAll=ra.dataset.rall==="1"; mrSave(); renderRec(); return; }
@@ -6112,11 +6190,11 @@ var XWING_BANK=["000070900000000002020900073010000506504008031000060080005009010
   // 도구 버튼에 감점 표시 (실전만)
   function mrCosts(){
     const on=isMR()&&!P.casual&&!P.over;
-    const left=(cap,per,used)=>Math.min(per,Math.max(0,cap-used*per));
-    const hc=left(30,6,P.hints||0), pc=left(10,2,(P.used&&P.used.peek)||0);
-    $("bHint").dataset.cost = on ? "−"+hc : "";
-    $("bFill").dataset.cost = on ? "−"+pc : "";
-    $("bCheck").dataset.cost = on ? "−2~8" : "";
+    if (!on){ ["bHint","bFill","bCheck"].forEach(k=>$(k).dataset.cost=""); return; }
+    const hc=costIf(()=>{ P.hints=(P.hints||0)+1; }), pc=costIf(()=>{ P.used=Object.assign({},P.used); P.used.peek=(P.used.peek||0)+1; });
+    $("bHint").dataset.cost = "−"+hc;
+    $("bFill").dataset.cost = "−"+pc;
+    $("bCheck").dataset.cost = "감점";
   }
   function mrOnPlace(i,units,last){
     if (!isMR()||opts.office) return;
@@ -6187,10 +6265,10 @@ var XWING_BANK=["000070900000000002020900073010000506504008031000060080005009010
     const seq = g.tries>1 && g.from!=null ? g.tries+'번째 도전 · '+g.from+'점에서 '+sc.total+'점까지' : '첫 도전에 격파';
     if (f && g.win && g.first){
       const it=ITEMS[g.item], before=lookOfMe(), after=Object.assign({},before); after[it.s==="sword"?"weapon":it.s]=it.v;
-      body='<p class="verdict win sf">격파</p><p class="vsub">'+f.n+' · '+seq+'</p>'+grade+conds+
+      body='<p class="verdict win sf">격파</p><p class="vsub">'+f.n+' · '+seq+'</p><p class="wline"><span class="mgrade g-'+sc.grade+'"><b class="sf">'+sc.grade+'</b></span><b class="sf">'+sc.total+'</b><small>점</small><span class="ng">내공 +'+g.gain+'년</span></p>'+
         '<div class="loot2"><p class="k">얻은 장비 · '+SLOTS.find(x=>x[0]===it.s)[1]+'</p><p class="n sf">'+it.n+'</p><canvas class="lkbig" data-lk="x"></canvas><div class="baseg"><button data-ba="b">착용 전</button><button data-ba="a" class="on">착용 후</button></div></div>'+
-        (g.opened?'<div class="mev"><span><b class="sf">'+MR_REG[g.opened].n+'</b> 열림</span><small>'+LVN[g.opened]+'</small></div>':'')+quietEv(g)+ng+rep;
-      btns='<div class="mbtns one"><button class="btn ink" data-r="wear">착용하고 계속</button></div><div class="mbtns2"><button data-r="home">나중에 착용</button></div>';
+        (g.opened?'<div class="mev"><span><b class="sf">'+MR_REG[g.opened].n+'</b> 열림</span><small>'+LVN[g.opened]+'</small></div>':'')+quietEv(g)+'<details class="sdet"><summary>점수와 조건</summary>'+grade+conds+ng+'</details>';
+      btns='<div class="mbtns one"><button class="btn ink" data-r="wear">착용하고 계속</button></div><div class="mbtns2"><button data-r="report">풀이 분석</button><button data-r="home">나중에 착용</button></div>';
       MRX.preview={before,after};
     } else if (f && !seal(f.id)){
       const k=g.key, why=g.cause;
@@ -6266,7 +6344,7 @@ var XWING_BANK=["000070900000000002020900073010000506504008031000060080005009010
   /* ---- 도움 기능 확인: 목표가 불가능해지는 순간에만 ---- */
   function scoreIf(kind){
     const u=JSON.parse(JSON.stringify(P.used)), h=P.hints, rv=P.rev;
-    if (kind==="hint") P.hints++; else if (kind==="fix") P.rev=(P.rev||0)+wrongCells().length; else P.used[kind]=(P.used[kind]||0)+1;
+    if (kind==="hint") P.hints++; else if (kind==="fix") P.rev=(P.rev||0)+1; /* 정답 여부가 새지 않게 항상 한 개로 가정 */ else P.used[kind]=(P.used[kind]||0)+1;
     const sc=scoreGame(); P.used=u; P.hints=h; P.rev=rv; return sc;
   }
   function meets(f,sc){ return sc.total>=(f.c.g==="S"?95:85) && (!f.c.solo||sc.ind===30) && (!f.c.clean||(P.rev||0)===0); }
@@ -6370,7 +6448,7 @@ var XWING_BANK=["000070900000000002020900073010000506504008031000060080005009010
   if (load()) draw(); else newGame(1);
   tab("Home");
   open(0);
-  if (location.hash==="#dev") window.__mr={portrait,Fig,FOES,ITEMS,MR_RANKS};
+  if (location.hash==="#dev") window.__mr={portrait,Fig,FOES,ITEMS,MR_RANKS,isMastered,mrRankCan,lossCause,masteryOf,regDone,peakOf,costIf};
 }
 </script>
 <script>if("serviceWorker" in navigator && location.protocol==="https:"){ navigator.serviceWorker.register("sw.js").then(r=>{ r.addEventListener("updatefound",()=>{ const w=r.installing; w&&w.addEventListener("statechange",()=>{ if(w.state==="installed"&&navigator.serviceWorker.controller){ const b=document.createElement("button"); b.textContent="새 버전이 있어요 · 눌러서 새로고침"; b.style.cssText="position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:200;border:0;border-radius:99px;padding:10px 18px;background:#24263a;color:#fff;font:600 14px Gothic A1,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.25)"; b.onclick=()=>location.reload(); document.body.appendChild(b); } }); }); }).catch(()=>{}); }</script>

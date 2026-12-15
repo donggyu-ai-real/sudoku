@@ -28,7 +28,7 @@
   Fig.prototype.draw=function(g,x,y,s,T,wind,o){
     o=o||{}; const k=this.look, ch=this.ch, flip=o.flip?-1:1, rank=k.rank||0;
     let big=k.build==="big"?1.18:1; const old=k.build==="old";
-    const calm = rank>=6 ? .35 : 1+Math.min(rank,4)*.06;
+    const calm = rank>=6 ? .35 : rank>=5 ? .6 : 1+Math.min(rank,4)*.06;
     const W=wind*calm, br=1+Math.sin(T*1.5)*(rank>=6?.003:.006);
     // 상대별 후반 변화 (o.stage 0·1·2)
     const st=o.stage||0, beh=k.beh; let lean=o.lean||0, headUp=0;
@@ -150,7 +150,13 @@
       if (!o.flat && !dark){ const tip=P(ex,ey), gl=.2+.25*Math.max(0,Math.sin(T*.7)); const tg=g.createRadialGradient(tip[0],tip[1],0,tip[0],tip[1],12); tg.addColorStop(0,"rgba(240,232,215,"+gl+")"); tg.addColorStop(1,"rgba(240,232,215,0)"); g.fillStyle=tg; g.fillRect(tip[0]-12,tip[1]-12,24,24); }
     };
     const rimC = o.rim || (rank>=5 ? "#b8a98e" : "#8a857b");
-    g.save(); g.translate(1.2*flip,-.9); body(rimC); g.restore();
+    // 경지 고유 변화 (장비와 무관): 현경은 머리 뒤 달무리, 절정 이상은 발밑 먼지가 감돎
+    if (!o.flat && rank>=6){ const hp=P(.5,-92), hr=26*s, hg=g.createRadialGradient(hp[0],hp[1],hr*.55,hp[0],hp[1],hr); hg.addColorStop(0,"rgba(214,206,188,0)"); hg.addColorStop(.85,"rgba(214,206,188,.16)"); hg.addColorStop(1,"rgba(214,206,188,0)"); g.fillStyle=hg; g.beginPath(); g.arc(hp[0],hp[1],hr,0,7); g.fill(); }
+    if (!o.flat && rank>=3){ g.save(); for (let i=0;i<(rank>=5?7:4);i++){ const a=T*(.6+i*.07)+i*1.7, rx=(22+i*3)*s, px=x+Math.cos(a)*rx, py=y-2*s+Math.sin(a)*rx*.14; g.fillStyle="rgba(190,182,166,"+(.18+.12*Math.sin(a))+")"; g.beginPath(); g.arc(px,py,(.5+(i%3)*.25)*s,0,7); g.fill(); } g.restore(); }
+    // 일류부터 윤곽이 또렷해져요
+    const rimW = 1+Math.min(rank,4)*.18;
+    g.save(); g.translate(1.2*rimW*flip,-.9*rimW); body(rimC); g.restore();
+    if (rank>=2){ g.save(); g.translate(-.7*flip,-.6); body("rgba(120,116,108,.5)"); g.restore(); }
     g.save(); g.translate(.55*flip,-.4); body("#4a4845"); g.restore();
     body(o.ink||"#07080a");
     // 옷 주름과 경계 (작게 그릴 때는 생략)
@@ -159,7 +165,7 @@
       const hx=old?3:.5, hy=old?-85:-87;
       g.lineCap="round"; g.lineJoin="round";
       g.fillStyle="#17171b"; g.fillRect(-10.4,-54.2,20.8,3.6);
-      g.strokeStyle="rgba(158,152,140,.34)"; g.lineWidth=.55; g.beginPath();
+      g.strokeStyle="rgba(158,152,140,"+(.3+Math.min(rank,4)*.04)+")"; g.lineWidth=.55; g.beginPath();
       g.moveTo(-2.8,-81);g.quadraticCurveTo(1.4,-73,5.2,-62.4);            // 앞섶
       g.moveTo(3,-81.4);g.quadraticCurveTo(.6,-76,-1.2,-71.6);
       g.moveTo(-10.4,-54.2);g.lineTo(10.4,-54.2); g.moveTo(-10.4,-50.6);g.lineTo(10.4,-50.6);   // 허리띠
@@ -169,6 +175,7 @@
       for (let i=0;i<3;i++){ const yy=-13+i*3.6; g.moveTo(-11.6,yy);g.lineTo(-5.2,yy+1.6); g.moveTo(8.2,yy);g.lineTo(13.8,yy+1.4); }  // 행전
       g.moveTo(-11.8,-1.2);g.lineTo(-3.6,-1.2); g.moveTo(8,-1.2);g.lineTo(16,-1.2);
       g.stroke();
+      if (rank>=4){ g.strokeStyle="rgba(169,71,60,.7)"; g.lineWidth=.7; g.beginPath(); g.moveTo(-2.8,-81);g.quadraticCurveTo(1.4,-73,5.2,-62.4); g.stroke(); }
       if (beh==="reveal"&&st===2){ g.fillStyle="rgba(190,182,166,.55)"; g.beginPath(); g.ellipse(hx+2.6,hy+1.4,1.6,2.6,.2,0,7); g.fill(); g.fillStyle="#d18471"; g.fillRect(hx+2.4,hy-.4,1.6,.7); }
       g.restore();
     }
@@ -231,7 +238,12 @@
         sky(g,"#0d0f14","#1e2128","#141519"); stars(g,90,.36); moon(g,W*.62,H*.24,Math.min(W,H)*.13,1);
         if (!DONE){ // 정복 전에는 구름이 달을 반쯤 가려요
           const mx=W*.62,my=H*.24,mr=Math.min(W,H)*.13;
-          [[-.5,.15,2.4,.42],[.45,.45,2.0,.36],[-.1,-.25,1.5,.3]].forEach(([dx,dy,rw,rh])=>{ const cx=mx+dx*mr, cy=my+dy*mr; g.save(); g.translate(cx,cy); g.scale(1,rh/rw); const cg=g.createRadialGradient(0,0,0,0,0,mr*rw); cg.addColorStop(0,"rgba(26,28,34,.88)"); cg.addColorStop(.6,"rgba(26,28,34,.6)"); cg.addColorStop(1,"rgba(26,28,34,0)"); g.fillStyle=cg; g.beginPath(); g.arc(0,0,mr*rw,0,7); g.fill(); g.restore(); }); }
+          // 뭉게구름: 작은 원을 겹쳐 가장자리를 울퉁불퉁하게, 달에 닿는 윗면만 살짝 밝게
+          const R2=rng(77), cloud=(cx,cy,w,h,n)=>{ const P2=[]; for (let k=0;k<n;k++){ const u=k/(n-1), px=cx-w/2+u*w+(R2()-.5)*h*.6, rr=h*(.45+.55*Math.sin(Math.PI*u))*(.7+R2()*.5); P2.push([px,cy-rr*.35+(R2()-.5)*h*.2,rr]); }
+            const puff=(dy,col,bl)=>{ g.save(); g.filter=bl?"blur("+bl+"px)":"none"; g.fillStyle=col; g.beginPath(); P2.forEach(([a,b2,r])=>{ g.moveTo(a+r,b2+dy); g.arc(a,b2+dy,r,0,7); }); g.rect(cx-w/2,cy-h*.1+dy,w,h*.35); g.fill(); g.restore(); };
+            g.save(); g.beginPath(); g.arc(mx,my,mr*1.02,0,7); g.clip(); puff(-1.8,"rgba(214,206,188,.5)",1.2); g.restore();
+            puff(0,"rgba(26,28,34,.95)",2.2); puff(0,"rgba(24,26,32,.6)",0); };
+          cloud(mx-mr*.3,my+mr*.45,mr*3.2,mr*.42,9); cloud(mx+mr*.9,my-mr*.15,mr*1.6,mr*.26,6); }
         ridge(g,5,H*.42,H*.08,.006,"#2a2d34","#25282f","#2a2c32",true,w);
         ridge(g,9,H*.49,H*.07,.008,"#21242a","#1d1f25","#23252b",true,w);
         ridge(g,13,H*.55,H*.05,.011,"#191b20","#16171c","#1c1e23",false,w);

@@ -605,3 +605,26 @@
   html.mr .mfoe .c .ab{display:inline-block;margin-right:8px;padding:1px 7px;border:1px solid #4a4a52;border-radius:2px;font-size:11.5px;color:var(--ink)}
   html.mr .mfo.on{border-color:#8d3931;background:#1d1718}
   html.mr .mfo:not(.on) .sealicon{opacity:1}
+  /* v39 */
+  html.mr .mrres .wline{display:flex;align-items:center;gap:10px;margin:2px 0 12px}
+  html.mr .mrres .wline .mgrade{width:34px;height:34px} html.mr .mrres .wline>b{font-size:30px} html.mr .mrres .wline small{color:var(--soft)}
+  html.mr .mrres .wline .ng{margin-left:auto;font-size:14px;color:#d18471;font-weight:600}
+  html.mr .mrres .sdet{margin:10px 0 0;border-top:1px solid #2e2f36;padding-top:6px}
+  html.mr .mrres .sdet summary{cursor:pointer;font-size:13px;color:var(--soft);padding:6px 0}
+  html.mr .mrres.winloot .sdet .mr-g.sm .br,html.mr .mrres.winloot .sdet .mnote{display:block}
+  html.mr .gsheet .gtags{display:flex;gap:6px;margin:0 0 8px} html.mr .gsheet .gtags span{font-size:12px;padding:2px 8px;border:1px solid #8d3931;color:#d18471}
+  html.mr .ckv .cap{display:block;margin-top:4px;color:var(--soft)}
+  html.mr .mfoe button.rcd{padding:8px 4px;font-size:13px;min-height:36px}
+  html.mr .mfoe .rcd .more{font-size:12.5px;padding:2px 0}
+  html.mr .mfoe .fd,html.mr .mfoe .rw{font-size:13px}
+  html.mr .mfoe .c .ab{font-size:12.5px;padding:2px 8px}
+  html.mr .mreg .rs{gap:5px} html.mr .mreg .rs i{width:9px;height:9px}
+  html.mr .tool[data-cost]::after{font-size:11.5px;top:2px}
+  html.mr .pill small{font-size:12px;color:var(--soft)}
+  html.mr .baseg button{font-size:13.5px}
+  html.mr #board.notemode .cell.sel{outline:2px dashed #8fa7b8;outline-offset:-3px}
+  html.mr .peak{padding:10px 14px}
+  html.mr .peak p{display:grid;grid-template-columns:1fr 118px 58px;gap:6px;margin:5px 0;font-size:13.5px;align-items:baseline}
+  html.mr .peak p span{color:var(--soft)} html.mr .peak p b{text-align:right;font-variant-numeric:tabular-nums} html.mr .peak p .nw{color:var(--soft);font-weight:500}
+  html.mr .peak .ph b{font-size:12px;color:#d18471;font-weight:600;text-align:right} html.mr .peak .ph .nw{color:var(--soft)}
+  html.mr .peak .pn{display:block;font-size:12.5px;color:var(--soft);margin-top:8px}

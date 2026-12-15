@@ -158,12 +158,12 @@
     if (P.over||P.paused) return;
     if (P.pend) judgeWrong();
     coachHide(); closeSheet();
-    const cost=k=>P.casual?"":"<em>−"+CK[k]+"</em>";
+    const cost=k=>P.casual?"":"<em>−"+costIf(()=>{ P.used=Object.assign({},P.used); P.used[k]=(P.used[k]||0)+1; })+"</em>";
     showVeil('<div class="ckv"><h2>판 점검</h2>'+(msg?'<p class="chkmsg">'+msg+'</p>':'<p>어디서 꼬였는지 모를 때 써요.</p>')+
       '<div class="chk">'+
       '<button data-a="ck-contra"><b>모순 짚어주기</b>'+cost("contra")+'<small>겹친 숫자나 들어갈 숫자가 없는 칸을 하나 보여줘요. 모순이 아직 없으면 감점 없어요.</small></button>'+
       (msg?'':'<button data-a="ck-chk"><b>틀린 게 있는지만</b>'+cost("chk")+'<small>위치 없이 개수와 언제쯤 넣은 숫자인지만 알려줘요.</small></button>')+
-      '<button data-a="ck-fix"><b>틀린 숫자 지우기</b>'+(P.casual?"":"<em>한 개 −8</em>")+'<small>틀린 숫자를 지우고, 그 때문에 지워진 메모도 되살려요. 다 채운 뒤 드러나는 것과 같은 감점이에요.</small></button>'+
+      '<button data-a="ck-fix"><b>틀린 숫자 지우기</b>'+(P.casual?"":"<em>한 개 −8</em>")+(P.casual?"":'<small class="cap">정확 점수가 0점이 되면 더 깎이지 않아요. 몇 개를 지울지는 누르기 전에는 알 수 없어요.</small>')+'<small>틀린 숫자를 지우고, 그 때문에 지워진 메모도 되살려요. 다 채운 뒤 드러나는 것과 같은 감점이에요.</small></button>'+
       '<button class="x" data-a="cancel">닫기</button></div></div>');
   }
   function doCheck(k){
@@ -434,6 +434,8 @@
   const PAR={1:360,2:480,3:600,4:900,5:1320};      // 난이도별 기준 시간(초)
   const MULT={1:10,2:12,3:15,4:22,5:30};          // 난이도 배율: 100점 만점 × 배율 = 획득 포인트
   function gradeOf(t){ return t>=95?"S":t>=85?"A":t>=70?"B":t>=55?"C":"D"; }
+  // 도움 기능을 한 번 더 쓰면 실제로 몇 점이 깎이는지: 채점 함수로 전후를 비교해요
+  function costIf(mut){ const h=P.hints, u=Object.assign({},P.used), r=P.rev; const a=scoreGame().total; mut(); const b=scoreGame().total; P.hints=h; P.used=u; P.rev=r; return a-b; }
   function scoreGame(){
     const par=parNow(), r=P.sec/par;
     const time = r<=0.6 ? 40 : r>=2 ? 5 : Math.round(40-(r-0.6)/1.4*35);
@@ -594,7 +596,7 @@
       b.classList.toggle("done",prac&&!left); b.classList.toggle("on",P.fd===k+1&&sel<0); b.classList.toggle("stamp",P.keyFx===k+1);
       b.querySelector("small").textContent = prac&&left ? left+"개" : "";
     });
-    $("keys").classList.toggle("note",P.note);
+    $("keys").classList.toggle("note",P.note); $("board").classList.toggle("notemode",!!P.note);
     const pb=$("penbar");
     if (opts.dfirst && !P.over){
       pb.hidden=false;
