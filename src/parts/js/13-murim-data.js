@@ -11,21 +11,21 @@
   ];
   // 상대: 지역마다 셋, 마지막이 지역 주인
   const FOES=[
-    {id:"f1", l:1,n:"수련터 사범",  c:{g:"A"},                  it:"r_long",  lk:{hat:"topknot",weapon:"staff",robe:"short"}},
-    {id:"f2", l:1,n:"떠돌이 검객",  c:{g:"A",clean:1},          it:"h_black",  lk:{hat:"torn",weapon:"sword",robe:"short"}},
-    {id:"f3", l:1,n:"은거한 고수",  c:{g:"S"},                  it:"b_sash",  lk:{hat:"none",weapon:"none",robe:"long",build:"old"}},
-    {id:"f4", l:2,n:"외팔 검객",    c:{g:"A"},                  it:"r_layer", lk:{hat:"torn",weapon:"sword",robe:"long",oneArm:1}},
-    {id:"f5", l:2,n:"검은 삿갓",    c:{g:"A",clean:1},          it:"h_veil",  lk:{hat:"black",weapon:"sword",robe:"long"}, need:c=>c.naked>=2},
-    {id:"f6", l:2,n:"나루의 주인",  c:{g:"S"},                  it:"r_red",   lk:{hat:"none",weapon:"blade",robe:"long",build:"big"}},
-    {id:"f7", l:3,n:"추적자",       c:{g:"A"},                  it:"s_long",lk:{hat:"none",weapon:"short",robe:"short"}},
-    {id:"f8", l:3,n:"쌍검객",       c:{g:"A",solo:1},           it:"s_twin",  lk:{hat:"torn",weapon:"twin",robe:"long"}, need:c=>c.naked>=5},
-    {id:"f9", l:3,n:"죽림의 검객",  c:{g:"S"},                  it:"h_bamboo", lk:{hat:"bamboo",weapon:"long",robe:"layer"}},
-    {id:"f10",l:4,n:"설산의 문지기",c:{g:"A"},                  it:"b_knot",  lk:{hat:"none",weapon:"spear",robe:"long",build:"big"}},
-    {id:"f11",l:4,n:"백발 검객",    c:{g:"A",clean:1},          it:"s_dark",  lk:{hat:"none",weapon:"long",robe:"long",build:"old"}, need:c=>c.pair>=1},
-    {id:"f12",l:4,n:"설산의 주인",  c:{g:"S"},                  it:"b_jade",  lk:{hat:"veil",weapon:"sword",robe:"layer"}, need:c=>c.pointing>=2},
-    {id:"f13",l:5,n:"호위무사",     c:{g:"A"},                  it:"s_plain", lk:{hat:"heuk",weapon:"blade",robe:"long",build:"big"}},
-    {id:"f14",l:5,n:"대장로",       c:{g:"A",solo:1},           it:"h_heuk",  lk:{hat:"none",weapon:"staff",robe:"long",build:"old"}},
-    {id:"f15",l:5,n:"무림맹주",     c:{g:"S"},                  it:"r_plain", lk:{hat:"crown",weapon:"none",robe:"plain"}}
+    {id:"f1", l:1,n:"수련터 사범",  c:{g:"A"},                  it:"r_long",  lk:{beh:"step",hat:"topknot",weapon:"staff",robe:"short"}},
+    {id:"f2", l:1,n:"떠돌이 검객",  c:{g:"A",clean:1},          it:"h_black",  lk:{beh:"sway",hat:"torn",weapon:"sword",robe:"short"}},
+    {id:"f3", l:1,n:"은거한 고수",  c:{g:"S"},                  it:"b_sash",  lk:{beh:"still",hat:"none",weapon:"none",robe:"long",build:"old"}},
+    {id:"f4", l:2,n:"외팔 검객",    c:{g:"A"},                  it:"r_layer", lk:{beh:"turn",hat:"torn",weapon:"sword",robe:"long",oneArm:1}},
+    {id:"f5", l:2,n:"검은 삿갓",    c:{g:"A",clean:1},          it:"h_veil",  lk:{beh:"reveal",hat:"black",weapon:"sword",robe:"long"}, need:c=>c.naked>=2},
+    {id:"f6", l:2,n:"나루의 주인",  c:{g:"S"},                  it:"r_red",   lk:{beh:"heavy",hat:"none",weapon:"blade",robe:"long",build:"big"}},
+    {id:"f7", l:3,n:"추적자",       c:{g:"A"},                  it:"s_long",lk:{beh:"step",hat:"none",weapon:"short",robe:"short"}},
+    {id:"f8", l:3,n:"쌍검객",       c:{g:"A",solo:1},           it:"s_twin",  lk:{beh:"sway",hat:"torn",weapon:"twin",robe:"long"}, need:c=>c.naked>=5},
+    {id:"f9", l:3,n:"죽림의 검객",  c:{g:"S"},                  it:"h_bamboo", lk:{beh:"still",hat:"bamboo",weapon:"long",robe:"layer"}},
+    {id:"f10",l:4,n:"설산의 문지기",c:{g:"A"},                  it:"b_knot",  lk:{beh:"heavy",hat:"none",weapon:"spear",robe:"long",build:"big"}},
+    {id:"f11",l:4,n:"백발 검객",    c:{g:"A",clean:1},          it:"s_dark",  lk:{beh:"still",hat:"none",weapon:"long",robe:"long",build:"old"}, need:c=>c.pair>=1},
+    {id:"f12",l:4,n:"설산의 주인",  c:{g:"S"},                  it:"b_jade",  lk:{beh:"reveal",hat:"veil",weapon:"sword",robe:"layer"}, need:c=>c.pointing>=2},
+    {id:"f13",l:5,n:"호위무사",     c:{g:"A"},                  it:"s_plain", lk:{beh:"heavy",hat:"heuk",weapon:"blade",robe:"long",build:"big"}},
+    {id:"f14",l:5,n:"대장로",       c:{g:"A",solo:1},           it:"h_heuk",  lk:{beh:"still",hat:"none",weapon:"staff",robe:"long",build:"old"}},
+    {id:"f15",l:5,n:"무림맹주",     c:{g:"S"},                  it:"r_plain", lk:{beh:"still",hat:"crown",weapon:"none",robe:"plain"}}
   ];
   const FOED={"f1": "크로스해칭만으로 끝까지 풀리는 판이에요.", "f2": "실수 없이 마무리하는 연습이에요. 스스로 고친 오답은 괜찮아요.", "f3": "쉬움을 기준 시간 안에 깔끔하게 끝내야 해요.", "f4": "하나만 남은 칸이 처음 섞여 나와요.", "f5": "하나만 남은 칸이 두 번 이상 필요해요. 넣기 전에 한 번 더 확인하세요.", "f6": "보통 기법을 고르게 써야 하는 종합 시험이에요.", "f7": "단서가 적어 행·열 찾기를 자주 섞어야 해요.", "f8": "하나만 남은 칸이 다섯 번 이상 나와요. 도움 없이 끝내야 해요.", "f9": "어려움을 S로 끝내야 하는 지역 시험이에요.", "f10": "후보 정리 기법이 처음 필요해요.", "f11": "네이키드 페어가 꼭 필요한 판이에요.", "f12": "포인팅이 두 번 이상 필요한 판이에요.", "f13": "X-Wing이 필요한 판이에요.", "f14": "도움 없이 X-Wing까지 직접 찾아야 해요.", "f15": "전문가를 S로 끝내야 해요."};
   const ITEMS={
@@ -55,6 +55,16 @@
     {k:"xwing",n:"십자진",r:"X-Wing",les:5,test:"quiz",tgt:70}
   ];
   const TLV=["미습득","입문","소성","대성","완성"];
+  const TECHD={box:"박스 하나에서 어떤 숫자가 들어갈 자리가 한 곳뿐인지 찾는 기법이에요.",line:"행이나 열 하나에서 어떤 숫자가 들어갈 자리가 한 곳뿐인지 찾는 기법이에요.",
+    naked:"한 칸에 들어갈 수 있는 숫자가 하나만 남은 경우를 찾는 기법이에요.",pointing:"박스 안의 후보가 한 줄에만 있으면, 그 줄의 다른 칸에서 그 후보를 지우는 기법이에요.",
+    pair:"두 칸에 같은 후보 두 개만 남으면, 같은 줄의 다른 칸에서 그 두 후보를 지우는 기법이에요.",xwing:"두 줄에서 한 숫자의 자리가 네 꼭짓점으로 맞물릴 때 후보를 지우는 기법이에요."};
+  // 숙련 표식: 미습득 점선 → 입문 테두리 → 소성 붓선 → 대성 붉은 테두리 → 완성 인장
+  function techMark(L,sz){ sz=sz||30; const c=L>=3?"#a9473c":L>=1?"#8a857c":"#3e3f46";
+    return '<svg class="tmk l'+L+'" width="'+sz+'" height="'+sz+'" viewBox="0 0 30 30" aria-hidden="true">'+
+      (L===4?'<rect x="3" y="3" width="24" height="24" fill="#6b2c25" stroke="#a9473c" stroke-width="1.4"/><rect x="7" y="7" width="16" height="16" fill="none" stroke="#d9a79c" stroke-width="1"/>':
+       '<rect x="3" y="3" width="24" height="24" fill="none" stroke="'+c+'" stroke-width="'+(L>=3?1.8:1.2)+'"'+(L===0?' stroke-dasharray="3 3"':'')+'/>')+
+      (L>=2&&L<4?'<path d="M8 19 C12 14 16 12 22 10" fill="none" stroke="'+(L>=3?"#d18471":"#c9c2b5")+'" stroke-width="2.2" stroke-linecap="round"/>':'')+
+      (L===1?'<path d="M10 18 L20 12" stroke="#8a857c" stroke-width="1" stroke-linecap="round"/>':'')+'</svg>'; }
   const KIND=k=>k==="box"?"박스 크로스해칭":k==="line"?"행·열 찾기":k==="naked"?"하나만 남은 칸":"후보 정리 기법";
 
   function mrLoad(){
@@ -164,6 +174,12 @@
       if (!TECH.find(t=>t.k===k)) return; out[k]=(out[k]||0)+1; });
     return out;
   }
+  // 연대기: 처음 일어난 일만 남겨요
+  function chron(id,t,x){ MR.chron=MR.chron||[]; if (MR.chron.some(e=>e.id===id)) return; MR.chron.push(Object.assign({id,t,d:todayStr(),ts:Date.now()},x||{})); if (MR.chron.length>200) MR.chron=MR.chron.slice(-200); }
+  if (!MR.chron){ MR.chron=[]; // 예전 기록에서 채우기
+    FOES.forEach(f=>{ const st=MR.f[f.id]; if (st&&st.s&&st.at) MR.chron.push({id:"foe-"+f.id,t:f.n+" 격파",d:st.at,ts:Date.parse(st.at)||0}); });
+    Object.keys(MR.firstS||{}).forEach(L=>{ const fs=MR.firstS[L]; if (fs&&fs.at) MR.chron.push({id:"fs-"+L,t:LVN[L]+" 첫 S등급 · "+fs.s+"점",d:fs.at,ts:Date.parse(fs.at)+1,fs:+L}); });
+    MR.chron.sort((a,b)=>a.ts-b.ts); mrSave(); }
   // 실전 한 판이 끝났을 때
   function mrAfterGame(sc,R){
     const L=P.level, f=MRX.foe && MRX.foe.l===L ? MRX.foe : null;
@@ -173,7 +189,7 @@
     const g={l:L,ts:Date.now(),s:sc.total,g:sc.grade,t:P.sec,mv:+moveMedian().toFixed(1),clean:rev===0,flawless:mis===0,rev,fixed:Math.max(0,mis-rev),solo:sc.ind===30,ch:D?+D.chainRate.toFixed(2):0,foe:f?f.id:""};
     const shieldUsed=mrMarkDay();
     const today=todayStr(), firstToday = MR.dayFirst!==today;
-    let gain=2; const parts=[["완주",2]];
+    const base=1+L; let gain=base; const parts=[[LVN[L]+" 완주",base]];
     const perf=Math.round(sc.total/25); if (perf){ gain+=perf; parts.push(["성과",perf]); }
     if (firstToday){ gain+=1; parts.push(["오늘 첫 완주",1]); MR.dayFirst=today; }
     // 상대
@@ -245,6 +261,11 @@
       if (sc.ind===30){ const mv=mrMoves(A); Object.entries(mv).forEach(([k,n])=>{ const t=MR.tech[k]=MR.tech[k]||{}; t.real=(t.real||0)+n; }); }
     }
     const nr=mrRankCan(), rankUp = nr>MR.rank ? {from:MR.rank,to:nr} : null; if (rankUp) MR.rank=nr;
+    // 연대기
+    if (win && first){ chron("win1","첫 비무 승리"); chron("foe-"+f.id,f.n+" 격파"); if (f===regFoes(f.l)[2]) chron("reg-"+f.l,MR_REG[f.l].n+" 정복"); }
+    if (firstS) chron("fs-"+L,LVN[L]+" 첫 S등급 · "+sc.total+"점",{fs:L});
+    if (rankUp) chron("rank-"+rankUp.to,MR_RANKS[rankUp.to].n+" 도달");
+    { const m=masteryOf(L); if (regDone(L) && m.n>=10 && m.s>=7) chron("mst-"+L,LVN[L]+" 숙달"); }
     mrSave();
     return {L,f,gain,parts,before,win,first,newSeal,item,opened,rankUp,shieldUsed,key,extra,cause,conds,tries,from,firstS,game:g,A};
   }
@@ -263,6 +284,6 @@
     if (L===0) return "기법 배우기에서 예제를 하나 풀면 입문";
     if (L===1) return (T.test==="drill"?"시험 10문제 중 8개":"시험 5문제 중 4개")+" 맞히면 소성";
     if (L===2) return "다른 날 시험을 다시 통과하고 평균 "+T.tgt+"초 안이면 대성";
-    if (L===3) return "실전에서 도움 없이 "+(T.test==="drill"?30:5)+"번 쓰면 완성 ("+(t.real||0)+")";
+    if (L===3) return "도움 없이 푼 실전에서 이 기법으로 풀리는 수를 "+(T.test==="drill"?30:5)+"번 채우면 완성 ("+(t.real||0)+")";
     return "완성";
   }

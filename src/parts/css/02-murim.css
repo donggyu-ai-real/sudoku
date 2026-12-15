@@ -429,9 +429,9 @@
   html.mr .tintro .r{font-size:14px;color:var(--ink);line-height:1.6}
   html.mr .tlearn .m{font-size:13.5px;color:var(--soft);line-height:1.55;margin:0}
   html.mr .tlearn .tb{display:flex;gap:8px;margin-top:12px} html.mr .tlearn .tb .btn{flex:1}
-  html.mr .tintro p:not(.r):not(.nt){display:flex;justify-content:space-between;margin:6px 0;font-size:13.5px}
+  html.mr .tintro p:not(.r):not(.tnx){display:flex;justify-content:space-between;margin:6px 0;font-size:13.5px}
   html.mr .tintro p span{color:var(--faint)}
-  html.mr .tintro .nt{font-size:12.5px;color:var(--faint);line-height:1.5;margin:8px 0 0}
+  html.mr .tintro .tnx{font-size:12.5px;color:var(--faint);line-height:1.5;margin:8px 0 0}
   html.mr .tintro .btn{width:100%;margin-top:14px}
   html.mr .glist{padding:0 14px}
   html.mr .glist .gi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;width:100%;padding:11px 0;border:0;border-bottom:1px solid #24252b;background:none;color:var(--ink);text-align:left;font:inherit;cursor:pointer}
@@ -455,3 +455,58 @@
     html.mr #vPlay .boardwrap{width:min(100%, calc(100dvh - 330px));margin-left:auto;margin-right:auto}
     html.mr #vPlay .keys button{min-height:56px}
   }
+  /* v36 — 실전 상대 띠 */
+  html.mr .mrband{height:92px!important}
+  html.mr .mrband .bp{width:78px;height:90px}
+  html.mr .mrband .bgl{display:flex;align-items:center;gap:8px;margin-top:9px}
+  html.mr .mrband .bgl small{font-size:11px;color:var(--soft);flex:none}
+  html.mr .mrband .bgl .bg{flex:1;margin:0;height:6px}
+  html.mr .mrband.s2 .bg i{background:linear-gradient(90deg,#8d3931,#d18471)}
+  html.mr .loot2 .lkbig{display:block;width:100%;height:300px;margin:8px 0 10px;border:1px solid #2a2b31}
+  html.mr .baseg{display:flex;border:1px solid #3a3a40;border-radius:3px;overflow:hidden}
+  html.mr .baseg button{flex:1;height:38px;border:0;background:transparent;color:var(--soft);font-size:13.5px}
+  html.mr .baseg button.on{background:#2a2b31;color:var(--ink)}
+  /* v36 — 상대 고르기 풍경 */
+  html.mr .mrgn{position:relative;border:1px solid #2a2b31;background:#121317;margin-bottom:10px;overflow:hidden}
+  html.mr .mrgn .rth{display:block;width:100%;height:84px}
+  html.mr .mrgn.far .rth{height:52px}
+  html.mr .mrgn .rh{position:absolute;left:12px;right:12px;top:10px;margin:0;text-shadow:0 1px 6px #000}
+  html.mr .mrgn .rh b{font-size:17px}
+  html.mr .mrgn .rh em{display:block;font-style:normal;font-size:12px;color:var(--soft);margin-top:3px}
+  html.mr .mrgn .mfo,html.mr .mrgn .mrgn-open{margin:0}
+  html.mr .mrgn .mfo{border-left:0;border-right:0;border-bottom:0}
+  html.mr .mrgn .mrgn-open{display:block;padding:10px 12px;text-decoration:none;border-top:1px solid #2a2b31;width:100%;text-align:left}
+  html.mr .mrgn.next,html.mr .mrgn.far,html.mr .mrgn.done{opacity:1}
+  html.mr .mrgn.done .rh .ss{position:static;display:inline-flex;margin-left:8px;vertical-align:middle}
+  html.mr .mrgn .rh{display:block}
+  html.mr .mrgn .rh span{margin-left:6px;font-size:12px;color:var(--soft)}
+  html.mr .mrgn .rh em{max-width:72%}
+  html.mr .mrgn.done .rh .ss{display:none}
+  /* v36 — 초식 */
+  html.mr .ttech button{flex-direction:row;align-items:center;gap:10px;position:relative}
+  html.mr .ttech button span{display:flex;flex-direction:column;min-width:0}
+  html.mr .ttech button em{position:absolute;right:10px;top:8px;margin:0;font-size:11px}
+  html.mr .ttech button.l0 em{color:var(--soft)}
+  html.mr .ttech .tmk,html.mr .tch .tmk{flex:none}
+  html.mr .tch .th{display:flex;align-items:center;gap:10px}
+  html.mr .tch .th p{flex:1}
+  html.mr .tsheet{text-align:left}
+  html.mr .tsheet .tmk{display:block;margin:4px 0 10px}
+  html.mr .tsheet .r{font-size:15px;margin:0 0 4px}
+  html.mr .tsheet .d{font-size:13.5px;color:var(--soft);line-height:1.6;margin:0 0 12px}
+  html.mr .tsheet .row{display:flex;justify-content:space-between;font-size:13.5px;margin:5px 0}
+  html.mr .tsheet .row span{color:var(--soft)}
+  html.mr .tsheet .tnx{font-size:12.5px;color:var(--soft);margin:10px 0 0;line-height:1.5}
+  html.mr .tsheet .tb{display:flex;gap:8px;margin-top:14px}
+  html.mr .tsheet .tb .btn{flex:1}
+  /* v36 — 숙달 · 연대기 */
+  html.mr .mfoe .mst{font-size:13px;color:var(--ink);margin:6px 0 0}
+  html.mr .mfoe .mst b{color:#d18471}
+  html.mr .chron{padding:2px 14px}
+  html.mr .chron .ce{display:flex;align-items:baseline;gap:12px;width:100%;padding:10px 0;border:0;border-bottom:1px solid #24252b;background:none;color:var(--ink);text-align:left;font:inherit}
+  html.mr .chron .ce:last-child{border-bottom:0}
+  html.mr .chron .ce[disabled]{cursor:default}
+  html.mr .chron .cd{flex:none;width:62px;font-size:12.5px;color:var(--soft);font-variant-numeric:tabular-nums}
+  html.mr .chron .ce b{flex:1;font-size:14px;font-weight:500}
+  html.mr .chron .ce.fs b{color:#e8dfcf}
+  html.mr .chron .ce em{font-style:normal;font-size:12px;color:#d18471}

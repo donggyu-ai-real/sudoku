@@ -70,4 +70,5 @@
   if (load()) draw(); else newGame(1);
   tab("Home");
   open(0);
+  if (location.hash==="#dev") window.__mr={portrait,Fig,FOES,ITEMS,MR_RANKS};
 }
