@@ -1619,6 +1619,111 @@
   html.mr .peak p span{color:var(--soft)} html.mr .peak p b{text-align:right;font-variant-numeric:tabular-nums} html.mr .peak p .nw{color:var(--soft);font-weight:500}
   html.mr .peak .ph b{font-size:12px;color:#d18471;font-weight:600;text-align:right} html.mr .peak .ph .nw{color:var(--soft)}
   html.mr .peak .pn{display:block;font-size:12.5px;color:var(--soft);margin-top:8px}
+
+  /* ================= v40 — PC 배치 (html.pc: 가로 1100px 이상 + 마우스) ================= */
+  .mpanel{display:contents}
+  .mrband .bx{display:none}
+  html.mr.pc .wrap{max-width:none;padding:28px 40px 40px 128px}
+  /* 왼쪽 세로 메뉴 */
+  html.mr.pc #mnav{left:0;top:0;bottom:0;transform:none;width:96px;grid-template-columns:1fr;grid-auto-rows:84px;align-content:center;padding:0;background:linear-gradient(90deg,#0a0b0e,#0a0b0ef2 70%,#0a0b0e00);border-right:1px solid #1d1e23}
+  html.mr.pc #mnav button{padding:10px 0;font-size:13px}
+  html.mr.pc #mnav button:hover{color:var(--ink)}
+  /* 홈: 전체 화면 풍경 + 오른쪽 정보 패널 */
+  html.mr.pc #vHome{left:96px;max-width:none}
+  html.mr.pc .mtop{padding:24px 40px 40px}
+  html.mr.pc .mtop .me b{font-size:20px}
+  html.mr.pc .mreg{top:auto;bottom:34px;left:40px;right:auto;text-align:left;font-size:15px}
+  html.mr.pc .mrvig{background:radial-gradient(ellipse 80% 80% at 35% 50%,transparent 50%,#07080acc 100%),linear-gradient(90deg,transparent 52%,#07080ab3 78%)}
+  html.mr.pc .mpanel{display:flex;flex-direction:column;position:absolute;right:56px;top:50%;transform:translateY(-50%);width:420px;padding:34px 34px 26px;background:linear-gradient(#141519f2,#0f1013f2);border:1px solid #2a2b31;box-shadow:0 30px 80px #000a}
+  html.mr.pc .mpanel>*{position:static;text-align:left;padding:0}
+  html.mr.pc .mfoe .n{font-size:38px}
+  html.mr.pc .mfoe .c{font-size:15px;margin-top:10px}
+  html.mr.pc .mfoe .fd{font-size:14.5px;line-height:1.6;margin-top:14px}
+  html.mr.pc .mfoe .rw{margin-top:18px;font-size:14px}
+  html.mr.pc .mfoe .vself{justify-content:flex-start;gap:26px;margin-top:16px}
+  html.mr.pc .mfoe .vself b{font-size:17px}
+  html.mr.pc .mainb{margin-top:26px;justify-content:flex-start}
+  html.mr.pc .brush{width:100%;height:84px}
+  html.mr.pc .msub{justify-content:flex-start;margin-top:10px;gap:18px}
+  html.mr.pc .msub button{font-size:14.5px}
+  html.mr.pc .msub button:hover,html.mr.pc .mfoe button.rcd:hover .more{color:var(--ink)}
+  /* 시트·결과: 아래에서 올라오는 대신 가운데 창 */
+  html.mr.pc #mrSheet{align-items:center}
+  html.mr.pc #mrSheet>*{max-width:560px;border-radius:4px}
+  /* 실전: 왼쪽 상대 · 가운데 판 · 오른쪽 숫자와 도구 */
+  html.mr.pc #vPlay{display:grid;max-width:1480px;margin:0 auto;column-gap:36px;grid-template-columns:300px auto 320px;grid-template-rows:auto auto auto auto 1fr;
+    grid-template-areas:"bar bar bar" "band board keys" "band board tools" "band board notes" "band board side";justify-content:center}
+  html.mr.pc #vPlay>div:first-child{display:contents}
+  html.mr.pc #vPlay .bar{grid-area:bar;margin-bottom:14px}
+  html.mr.pc #vPlay .mrband{grid-area:band;flex-direction:column;align-items:stretch;height:auto!important;padding:0 0 18px;gap:0;align-self:start}
+  html.mr.pc #vPlay .mrband .bp{width:100%;height:330px}
+  html.mr.pc #vPlay .mrband .bt{padding:16px 20px 0}
+  html.mr.pc #vPlay .mrband .bt b{font-size:26px}
+  html.mr.pc #vPlay .mrband .bt span{font-size:14px;white-space:normal;margin-top:6px}
+  html.mr.pc #vPlay .mrband .bgl{margin-top:16px} html.mr.pc #vPlay .mrband .bgl .bg{height:8px}
+  html.mr.pc #vPlay .mrband .bl{position:absolute;top:14px;right:16px;text-align:right}
+  html.mr.pc #vPlay .mrband .bl b{font-size:30px}
+  html.mr.pc #vPlay .mrband .bx{display:block;padding:14px 20px 0;border-top:1px solid #24252b;margin:16px 0 0}
+  html.mr.pc #vPlay .mrband .bx p{font-size:13.5px;color:var(--soft);line-height:1.55;margin:0 0 8px}
+  html.mr.pc #vPlay .mrband .bx .ab{display:inline-block;color:var(--ink);border:1px solid #4a4a52;padding:2px 9px;font-size:12.5px}
+  html.mr.pc #vPlay .mrband .bx .rc{color:var(--ink)}
+  html.mr.pc #vPlay .mrband .ks{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;margin-top:14px;padding-top:12px;border-top:1px solid #24252b}
+  html.mr.pc #vPlay .mrband .ks p{margin:0;font-size:12.5px;color:var(--soft)}
+  html.mr.pc kbd{display:inline-block;min-width:20px;padding:1px 5px;margin:0 1px;border:1px solid #3a3b42;border-bottom-width:2px;border-radius:3px;background:#1b1c21;color:var(--ink);font:600 11.5px/1.4 Pretendard,sans-serif;text-align:center}
+  html.mr.pc #vPlay .mrband.free{padding:18px 20px}
+  html.mr.pc #vPlay .boardwrap{grid-area:board;width:min(calc(100vh - 150px),calc(100vw - 128px - 40px - 300px - 320px - 72px),820px)!important;margin:0!important;align-self:start}
+  html.mr.pc #vPlay .xfx{display:none}
+  html.mr.pc #vPlay .keys{grid-area:keys;grid-template-columns:repeat(3,1fr);gap:10px;margin:0}
+  html.mr.pc #vPlay .keys button{min-height:84px;border-radius:4px}
+  html.mr.pc #vPlay .keys b{font-size:30px}
+  html.mr.pc #vPlay .keys button:hover{border-color:#6b675f}
+  html.mr.pc #vPlay .tools{grid-area:tools;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 0}
+  html.mr.pc #vPlay .tool{min-height:64px;border:1px solid #2a2b31;border-radius:4px;background:#141519}
+  html.mr.pc #vPlay .tool:hover{border-color:#4a4a52}
+  html.mr.pc #vPlay .coach,html.mr.pc #vPlay .penbar,html.mr.pc #vPlay .notebar{grid-area:notes;margin:12px 0 0}
+  html.mr.pc #vPlay #side{grid-area:side;display:block!important;position:static!important;transform:none!important;margin-top:14px;max-height:none;background:none;padding:0;box-shadow:none;border:0}
+  html.mr.pc #vPlay #side .sheet-x{display:none}
+  html.mr.pc #bMenu{display:none!important}
+  /* 결과 */
+  html.mr.pc #result .mrres{width:min(560px,92vw)}
+  html.mr.pc #result .mrres.winloot{width:min(920px,92vw);display:grid;grid-template-columns:400px 1fr;column-gap:32px;grid-auto-flow:row dense;align-items:start}
+  html.mr.pc #result .mrres.winloot>*{grid-column:2}
+  html.mr.pc #result .mrres.winloot>.loot2{grid-column:1;grid-row:1 / span 12;margin:0}
+  html.mr.pc #result .mrres.winloot .lkbig{height:440px}
+  html.mr.pc #result .mrres.winloot .rfoot{grid-column:2;position:static;margin:16px 0 0;padding:0;background:none}
+  /* 검객: 왼쪽 큰 그림 · 오른쪽 정보 */
+  html.mr.pc #vHero{max-width:1320px;margin:0 auto}
+  html.mr.pc #vHero .hbody:has(.mstage){display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:32px;align-items:start}
+  html.mr.pc #vHero .mstage{height:calc(100vh - 140px);min-height:560px;position:sticky;top:20px}
+  html.mr.pc #vHero .hme{padding-top:4px}
+  html.mr.pc #vHero .hbody:not(:has(.mstage)){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 20px;align-items:start}
+  html.mr.pc #vHero .hbody:not(:has(.mstage))>.lbl,html.mr.pc #vHero .hbody>.hint2{grid-column:1 / -1}
+  /* 기록: 왼쪽 실력 · 오른쪽 풀이 기록 */
+  html.mr.pc #vRec{max-width:1320px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 36px;align-items:start}
+  html.mr.pc #vRec .mrtitle{grid-column:1 / -1}
+  html.mr.pc #vRec #rec{position:sticky;top:20px;max-height:calc(100vh - 40px);overflow:auto;padding-right:4px}
+  html.mr.pc #vRec .rec-foot{grid-column:1 / -1}
+  /* 훈련: 왼쪽 메뉴 · 오른쪽 초식 */
+  html.mr.pc #vTrain{max-width:1320px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 36px;align-items:start}
+  html.mr.pc #vTrain .mrtitle{grid-column:1 / -1}
+  html.mr.pc #vTrain .trec,html.mr.pc #vTrain .tlist{grid-column:1}
+  html.mr.pc #vTrain>.lbl,html.mr.pc #vTrain .ttech{grid-column:2}
+  html.mr.pc #vTrain>.lbl{grid-row:2;margin-top:0}
+  html.mr.pc #vTrain .ttech{grid-row:3 / span 3;grid-template-columns:1fr}
+  html.mr.pc #vTrain .ttech button{min-height:74px}
+  /* 그 밖의 화면(배우기, 60초, 한 수 찾기)은 가운데 폭 제한 */
+  html.mr.pc #vLearn,html.mr.pc #vDrill,html.mr.pc #vQuiz{max-width:1200px;margin:0 auto}
+  html.mr.pc #vQuiz{max-width:620px}
+  html.mr.pc #vPlay .mrband .ks{grid-template-columns:1fr}
+  html.mr.pc #vTrain>.lbl{display:none}
+  html.mr.pc #vTrain .ttech{grid-row:2 / span 2;margin-top:0}
+  html.mr.pc .mpanel{right:48px;width:400px}
+  html.mr.pc #vPlay{grid-template-columns:clamp(220px,18vw,300px) auto clamp(240px,20vw,320px);column-gap:24px}
+  html.mr.pc #vPlay .boardwrap{width:min(calc(100vh - 150px),calc(62vw - 240px),820px)!important}
+  html.mr.pc #vPlay .mrband .bp{height:clamp(240px,30vh,340px)}
+  @media (min-width:1700px){ html.mr.pc .mpanel{width:460px;right:8vw} html.mr.pc .mfoe .n{font-size:44px} }
+  html.mr.pc #vDrill .boardwrap{width:min(calc(100vh - 250px),640px)!important}
+  html.mr.pc #vLearn .boardwrap,html.mr.pc #vLearn #lBoard{max-width:min(calc(100vh - 300px),560px)}
 </style>
 </head>
 <body>
@@ -1827,7 +1932,7 @@
   <div class="boss" id="boss" hidden></div>
   <div class="promo" id="promo" hidden></div>
   <div class="toasts" id="toasts" aria-live="polite"></div>
-  <p class="ver">v39</p>
+  <p class="ver">v40</p>
 </div>
 
 <script>
@@ -5380,8 +5485,10 @@
         if (rank>=5){ const mg=ctx.createRadialGradient(fx,fy-s*60,0,fx,fy-s*60,s*80); mg.addColorStop(0,"rgba(189,182,166,.10)"); mg.addColorStop(1,"rgba(189,182,166,0)"); ctx.fillStyle=mg; ctx.fillRect(0,0,W,H); }
         me.draw(ctx,fx,fy,s,t,rank>=6?wind*.3:wind);
       } else {
-        const C={cliff:[.34,.72],river:[.3,.74],bamboo:[.4,.68],snow:[.3,.76],gate:[.36,.66]}[bg]||[.34,.72];
-        const mx=W*C[0], s=Math.min(H*.0019,W*.0042)*Math.min(1,Math.max(.62,GY0/(H*.56))), my=groundY(mx)+1+oy*-5;
+        // 가로로 넓은 화면(PC): 오른쪽은 정보 패널이라 두 검객을 왼쪽·가운데에 크게
+        const wide=W/H>1.25;
+        const C=wide ? ({cliff:[.24,.5],river:[.2,.46],bamboo:[.26,.5],snow:[.2,.5],gate:[.24,.46]}[bg]||[.24,.5]) : ({cliff:[.34,.72],river:[.3,.74],bamboo:[.4,.68],snow:[.3,.76],gate:[.36,.66]}[bg]||[.34,.72]);
+        const mx=W*C[0], s=wide ? H*.0027 : Math.min(H*.0019,W*.0042)*Math.min(1,Math.max(.62,GY0/(H*.56))), my=groundY(mx)+1+oy*-5;
         const shadow=(x,y,w)=>{ const sg=ctx.createRadialGradient(x,y,0,x,y,w); sg.addColorStop(0,"rgba(0,0,0,.45)"); sg.addColorStop(1,"rgba(0,0,0,0)"); ctx.save(); ctx.translate(0,y); ctx.scale(1,.2); ctx.fillStyle=sg; ctx.fillRect(x-w,-w,w*2,w*2); ctx.restore(); };
         if (foe){ const fx=W*C[1], fy=groundY(fx)-H*.015+oy*-4, fs=s*.74;
           shadow(fx+ox*-8,fy,fs*26);
@@ -5533,6 +5640,7 @@
   }
   // 홈 글자가 인물을 덮지 않게, 상대 이름 위쪽을 땅 높이로 넘겨요
   function hubFloor(){ const v=$("vHome"), cv=v.querySelector(".mrsc"), n=v.querySelector(".mfoe .n"); if (!cv||!n||!HUB) return;
+    if (document.documentElement.classList.contains("pc")){ HUB.set({floor:0}); return; }
     HUB.set({floor:n.getBoundingClientRect().top-cv.getBoundingClientRect().top}); }
   addEventListener("resize",()=>{ if (isMR()) requestAnimationFrame(hubFloor); });
   function mrHome(){
@@ -5550,9 +5658,9 @@
       '<div class="mtop"><button class="me" data-m="hero">'+SEAL(MR_RANKS[MR.rank].n)+'<b class="sf">'+bxEsc(MR.name||"이름 없는 검객")+'</b></button>'+
         '<div class="mtr"><button class="pill" data-m="days">'+ICON.fire+(streak?'<b>'+streak+'</b>':'<small>첫날</small>')+'</button><button class="gear" data-m="set" aria-label="설정">'+ICON.gear+'</button></div></div>'+
       '<div class="mreg"><span>'+MR_REG[f.l].n+'</span><span class="rs">'+seals+'</span></div>'+
-      '<div class="mfoe"><p class="n sf">'+f.n+'</p><p class="c"><span class="ab">'+f.ab+'</span>'+condText(f)+'</p>'+(sl?vsSelf(f)+(regDone(f.l)?mstLine(f.l):''):f.d&&!(MR.f[f.id]||{}).n?'<p class="fd">'+f.d+'</p>':'')+(rcd?'<button class="rcd" data-m="foerev">'+rcd+'<span class="more">전적 보기 〉</span></button>':'')+reward+'</div>'+
+      '<div class="mpanel"><div class="mfoe"><p class="n sf">'+f.n+'</p><p class="c"><span class="ab">'+f.ab+'</span>'+condText(f)+'</p>'+(sl?vsSelf(f)+(regDone(f.l)?mstLine(f.l):''):f.d&&!(MR.f[f.id]||{}).n?'<p class="fd">'+f.d+'</p>':'')+(rcd?'<button class="rcd" data-m="foerev">'+rcd+'<span class="more">전적 보기 〉</span></button>':'')+reward+'</div>'+
       '<div class="mainb"><button class="brush" data-m="go">'+mrBrush()+'<span class="t"><b>'+(ip?"이어하기":"비무 시작")+'</b>'+(ip?'<small>'+fmt(P.sec)+'</small>':'')+'</span></button></div>'+
-      '<div class="msub"><button data-m="map">상대 변경</button><i></i><button data-m="free">자유 연습</button></div>';
+      '<div class="msub"><button data-m="map">상대 변경</button><i></i><button data-m="free">자유 연습</button></div></div>';
   }
   function mrStart(f,quick){
     MRX.foe=f; MRX.free=false; MR.sel=f.id; mrSave();
@@ -6005,8 +6113,9 @@
     if (free || !f){ band.className="mrband free"; if (PBX.foe!=="free"){ band.innerHTML='<div class="bt"><b class="sf">자유 연습</b><span>'+LVN[P.level]+' · 기록에 남지 않아요</span></div>'; PBX.foe="free"; } mrCosts(); return; }
     if (PBX.foe!==f.id || PBX.pose!==stage){
       band.className="mrband s"+stage;
-      band.innerHTML='<canvas class="bp"></canvas><div class="bt"><b class="sf">'+f.n+'</b><span>'+condText(f)+'</span><div class="bgl"><small>방어선</small><div class="bg"><i></i></div></div></div><div class="bl"><b></b><small>남은 칸</small></div>';
-      requestAnimationFrame(()=>portrait(band.querySelector(".bp"),f.lk,{flip:1,stage,rim:stage===2?"#c06a5c":stage===1?"#8a857b":"#6f6b63",bg0:stage===2?"#3a2022":"#2a2326"}));
+      band.innerHTML='<canvas class="bp"></canvas><div class="bt"><b class="sf">'+f.n+'</b><span>'+condText(f)+'</span><div class="bgl"><small>방어선</small><div class="bg"><i></i></div></div></div><div class="bl"><b></b><small>남은 칸</small></div>'+
+        '<div class="bx"><p class="ab">'+f.ab+'</p>'+(f.d?'<p>'+f.d+'</p>':'')+((MR.f[f.id]||{}).n?'<p class="rc">'+foeRecord(f).replace(/<[^>]+>/g,"")+'</p>':'')+'<div class="ks"><p><kbd>1</kbd>–<kbd>9</kbd> 숫자</p><p><kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd> 칸 이동</p><p><kbd>N</kbd> 메모</p><p><kbd>⌫</kbd> 지우기</p><p><kbd>Ctrl</kbd>+<kbd>Z</kbd> 되돌리기</p><p><kbd>H</kbd> 힌트</p><p><kbd>Space</kbd> 일시정지</p></div></div>';
+      requestAnimationFrame(()=>portrait(band.querySelector(".bp"),f.lk,{flip:1,stage,big:document.documentElement.classList.contains("pc"),rim:stage===2?"#c06a5c":stage===1?"#8a857b":"#6f6b63",bg0:stage===2?"#3a2022":"#2a2326"}));
       PBX.foe=f.id; PBX.pose=stage;
     }
     band.querySelector(".bg i").style.width=(left/empties*100).toFixed(1)+"%";
@@ -6203,7 +6312,14 @@
   $("mrBack").onclick=()=>tab("Home");
 
   /* ================= 탭·키보드 ================= */
+  // PC 배치: 넓은 화면 + 마우스. 창을 줄이면 휴대폰 배치로 돌아가요
+  const PCQ=matchMedia("(min-width:1100px) and (hover:hover) and (pointer:fine)");
+  let CURTAB="Home";
+  function applyPC(){ document.documentElement.classList.toggle("pc",PCQ.matches); }
+  applyPC();
+  PCQ.addEventListener("change",()=>{ applyPC(); if (isMR() && CURTAB!=="Play") tab(CURTAB); window.dispatchEvent(new Event("resize")); });
   function tab(w){
+    CURTAB=w;
     closeSheet();
     if (w!=="Drill"){ D.test=null; document.body.classList.remove("dtest"); if ($("dTitle")) $("dTitle").textContent="60초 훈련"; }
     ["Home","Play","Learn","Drill","Rec","Hero","Train","Quiz"].forEach(k=>{ $("v"+k).hidden = k!==w; $("t"+k).classList.toggle("on",k===w); });

@@ -1,5 +1,12 @@
   /* ================= 탭·키보드 ================= */
+  // PC 배치: 넓은 화면 + 마우스. 창을 줄이면 휴대폰 배치로 돌아가요
+  const PCQ=matchMedia("(min-width:1100px) and (hover:hover) and (pointer:fine)");
+  let CURTAB="Home";
+  function applyPC(){ document.documentElement.classList.toggle("pc",PCQ.matches); }
+  applyPC();
+  PCQ.addEventListener("change",()=>{ applyPC(); if (isMR() && CURTAB!=="Play") tab(CURTAB); window.dispatchEvent(new Event("resize")); });
   function tab(w){
+    CURTAB=w;
     closeSheet();
     if (w!=="Drill"){ D.test=null; document.body.classList.remove("dtest"); if ($("dTitle")) $("dTitle").textContent="60초 훈련"; }
     ["Home","Play","Learn","Drill","Rec","Hero","Train","Quiz"].forEach(k=>{ $("v"+k).hidden = k!==w; $("t"+k).classList.toggle("on",k===w); });

@@ -371,8 +371,10 @@
         if (rank>=5){ const mg=ctx.createRadialGradient(fx,fy-s*60,0,fx,fy-s*60,s*80); mg.addColorStop(0,"rgba(189,182,166,.10)"); mg.addColorStop(1,"rgba(189,182,166,0)"); ctx.fillStyle=mg; ctx.fillRect(0,0,W,H); }
         me.draw(ctx,fx,fy,s,t,rank>=6?wind*.3:wind);
       } else {
-        const C={cliff:[.34,.72],river:[.3,.74],bamboo:[.4,.68],snow:[.3,.76],gate:[.36,.66]}[bg]||[.34,.72];
-        const mx=W*C[0], s=Math.min(H*.0019,W*.0042)*Math.min(1,Math.max(.62,GY0/(H*.56))), my=groundY(mx)+1+oy*-5;
+        // 가로로 넓은 화면(PC): 오른쪽은 정보 패널이라 두 검객을 왼쪽·가운데에 크게
+        const wide=W/H>1.25;
+        const C=wide ? ({cliff:[.24,.5],river:[.2,.46],bamboo:[.26,.5],snow:[.2,.5],gate:[.24,.46]}[bg]||[.24,.5]) : ({cliff:[.34,.72],river:[.3,.74],bamboo:[.4,.68],snow:[.3,.76],gate:[.36,.66]}[bg]||[.34,.72]);
+        const mx=W*C[0], s=wide ? H*.0027 : Math.min(H*.0019,W*.0042)*Math.min(1,Math.max(.62,GY0/(H*.56))), my=groundY(mx)+1+oy*-5;
         const shadow=(x,y,w)=>{ const sg=ctx.createRadialGradient(x,y,0,x,y,w); sg.addColorStop(0,"rgba(0,0,0,.45)"); sg.addColorStop(1,"rgba(0,0,0,0)"); ctx.save(); ctx.translate(0,y); ctx.scale(1,.2); ctx.fillStyle=sg; ctx.fillRect(x-w,-w,w*2,w*2); ctx.restore(); };
         if (foe){ const fx=W*C[1], fy=groundY(fx)-H*.015+oy*-4, fs=s*.74;
           shadow(fx+ox*-8,fy,fs*26);

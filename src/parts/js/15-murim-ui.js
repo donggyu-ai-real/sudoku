@@ -30,6 +30,7 @@
   }
   // 홈 글자가 인물을 덮지 않게, 상대 이름 위쪽을 땅 높이로 넘겨요
   function hubFloor(){ const v=$("vHome"), cv=v.querySelector(".mrsc"), n=v.querySelector(".mfoe .n"); if (!cv||!n||!HUB) return;
+    if (document.documentElement.classList.contains("pc")){ HUB.set({floor:0}); return; }
     HUB.set({floor:n.getBoundingClientRect().top-cv.getBoundingClientRect().top}); }
   addEventListener("resize",()=>{ if (isMR()) requestAnimationFrame(hubFloor); });
   function mrHome(){
@@ -47,9 +48,9 @@
       '<div class="mtop"><button class="me" data-m="hero">'+SEAL(MR_RANKS[MR.rank].n)+'<b class="sf">'+bxEsc(MR.name||"이름 없는 검객")+'</b></button>'+
         '<div class="mtr"><button class="pill" data-m="days">'+ICON.fire+(streak?'<b>'+streak+'</b>':'<small>첫날</small>')+'</button><button class="gear" data-m="set" aria-label="설정">'+ICON.gear+'</button></div></div>'+
       '<div class="mreg"><span>'+MR_REG[f.l].n+'</span><span class="rs">'+seals+'</span></div>'+
-      '<div class="mfoe"><p class="n sf">'+f.n+'</p><p class="c"><span class="ab">'+f.ab+'</span>'+condText(f)+'</p>'+(sl?vsSelf(f)+(regDone(f.l)?mstLine(f.l):''):f.d&&!(MR.f[f.id]||{}).n?'<p class="fd">'+f.d+'</p>':'')+(rcd?'<button class="rcd" data-m="foerev">'+rcd+'<span class="more">전적 보기 〉</span></button>':'')+reward+'</div>'+
+      '<div class="mpanel"><div class="mfoe"><p class="n sf">'+f.n+'</p><p class="c"><span class="ab">'+f.ab+'</span>'+condText(f)+'</p>'+(sl?vsSelf(f)+(regDone(f.l)?mstLine(f.l):''):f.d&&!(MR.f[f.id]||{}).n?'<p class="fd">'+f.d+'</p>':'')+(rcd?'<button class="rcd" data-m="foerev">'+rcd+'<span class="more">전적 보기 〉</span></button>':'')+reward+'</div>'+
       '<div class="mainb"><button class="brush" data-m="go">'+mrBrush()+'<span class="t"><b>'+(ip?"이어하기":"비무 시작")+'</b>'+(ip?'<small>'+fmt(P.sec)+'</small>':'')+'</span></button></div>'+
-      '<div class="msub"><button data-m="map">상대 변경</button><i></i><button data-m="free">자유 연습</button></div>';
+      '<div class="msub"><button data-m="map">상대 변경</button><i></i><button data-m="free">자유 연습</button></div></div>';
   }
   function mrStart(f,quick){
     MRX.foe=f; MRX.free=false; MR.sel=f.id; mrSave();
@@ -502,8 +503,9 @@
     if (free || !f){ band.className="mrband free"; if (PBX.foe!=="free"){ band.innerHTML='<div class="bt"><b class="sf">자유 연습</b><span>'+LVN[P.level]+' · 기록에 남지 않아요</span></div>'; PBX.foe="free"; } mrCosts(); return; }
     if (PBX.foe!==f.id || PBX.pose!==stage){
       band.className="mrband s"+stage;
-      band.innerHTML='<canvas class="bp"></canvas><div class="bt"><b class="sf">'+f.n+'</b><span>'+condText(f)+'</span><div class="bgl"><small>방어선</small><div class="bg"><i></i></div></div></div><div class="bl"><b></b><small>남은 칸</small></div>';
-      requestAnimationFrame(()=>portrait(band.querySelector(".bp"),f.lk,{flip:1,stage,rim:stage===2?"#c06a5c":stage===1?"#8a857b":"#6f6b63",bg0:stage===2?"#3a2022":"#2a2326"}));
+      band.innerHTML='<canvas class="bp"></canvas><div class="bt"><b class="sf">'+f.n+'</b><span>'+condText(f)+'</span><div class="bgl"><small>방어선</small><div class="bg"><i></i></div></div></div><div class="bl"><b></b><small>남은 칸</small></div>'+
+        '<div class="bx"><p class="ab">'+f.ab+'</p>'+(f.d?'<p>'+f.d+'</p>':'')+((MR.f[f.id]||{}).n?'<p class="rc">'+foeRecord(f).replace(/<[^>]+>/g,"")+'</p>':'')+'<div class="ks"><p><kbd>1</kbd>–<kbd>9</kbd> 숫자</p><p><kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd> 칸 이동</p><p><kbd>N</kbd> 메모</p><p><kbd>⌫</kbd> 지우기</p><p><kbd>Ctrl</kbd>+<kbd>Z</kbd> 되돌리기</p><p><kbd>H</kbd> 힌트</p><p><kbd>Space</kbd> 일시정지</p></div></div>';
+      requestAnimationFrame(()=>portrait(band.querySelector(".bp"),f.lk,{flip:1,stage,big:document.documentElement.classList.contains("pc"),rim:stage===2?"#c06a5c":stage===1?"#8a857b":"#6f6b63",bg0:stage===2?"#3a2022":"#2a2326"}));
       PBX.foe=f.id; PBX.pose=stage;
     }
     band.querySelector(".bg i").style.width=(left/empties*100).toFixed(1)+"%";

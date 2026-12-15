@@ -74,6 +74,14 @@ JS 파일들은 하나의 `{ "use strict"; ... }` 블록 안에 순서대로 이
 - 글꼴: 제목·상대 이름·숫자판은 본명조(Noto Serif KR), 나머지는 프리텐다드.
 - 무협 화면 스타일은 `html.mr` 아래에만 적용해서 회사 모드를 깨지 않게 해요.
 
+## 4-1. PC 배치
+
+- `html.pc` 클래스: 가로 1100px 이상이고 마우스(hover·fine pointer)일 때 `16-tabs-keyboard.js` 의 `applyPC()` 가 붙여요. 창 크기가 바뀌면 바로 전환돼요.
+- PC 스타일은 모두 `html.mr.pc` 아래(02-murim.css 끝 'v40 — PC 배치')에 있어요. 회사 모드(`html.mr` 없음)는 영향을 받지 않아요.
+- 홈: 풍경 전체 + 오른쪽 `.mpanel`(휴대폰에서는 `display:contents`). 장면은 가로가 넓으면(W/H>1.25) 인물을 왼쪽·가운데에 크게 세워요.
+- 실전: `#vPlay` 가 3열 그리드(상대 · 판 · 숫자/도구/도우미), 안쪽 div는 `display:contents`.
+- 확인: `python3 tests/pc.py` (1280·1440·1920, 1000은 휴대폰 배치 유지).
+
 ## 5. 데이터
 
 - 모든 저장은 `localStorage` 의 `sdk2-` 접두사 키예요. `ST.get(k)` / `ST.set(k,v)` 로 다뤄요. `ST.set` 은 동기화 예약도 같이 해요.
