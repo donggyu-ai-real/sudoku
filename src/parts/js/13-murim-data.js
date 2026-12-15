@@ -34,7 +34,8 @@
     s_iron:{s:"sword",n:"낡은 철검",v:"iron"}, s_long:{s:"sword",n:"곧은 장검",v:"long"}, s_twin:{s:"sword",n:"쌍검",v:"twin"}, s_dark:{s:"sword",n:"묵검",v:"dark"}, s_plain:{s:"sword",n:"무명검",v:"plain"},
     b_none:{s:"belt",n:"없음",v:"none"}, b_sash:{s:"belt",n:"붉은 허리끈",v:"sash"}, b_jade:{s:"belt",n:"옥패",v:"jade"}, b_knot:{s:"belt",n:"흰 매듭",v:"knot"}
   };
-  FOES.forEach(f=>f.d=FOED[f.id]);
+  const FOEAB={"f1": "기본기", "f2": "정확성", "f3": "속도", "f4": "기본기", "f5": "정확성", "f6": "종합", "f7": "행·열 찾기", "f8": "혼자 힘", "f9": "속도", "f10": "후보 정리", "f11": "후보 비교", "f12": "후보 정리", "f13": "고급 기법", "f14": "혼자 힘", "f15": "종합"};
+  FOES.forEach(f=>{ f.d=FOED[f.id]; f.ab=FOEAB[f.id]; });
   const SLOTS=[["hat","삿갓"],["robe","장포"],["sword","검"],["belt","허리"]];
   const SEALN=["미격파","격파","S 격파","완승"];
   const MR_RANKS=[
@@ -142,7 +143,7 @@
   function mrRankCan(){
     let r=0;
     for (let k=1;k<MR_RANKS.length;k++){ const R=MR_RANKS[k];
-      const ok = MR.ng>=R.ng && (R.reg ? regDone(R.reg) : masteryOf(R.master).s>=7);
+      const ok = MR.ng>=R.ng && (R.reg ? regDone(R.reg) : isMastered(R.master));
       if (ok) r=k; else break; }
     return r;
   }
@@ -155,6 +156,8 @@
   // 최근 n판(같은 난이도)
   const gamesOf=(l,n)=>MR.games.filter(g=>g.l===l).slice(0,n||10);
   function masteryOf(l){ const g=gamesOf(l,10); return {n:g.length,s:g.filter(x=>x.g==="S").length}; }
+  // 숙달: 최근 10판 중 S 7번. 숙달 표시, 연대기, 현경 조건이 모두 이 함수를 써요
+  function isMastered(l){ const m=masteryOf(l); return m.n>=10 && m.s>=7; }
   // 기량: 같은 난이도 최근 판으로 계산
   function mainLevel(){ const c={}; MR.games.slice(0,20).forEach(g=>c[g.l]=(c[g.l]||0)+1); let b=mrCurFoe().l,m=0; Object.entries(c).forEach(([l,n])=>{ if(n>m||(n===m&&+l>b)){m=n;b=+l;} }); return b; }
   function skillOf(list){
@@ -186,7 +189,7 @@
     const before={ng:MR.ng,rank:MR.rank,seal:f?seal(f.id):0};
     let A=null, D=null; try{ A=analyze(R); D=deepAnalyze(R,A); }catch(e){}
     const rev=P.rev||0, mis=P.mis||0;
-    const g={l:L,ts:Date.now(),s:sc.total,g:sc.grade,t:P.sec,mv:+moveMedian().toFixed(1),clean:rev===0,flawless:mis===0,rev,fixed:Math.max(0,mis-rev),solo:sc.ind===30,ch:D?+D.chainRate.toFixed(2):0,foe:f?f.id:""};
+    const g={l:L,ts:Date.now(),s:sc.total,g:sc.grade,t:P.sec,mv:+moveMedian().toFixed(1),clean:rev===0,flawless:mis===0,rev,fixed:Math.max(0,mis-rev),solo:sc.ind===30,ch:D?+D.chainRate.toFixed(2):0,foe:f?f.id:"",tm:sc.time};
     // 기법별 한 수 평균 시간 (그 기법으로 풀리는 칸을 채우기까지)
     if (A&&A.tech){ g.tk={}; ["box","line","naked"].forEach(k=>{ const t=A.tech[k]; if (t&&t.n>=2) g.tk[k]=[t.n,+(t.sum/t.n).toFixed(1)]; }); }
     const shieldUsed=mrMarkDay();
@@ -263,16 +266,17 @@
       const s0=st[0];
       if (s0){ const it=mk(s0.g.join(""),s0.avail.step.cell,s0.avail.step.d,s0.avail.k,s0.avail.via,s0.from,Math.round(s0.dur),"stall"); it.memo=memo(s0);
         if (!key && (cause==="stall"||!cause)) key=it; else extra=it; }
-      if (key) MR.miss.unshift(key); if (extra) MR.miss.unshift(extra);
+      if (key){ key.rid=R&&R.rid; MR.miss.unshift(key); } if (extra){ extra.rid=R&&R.rid; MR.miss.unshift(extra); }
       MR.miss=MR.miss.slice(0,30);
       if (sc.ind===30){ const mv=mrMoves(A); Object.entries(mv).forEach(([k,n])=>{ const t=MR.tech[k]=MR.tech[k]||{}; t.real=(t.real||0)+n; }); }
     }
     const nr=mrRankCan(), rankUp = nr>MR.rank ? {from:MR.rank,to:nr} : null; if (rankUp) MR.rank=nr;
     // 연대기
-    if (win && first){ chron("win1","첫 비무 승리"); chron("foe-"+f.id,f.n+" 격파"); if (f===regFoes(f.l)[2]) chron("reg-"+f.l,MR_REG[f.l].n+" 정복"); }
-    if (firstS) chron("fs-"+L,LVN[L]+" 첫 S등급 · "+sc.total+"점",{fs:L});
-    if (rankUp) chron("rank-"+rankUp.to,MR_RANKS[rankUp.to].n+" 도달");
-    { const m=masteryOf(L); if (regDone(L) && m.n>=10 && m.s>=7) chron("mst-"+L,LVN[L]+" 숙달"); }
+    const snap={lk:lookOfMe(),l:L};
+    if (win && first){ chron("win1","첫 비무 승리"); chron("foe-"+f.id,f.n+" 격파",Object.assign({big:1,sub:((MR.f[f.id].n||1)>1?MR.f[f.id].n+"번째 도전 · ":"첫 도전 · ")+sc.total+"점",it:ITEMS[f.it].n,flk:f.lk},snap)); if (f===regFoes(f.l)[2]) chron("reg-"+f.l,MR_REG[f.l].n+" 정복",Object.assign({big:1,sub:LVN[f.l]+" 상대 셋을 모두 꺾음"},snap)); }
+    if (firstS) chron("fs-"+L,LVN[L]+" 첫 S등급 · "+sc.total+"점",Object.assign({fs:L,big:1,sub:(firstS.n>1?firstS.n+"번째 도전":"첫 판")},snap));
+    if (rankUp) chron("rank-"+rankUp.to,MR_RANKS[rankUp.to].n+" 도달",Object.assign({big:1,sub:"내공 "+mrNg(MR.ng)},snap));
+    { if (regDone(L) && isMastered(L)) chron("mst-"+L,LVN[L]+" 숙달",Object.assign({big:1,sub:"최근 10판 중 S 7번 이상"},snap)); }
     mrSave();
     return {L,f,gain,parts,before,win,first,newSeal,item,opened,rankUp,shieldUsed,key,extra,cause,conds,tries,from,firstS,game:g,A};
   }
@@ -295,8 +299,8 @@
   }
   function techRealTxt(k){ if (["box","line","naked"].indexOf(k)<0) return "";
     const r=techReal(k); if (r.cur==null) return '<p class="treal"><span>실전 변화</span><b>측정 중 · '+r.n+' / 4판</b></p>';
-    return '<p class="treal"><span>실전에서 이 기법으로 풀리는 칸을 채우기까지 평균</span><b>'+(r.prev!=null?r.prev+'초 → ':'')+r.cur+'초</b>'+(r.prev!=null?'<i class="'+(r.cur<=r.prev?"up":"dn")+'">'+(r.cur<=r.prev?"":"+")+(r.cur-r.prev).toFixed(1)+'초</i>':'')+'</p>'+
-      '<p class="tnx">'+(r.prev!=null?'이전 '+r.np+'판과 최근 '+r.nc+'판 비교예요. ':'최근 '+r.nc+'판 기준이에요. ')+'실제로 이 기법을 썼는지가 아니라, 이 기법으로 풀리는 칸이었는지를 기준으로 재요.</p>'; }
+    return '<p class="treal"><span>실전에서 이 기법으로 풀 수 있었던 수의 입력 간격 평균</span><b>'+(r.prev!=null?r.prev+'초 → ':'')+r.cur+'초</b>'+(r.prev!=null?'<i class="'+(r.cur<=r.prev?"up":"dn")+'">'+(r.cur<=r.prev?"":"+")+(r.cur-r.prev).toFixed(1)+'초</i>':'')+'</p>'+
+      '<p class="tnx">'+(r.prev!=null?'이전 '+r.np+'판과 최근 '+r.nc+'판 비교예요. ':'최근 '+r.nc+'판 기준이에요. ')+'앞 수를 넣은 뒤 이 유형의 수를 넣기까지 걸린 시간이라, 다른 곳을 살펴본 시간도 들어가요.</p>'; }
   function techNext(k){
     const L=techLv(k), T=TECH.find(x=>x.k===k), t=MR.tech[k]||{};
     if (L===0) return "기법 배우기에서 예제를 하나 풀면 입문";

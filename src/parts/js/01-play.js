@@ -344,7 +344,7 @@
     const sc=scoreGame();
     coachHide(); hideCombo();
     const rid=Date.now();
-    ST.set("lastReport",{rid,level:P.level,sec:P.sec,mis:P.mis,rev:P.rev||0,hints:P.hints,puz:P.puz.join(""),sol:P.sol.join(""),log:P.log,used:P.used,score:sc.total,grade:sc.grade});
+    ST.set("lastReport",{rid,level:P.level,sec:P.sec,mis:P.mis,rev:P.rev||0,hints:P.hints,puz:P.puz.join(""),sol:P.sol.join(""),log:P.log,used:P.used,score:sc.total,grade:sc.grade,tm:sc.time,ac:sc.acc,ind:sc.ind,foe:(typeof MRX!=="undefined"&&MRX.foe)?MRX.foe.id:""});
     if (!P.casual) try{ const reps=ST.get("reps",[]); reps.unshift(ST.get("lastReport",null)); ST.set("reps",reps.slice(0,30)); }catch(e){}
     // 완성 연출: 판 전체를 대각선으로 쓸기
     const fx=new Map(); for(let j=0;j<81;j++) fx.set(j,(ROW(j)+COL(j))*28); P.fx=fx; clearTimeout(P.fxT);
@@ -386,7 +386,7 @@
     const go=()=>showResult(sc, isTop && r.n>1, isBestTime && r.n>1, rt, newAch);
     setTimeout(()=>{
       P.fx=null; draw();
-      if (isMR() && mg){ const show=()=>mrShowResult(sc,mg); if (mg.rankUp) mrRankUp(mg.rankUp.from,mg.rankUp.to,show); else show(); return; }
+      if (isMR() && mg){ mrEndFlow(sc,mg); return; }
       if (tb && ta.i>tb.i && !opts.office) showPromo(tb,ta,rt.after,newSkins,go);
       else { go(); if (newSkins.length) setTimeout(()=>newSkins.forEach(k=>toast({n:"새 테마 · "+k.n,d:"홈 화면의 테마에서 바꿀 수 있어요",ic:"테마"})),900); }
     },950);

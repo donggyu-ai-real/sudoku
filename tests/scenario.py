@@ -19,8 +19,9 @@ def fill(pg, gap=650, wrong_at=None, upto=None):
             w = str(int(g["sol"][i]) % 9 + 1); pg.keyboard.press(w); pg.wait_for_timeout(gap)
         pg.keyboard.press(g["sol"][i]); pg.wait_for_timeout(gap); n += 1
 def dismiss(pg):
-    for _ in range(3):
+    for _ in range(4):
         pg.wait_for_timeout(2600)
+        if pg.locator("#mrVs").is_visible(): pg.locator("#mrVs").click(); pg.wait_for_timeout(600)
         if pg.locator("#evo").is_visible(): pg.locator("#evo button").last.click(); pg.wait_for_timeout(500)
         else: break
 def verdict(pg): return pg.locator("#resBody .verdict").inner_text() if pg.locator("#resBody .verdict").count() else ""
@@ -96,6 +97,7 @@ with sync_playwright() as p:
     cells = pg.query_selector_all("#board .cell"); cells[last].click(); pg.keyboard.press(g["sol"][last]); pg.wait_for_timeout(2500)
     for _ in range(6):
         if pg.locator("#result").is_visible(): break
+        if pg.locator("#mrVs").is_visible(): pg.locator("#mrVs").click()
         if pg.locator("#evo").is_visible(): pg.locator("#evo button").last.click()
         pg.wait_for_timeout(1500)
     check(verdict(pg) == "격파 실패", "제출 오답으로 격파 실패 (" + verdict(pg) + ")")
@@ -114,18 +116,21 @@ with sync_playwright() as p:
     check(pg.locator("#rec .glist .gi").count() >= 4, "실전 기록 목록")
     w = pg.evaluate("()=>document.querySelector('#rec .glist .gi .w').getBoundingClientRect().width")
     check(w > 100, "기록 이름이 보임 (%dpx)" % w)
-    pg.locator("#rec .glist .gi[data-rid]").first.click(); pg.wait_for_timeout(700)
-    check(pg.locator("#report").is_visible(), "지난 판 눌러 리포트 열기")
+    pg.locator("#rec .glist .gi[data-rid]").first.click(); pg.wait_for_timeout(500)
+    check(pg.locator("#mrSheet .gsheet").is_visible(), "지난 판 상세 열기")
+    pg.evaluate("()=>document.querySelector('#mrSheet [data-gs=rep]').click()"); pg.wait_for_timeout(700)
+    check(pg.locator("#report").is_visible(), "지난 판 코치 분석 열기")
     pg.screenshot(path=SH + "/6b-oldrep.png")
     pg.evaluate("()=>document.querySelector('#repBody [data-p=close]').click()"); pg.wait_for_timeout(400)
     pg.click("#vRec [data-rl='2']"); pg.wait_for_timeout(400)
     check("보통 기준" in pg.locator("#vRec").inner_text() or "보통" in pg.locator("#vRec .skl").evaluate("e=>e.previousElementSibling.innerText"), "보통 선택 시 기량도 보통 기준")
     pg.click("#vRec [data-rl='1']"); pg.wait_for_timeout(400)
+    check(pg.locator("#rec .rfilt button").count() == 2, "기록 목록 난이도 필터")
     check(not pg.locator(".rec-total").first.is_visible() if pg.locator(".rec-total").count() else True, "누적 포인트 숨김")
     pg.screenshot(path=SH + "/6-rec.png", full_page=True)
     pg.click("#mnav button[data-t=Hero]"); pg.wait_for_timeout(700); pg.screenshot(path=SH + "/7-hero.png")
     pg.click("#vHero [data-ht=road]"); pg.wait_for_timeout(400)
-    check(pg.locator("#vHero .chron .ce").count() >= 3, "연대기에 기록 남음")
+    check(pg.locator("#vHero .chron .ce").count() + pg.locator("#vHero .ccard").count() >= 3, "연대기에 기록 남음")
     pg.screenshot(path=SH + "/7b-road.png", full_page=True)
     pg.click("#vHero [data-ht=tech]"); pg.wait_for_timeout(300); pg.screenshot(path=SH + "/7c-tech.png", full_page=True)
     pg.click("#vHero [data-ht=me]"); pg.wait_for_timeout(300)
@@ -135,6 +140,14 @@ with sync_playwright() as p:
     pg.screenshot(path=SH + "/7d-techsheet.png")
     pg.evaluate("()=>document.querySelector('#mrSheet [data-x]').click()"); pg.wait_for_timeout(200)
     pg.click("#mnav button[data-t=Home]"); pg.wait_for_timeout(700); pg.screenshot(path=SH + "/8-home2.png")
+    pg.click("#vHome [data-m=foerev]"); pg.wait_for_timeout(400)
+    check(pg.locator("#mrSheet .frev").is_visible(), "비무 복기 화면")
+    pg.screenshot(path=SH + "/9-foerev.png")
+    pg.evaluate("()=>document.querySelector('#mrSheet [data-x]').click()"); pg.wait_for_timeout(300)
+    pg.click("#mnav button[data-t=Hero]"); pg.wait_for_timeout(500); pg.click("#vHero [data-ht=me]"); pg.wait_for_timeout(300)
+    pg.locator("#vHero [data-rp='3']").click(); pg.wait_for_timeout(500)
+    check(pg.locator("#mrSheet .rprev").is_visible(), "경지 미리보기")
+    pg.screenshot(path=SH + "/9b-rank.png")
     check(not errs, "페이지 오류 없음" + ("" if not errs else ": " + " | ".join(errs[:3])))
     b.close()
 print("\n실패 %d개" % len(fails) if fails else "\n모두 통과"); sys.exit(1 if fails else 0)

@@ -38,11 +38,10 @@
   }
   function renderRecMr(){
     const levels=[1,2,3,4,5].map(l=>Object.assign({n:0,clean:0,best:0,sum:0,top:0},rec[l]||{}));
-    const gs=MR.games.slice(0,15), dt=t=>{ const d=new Date(t); return (d.getMonth()+1)+"월 "+d.getDate()+"일 "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"); };
-    const has=new Set(ST.get("reps",[]).filter(Boolean).map(x=>String(x.rid)));
-    let h='<div class="mframe glist">'+(gs.length?gs.map(g=>{ const f=foeById(g.foe), ok=g.rid&&has.has(String(g.rid));
+    const sl=MR.recL||mainLevel(), all=!!MR.recAll, gs=(all?MR.games:MR.games.filter(x=>x.l===sl)).slice(0,20), dt=t=>{ const d=new Date(t); return (d.getMonth()+1)+"월 "+d.getDate()+"일 "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"); };
+    let h='<div class="rfilt"><button data-rall="0"'+(all?'':' class="on"')+'>'+LVN[sl]+'</button><button data-rall="1"'+(all?' class="on"':'')+'>전체</button></div><div class="mframe glist">'+(gs.length?gs.map(g=>{ const f=foeById(g.foe), ok=!!g.rid;
       return '<button class="gi'+(ok?'':' nr')+'"'+(ok?' data-rid="'+g.rid+'"':' disabled')+'><span class="w">'+(f?f.n:LVN[g.l])+'</span><span class="s"><i class="g-'+g.g+'">'+g.g+'</i> · '+g.s+'점</span><span class="d">'+dt(g.ts)+' · '+LVN[g.l]+'</span><span class="t">'+(opts.hideTime?'':fmt(g.t))+'</span></button>'; }).join("")
-      :'<p class="muted" style="padding:12px 0">아직 실전 기록이 없어요.</p>')+'</div>';
+      :'<p class="muted" style="padding:12px 0">'+(all?'아직 실전 기록이 없어요.':LVN[sl]+' 실전 기록이 아직 없어요.')+'</p>')+'</div>';
     h+='<details class="mdet"><summary>상세 통계</summary><div class="dgrid2">'+levels.map((r,k)=>'<div class="mframe"><p class="h sf">'+LVN[k+1]+'</p><p><span>완성</span><b>'+r.n+'판</b></p><p><span>최고 점수</span><b>'+(r.top||"–")+'</b></p><p><span>최단 기록</span><b>'+(r.best?fmt(r.best):"–")+'</b></p><p><span>평균 시간</span><b>'+(r.n?fmt(Math.round(r.sum/r.n)):"–")+'</b></p></div>').join("")+'</div>';
     const dr=rec.drill||{};
     if (Object.keys(dr).length) h+='<div class="mframe dd"><p class="h sf">60초 훈련 최고</p>'+Object.keys(DM).map(k=>{ const r=dr[k]; return r?'<p><span>'+DM[k]+' · '+r.plays+'회</span><b>최고 '+r.best+'개</b></p>':""; }).join("")+'</div>';
