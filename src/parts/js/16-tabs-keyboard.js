@@ -5,8 +5,18 @@
   function applyPC(){ document.documentElement.classList.toggle("pc",PCQ.matches); }
   applyPC();
   PCQ.addEventListener("change",()=>{ applyPC(); if (isMR() && CURTAB!=="Play") tab(CURTAB); window.dispatchEvent(new Event("resize")); });
+  // PC에서 홈 밖의 화면 뒤에 지금 지역 풍경을 흐리게 깔아요
+  let PCBG=null;
+  function pcBg(w){
+    const on=isMR() && PCQ.matches && w!=="Home";
+    let cv=$("pcbg");
+    if (!on){ if (PCBG) PCBG.stop(); if (cv) cv.hidden=true; return; }
+    if (!cv){ cv=document.createElement("canvas"); cv.id="pcbg"; document.body.insertBefore(cv,document.body.firstChild); }
+    cv.hidden=false; if (!PCBG) PCBG=mrScene(cv,"bg");
+    const f=(MRX.foe&&!MRX.free)?MRX.foe:mrCurFoe(); PCBG.set({region:f.l,rank:MR.rank,me:lookOfMe()}); PCBG.start();
+  }
   function tab(w){
-    CURTAB=w;
+    CURTAB=w; setTimeout(()=>pcBg(w),0);
     closeSheet();
     if (w!=="Drill"){ D.test=null; document.body.classList.remove("dtest"); if ($("dTitle")) $("dTitle").textContent="60초 훈련"; }
     ["Home","Play","Learn","Drill","Rec","Hero","Train","Quiz"].forEach(k=>{ $("v"+k).hidden = k!==w; $("t"+k).classList.toggle("on",k===w); });

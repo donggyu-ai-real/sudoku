@@ -733,3 +733,25 @@
   @media (min-width:1700px){ html.mr.pc .mpanel{width:460px;right:8vw} html.mr.pc .mfoe .n{font-size:44px} }
   html.mr.pc #vDrill .boardwrap{width:min(calc(100vh - 250px),640px)!important}
   html.mr.pc #vLearn .boardwrap,html.mr.pc #vLearn #lBoard{max-width:min(calc(100vh - 300px),560px)}
+  /* v40.1 — PC 배경 풍경과 홈 패널 */
+  #pcbg{display:none}
+  html.mr.pc #pcbg:not([hidden]){display:block;position:fixed;inset:0 0 0 96px;width:calc(100% - 96px);height:100%;z-index:0;opacity:.32;filter:blur(2.5px) saturate(.9);pointer-events:none}
+  html.mr.pc .wrap{position:relative;z-index:1}
+  html.mr.pc body::after{content:"";position:fixed;inset:0 0 0 96px;z-index:0;pointer-events:none;background:radial-gradient(ellipse 70% 80% at 50% 40%,transparent 30%,#0a0b0ecc 100%)}
+  html.mr.pc #vPlay .mrband,html.mr.pc #vPlay #side .card,html.mr.pc #vRec .mframe,html.mr.pc #vHero .mframe,html.mr.pc #vTrain .mframe,html.mr.pc #vTrain .tlist button,html.mr.pc #vTrain .ttech button,html.mr.pc #vPlay .tool,html.mr.pc #vPlay .keys button{background:rgba(20,21,25,.86);backdrop-filter:blur(6px)}
+  html.mr.pc #vPlay .boardwrap{box-shadow:0 24px 70px #000c}
+  /* 홈 패널: 상자 대신 오른쪽에 번지는 어둠 위에 글자 */
+  html.mr.pc .mrvig{background:radial-gradient(ellipse 70% 90% at 30% 55%,transparent 45%,#07080aaa 100%),linear-gradient(90deg,transparent 48%,#07080a99 66%,#07080af0 100%)}
+  html.mr.pc .mpanel{background:none;border:0;box-shadow:none;padding:0;width:440px;right:6vw}
+  html.mr.pc .mpanel::before{content:"다음 상대";display:block;font-size:13px;letter-spacing:.3em;color:#d18471;margin:0 0 14px}
+  html.mr.pc .mfoe .n{font-size:52px;line-height:1.1;letter-spacing:.02em}
+  html.mr.pc .mfoe .c{display:flex;align-items:center;gap:10px;font-size:16px;margin-top:16px;padding-bottom:18px;border-bottom:1px solid #ffffff1f}
+  html.mr.pc .mfoe .fd{font-size:15.5px;color:#c9c2b5}
+  html.mr.pc .mfoe .rcd{font-size:15px!important;margin-top:12px}
+  html.mr.pc .mfoe .rw{display:flex;margin-top:20px;padding:14px 16px;font-size:15px;border-color:#ffffff1a;background:#0b0c0fb3}
+  html.mr.pc .mfoe .rw b{font-size:16px}
+  html.mr.pc .mainb{margin-top:30px}
+  html.mr.pc .brush{height:92px}
+  html.mr.pc .brush .t b{font-size:28px}
+  html.mr.pc .mtop{background:linear-gradient(#0a0b0ecc,#0a0b0e00)}
+  html.mr.pc .mreg{font-size:16px;letter-spacing:.12em}

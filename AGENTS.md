@@ -79,6 +79,8 @@ JS 파일들은 하나의 `{ "use strict"; ... }` 블록 안에 순서대로 이
 - `html.pc` 클래스: 가로 1100px 이상이고 마우스(hover·fine pointer)일 때 `16-tabs-keyboard.js` 의 `applyPC()` 가 붙여요. 창 크기가 바뀌면 바로 전환돼요.
 - PC 스타일은 모두 `html.mr.pc` 아래(02-murim.css 끝 'v40 — PC 배치')에 있어요. 회사 모드(`html.mr` 없음)는 영향을 받지 않아요.
 - 홈: 풍경 전체 + 오른쪽 `.mpanel`(휴대폰에서는 `display:contents`). 장면은 가로가 넓으면(W/H>1.25) 인물을 왼쪽·가운데에 크게 세워요.
+- 넓은 장면(W/H>1.25, `wideLayers`·`wideGround`): 땅을 화면 아래 1/4로 내리고, 중간 산과 안개 층, 바위, 땅 붓결, 소나무(수련터·설산), 인물 앞 풀(`front`)을 더해요. 달은 정보 패널에 가리지 않게 가운데 쪽으로.
+- 홈 밖 화면은 `#pcbg` 캔버스에 지금 지역 풍경을 흐리게 깔아요(`mrScene(cv,"bg")`, 인물 없음).
 - 실전: `#vPlay` 가 3열 그리드(상대 · 판 · 숫자/도구/도우미), 안쪽 div는 `display:contents`.
 - 확인: `python3 tests/pc.py` (1280·1440·1920, 1000은 휴대폰 배치 유지).
 
