@@ -291,7 +291,7 @@
       const nl = bg==="snow"||bg==="gate" ? 0 : (mode==="hub"?18:10)+rank*2;
       for(let i=0;i<nl;i++)leaves.push({x:r3()*W,y:r3()*H,s:3+r3()*3.5,rot:r3()*6,vr:(r3()-.5)*.06,fl:r3()*6,vy:.25+r3()*.35,z:.6+r3()*.7,bam:bg==="bamboo"});
       for(let i=0;i<36;i++)motes.push({x:r3()*W,y:r3()*H,s:r3()*1.2+.3,a:r3()*.3,ph:r3()*6,z:r3()});
-      if (bg==="snow") for(let i=0;i<120;i++)flakes.push({x:r3()*W,y:r3()*H,s:r3()*1.6+.4,v:.4+r3()*1,z:r3()});
+      if (bg==="snow") for(let i=0;i<(WX==="rain"?260:WX==="fog"?70:WX==="full"?40:120);i++)flakes.push({x:r3()*W,y:r3()*H,s:r3()*1.6+.4,v:.4+r3()*1,z:r3()});
       for(let i=0;i<24;i++)embers.push({x:W*.5+(r3()-.5)*W*.5,y:H*(.5+r3()*.4),v:.3+r3()*.6,ph:r3()*6,s:r3()*1.4+.5});
       return true;
     }
@@ -307,6 +307,13 @@
       if (bg==="cliff"||bg==="river"){
         for(let i=0;i<3;i++){const y=H*(.14+i*.07),x=((t*(5+i*3)+i*W*.6)%(W*1.8))-W*.4;const gr=ctx.createRadialGradient(x,0,0,x,0,W*.45);gr.addColorStop(0,"rgba(90,92,101,.12)");gr.addColorStop(1,"rgba(90,92,101,0)");ctx.save();ctx.translate(0,y);ctx.scale(1,.16);ctx.fillStyle=gr;ctx.fillRect(x-W*.5,-W*.5,W,W);ctx.restore()}
       }
+      // 어떤 날은 강 위로 배가 지나가요
+      if (bg==="river" && (WX==="full"||WX==="fog")){ const bx=((t*6)%(W+160))-80, by=H*.53; ctx.fillStyle="#0c0d10";
+        ctx.beginPath(); ctx.moveTo(bx-26,by); ctx.quadraticCurveTo(bx,by+7,bx+26,by); ctx.lineTo(bx+20,by+4); ctx.quadraticCurveTo(bx,by+8,bx-20,by+4); ctx.closePath(); ctx.fill();
+        ctx.fillRect(bx-6,by-7,12,6); ctx.beginPath(); ctx.moveTo(bx+8,by-1); ctx.lineTo(bx+9,by-18); ctx.lineTo(bx+10,by-1); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(bx+9.2,by-17); ctx.quadraticCurveTo(bx+11,by-28,bx+14.5,by-30); ctx.lineTo(bx+15.5,by-29.4); ctx.quadraticCurveTo(bx+12,by-27,bx+10.2,by-17); ctx.fill();
+        const lg=ctx.createRadialGradient(bx-8,by-4,0,bx-8,by-4,9); lg.addColorStop(0,"rgba(190,146,86,.6)"); lg.addColorStop(1,"rgba(190,146,86,0)"); ctx.fillStyle=lg; ctx.fillRect(bx-17,by-13,18,18);
+        ctx.fillStyle="rgba(190,146,86,.2)"; ctx.fillRect(bx-10,by+6,4,1.2); ctx.fillRect(bx-11,by+9,5,1); }
       if (bg==="river"){
         ctx.strokeStyle="rgba(150,146,136,.16)";ctx.lineWidth=1;
         for(let i=0;i<22;i++){ const y=H*(.49+((i*37)%17)/17*.1), x=((i*97+t*(8+i%5*3))%(W+80))-40, l=14+(i%4)*10; ctx.globalAlpha=.25+.25*Math.sin(t*1.3+i); ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x+l,y); ctx.stroke(); }

@@ -187,11 +187,14 @@
     let A=null, D=null; try{ A=analyze(R); D=deepAnalyze(R,A); }catch(e){}
     const rev=P.rev||0, mis=P.mis||0;
     const g={l:L,ts:Date.now(),s:sc.total,g:sc.grade,t:P.sec,mv:+moveMedian().toFixed(1),clean:rev===0,flawless:mis===0,rev,fixed:Math.max(0,mis-rev),solo:sc.ind===30,ch:D?+D.chainRate.toFixed(2):0,foe:f?f.id:""};
+    // 기법별 한 수 평균 시간 (그 기법으로 풀리는 칸을 채우기까지)
+    if (A&&A.tech){ g.tk={}; ["box","line","naked"].forEach(k=>{ const t=A.tech[k]; if (t&&t.n>=2) g.tk[k]=[t.n,+(t.sum/t.n).toFixed(1)]; }); }
     const shieldUsed=mrMarkDay();
     const today=todayStr(), firstToday = MR.dayFirst!==today;
     const base=1+L; let gain=base; const parts=[[LVN[L]+" 완주",base]];
     const perf=Math.round(sc.total/25); if (perf){ gain+=perf; parts.push(["성과",perf]); }
     if (firstToday){ gain+=1; parts.push(["오늘 첫 완주",1]); MR.dayFirst=today; }
+    { const LV0=(MR.lv||{})[L]; if (L===mainLevel() && LV0 && LV0.n>=3 && sc.total>LV0.best && MR.bestDay!==today){ gain+=2; parts.push(["최고 기록 경신",2]); MR.bestDay=today; } }
     // 상대
     let win=false, first=false, newSeal=0, item=null, opened=null, tries=0, from=null, conds=null;
     if (f){
@@ -252,7 +255,11 @@
     if (A){
             const memo=s=>log.filter(e=>e.a==="note"&&e.t>s.from&&e.t<=s.to).length>=3;
       // 메모로 후보를 정리하던 구간은 멈춘 구간으로 치지 않아요
-      const st=A.stalls.filter(s=>s.avail&&s.avail.step&&!memo(s)).sort((a,b)=>b.dur-a.dur);
+      // 같은 칸을 여러 번 고치던 구간(판단 재검토)과 아무 입력이 없던 긴 구간(자리 비움일 수 있음)도 빼요
+      const evIn=s=>log.filter(e=>e.t>s.from&&e.t<=s.to);
+      const redo=s=>{ const c={}; evIn(s).forEach(e=>{ if (e.i!=null&&/^(erase|undo|enter|place|wrong)$/.test(e.a)) c[e.i]=(c[e.i]||0)+1; }); return Object.keys(c).some(i=>c[i]>=3); };
+      const idle=s=>evIn(s).filter(e=>e.a!=="place").length===0 && s.dur>Math.max(90,(A.med||10)*6);
+      const st=A.stalls.filter(s=>s.avail&&s.avail.step&&!memo(s)&&!redo(s)&&!idle(s)).sort((a,b)=>b.dur-a.dur);
       const s0=st[0];
       if (s0){ const it=mk(s0.g.join(""),s0.avail.step.cell,s0.avail.step.d,s0.avail.k,s0.avail.via,s0.from,Math.round(s0.dur),"stall"); it.memo=memo(s0);
         if (!key && (cause==="stall"||!cause)) key=it; else extra=it; }
@@ -279,6 +286,17 @@
     if (L>=3 && (t.real||0)>=(T.test==="drill"?30:5)) L=4;
     return L;
   }
+  // 실전 변화: 이 기법으로 풀리는 칸을 채우기까지 걸린 평균 시간, 이전 5판 → 최근 5판
+  function techReal(k){
+    const gs=MR.games.filter(x=>x.tk&&x.tk[k]); if (gs.length<4) return {n:gs.length};
+    const av=a=>{ const n=a.reduce((s,x)=>s+x.tk[k][0],0); return n?a.reduce((s,x)=>s+x.tk[k][0]*x.tk[k][1],0)/n:0; };
+    const cur=gs.slice(0,5), prev=gs.slice(5,10);
+    return {n:gs.length, cur:+av(cur).toFixed(1), prev:prev.length>=2?+av(prev).toFixed(1):null, nc:cur.length, np:prev.length};
+  }
+  function techRealTxt(k){ if (["box","line","naked"].indexOf(k)<0) return "";
+    const r=techReal(k); if (r.cur==null) return '<p class="treal"><span>실전 변화</span><b>측정 중 · '+r.n+' / 4판</b></p>';
+    return '<p class="treal"><span>실전에서 이 기법으로 풀리는 칸을 채우기까지 평균</span><b>'+(r.prev!=null?r.prev+'초 → ':'')+r.cur+'초</b>'+(r.prev!=null?'<i class="'+(r.cur<=r.prev?"up":"dn")+'">'+(r.cur<=r.prev?"":"+")+(r.cur-r.prev).toFixed(1)+'초</i>':'')+'</p>'+
+      '<p class="tnx">'+(r.prev!=null?'이전 '+r.np+'판과 최근 '+r.nc+'판 비교예요. ':'최근 '+r.nc+'판 기준이에요. ')+'실제로 이 기법을 썼는지가 아니라, 이 기법으로 풀리는 칸이었는지를 기준으로 재요.</p>'; }
   function techNext(k){
     const L=techLv(k), T=TECH.find(x=>x.k===k), t=MR.tech[k]||{};
     if (L===0) return "기법 배우기에서 예제를 하나 풀면 입문";

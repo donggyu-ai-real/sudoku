@@ -1501,6 +1501,32 @@
   html.mr .chron .ce b{flex:1;font-size:14px;font-weight:500}
   html.mr .chron .ce.fs b{color:#e8dfcf}
   html.mr .chron .ce em{font-style:normal;font-size:12px;color:#d18471}
+  /* v37 */
+  html.mr .keys.note button{border-color:#6d7f8c;background:#182027;box-shadow:inset 0 0 0 1px #3c4a55}
+  html.mr .keys.note b{font-size:19px;color:#a9bccb;font-weight:500}
+  html.mr .keys.note small{color:#7f939f}
+  html.mr .notebar{background:#182027;border:1px solid #3c4a55;color:#a9bccb}
+  html.mr .vself{display:flex;gap:16px;justify-content:center;margin:8px 0 0}
+  html.mr .vself p{margin:0;display:flex;flex-direction:column;align-items:center;gap:1px}
+  html.mr .vself span{font-size:11.5px;color:var(--soft)}
+  html.mr .vself b{font-size:14px;font-variant-numeric:tabular-nums}
+  html.mr .treal{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin:10px 0 0;font-size:13px}
+  html.mr .treal span{color:var(--soft);flex-basis:100%}
+  html.mr .treal b{font-variant-numeric:tabular-nums;font-size:15px}
+  html.mr .treal i{font-style:normal;font-size:12px}
+  html.mr .treal i.up{color:#a9bf9a} html.mr .treal i.dn{color:#d18471}
+  html.mr .mshd .tts{display:flex;gap:6px;margin-top:6px}
+  html.mr .mshd .tt{font-size:11.5px;padding:2px 7px;border:1px solid #8d3931;color:#d18471}
+  html.mr .fs2{text-align:center;max-width:340px}
+  html.mr .fs2 .fsh{display:flex;align-items:center;justify-content:center;gap:10px}
+  html.mr .fs2 .fsh .k{margin:0;font-size:14px;letter-spacing:.06em;color:#d18471}
+  html.mr .fs2 .fsn{font-size:64px;font-weight:700;line-height:1;margin:18px 0 4px;color:#efe6d6}
+  html.mr .fs2 .fsn small{font-size:20px;margin-left:4px;color:var(--soft);font-weight:400}
+  html.mr .fs2 .dt{font-size:13px;color:var(--soft);margin:0 0 18px}
+  html.mr .fs2 .fsr2{border-top:1px solid #3a3a40;border-bottom:1px solid #3a3a40;padding:8px 0;margin:0 0 18px}
+  html.mr .fs2 .fsr2 p{display:flex;justify-content:space-between;gap:12px;margin:6px 0;font-size:13.5px}
+  html.mr .fs2 .fsr2 span{color:var(--soft)} html.mr .fs2 .fsr2 b{font-weight:600;text-align:right}
+  html.mr .fs2 .btn{width:100%}
 </style>
 </head>
 <body>
@@ -1709,7 +1735,7 @@
   <div class="boss" id="boss" hidden></div>
   <div class="promo" id="promo" hidden></div>
   <div class="toasts" id="toasts" aria-live="polite"></div>
-  <p class="ver">v36</p>
+  <p class="ver">v37</p>
 </div>
 
 <script>
@@ -4739,11 +4765,14 @@
     let A=null, D=null; try{ A=analyze(R); D=deepAnalyze(R,A); }catch(e){}
     const rev=P.rev||0, mis=P.mis||0;
     const g={l:L,ts:Date.now(),s:sc.total,g:sc.grade,t:P.sec,mv:+moveMedian().toFixed(1),clean:rev===0,flawless:mis===0,rev,fixed:Math.max(0,mis-rev),solo:sc.ind===30,ch:D?+D.chainRate.toFixed(2):0,foe:f?f.id:""};
+    // 기법별 한 수 평균 시간 (그 기법으로 풀리는 칸을 채우기까지)
+    if (A&&A.tech){ g.tk={}; ["box","line","naked"].forEach(k=>{ const t=A.tech[k]; if (t&&t.n>=2) g.tk[k]=[t.n,+(t.sum/t.n).toFixed(1)]; }); }
     const shieldUsed=mrMarkDay();
     const today=todayStr(), firstToday = MR.dayFirst!==today;
     const base=1+L; let gain=base; const parts=[[LVN[L]+" 완주",base]];
     const perf=Math.round(sc.total/25); if (perf){ gain+=perf; parts.push(["성과",perf]); }
     if (firstToday){ gain+=1; parts.push(["오늘 첫 완주",1]); MR.dayFirst=today; }
+    { const LV0=(MR.lv||{})[L]; if (L===mainLevel() && LV0 && LV0.n>=3 && sc.total>LV0.best && MR.bestDay!==today){ gain+=2; parts.push(["최고 기록 경신",2]); MR.bestDay=today; } }
     // 상대
     let win=false, first=false, newSeal=0, item=null, opened=null, tries=0, from=null, conds=null;
     if (f){
@@ -4804,7 +4833,11 @@
     if (A){
             const memo=s=>log.filter(e=>e.a==="note"&&e.t>s.from&&e.t<=s.to).length>=3;
       // 메모로 후보를 정리하던 구간은 멈춘 구간으로 치지 않아요
-      const st=A.stalls.filter(s=>s.avail&&s.avail.step&&!memo(s)).sort((a,b)=>b.dur-a.dur);
+      // 같은 칸을 여러 번 고치던 구간(판단 재검토)과 아무 입력이 없던 긴 구간(자리 비움일 수 있음)도 빼요
+      const evIn=s=>log.filter(e=>e.t>s.from&&e.t<=s.to);
+      const redo=s=>{ const c={}; evIn(s).forEach(e=>{ if (e.i!=null&&/^(erase|undo|enter|place|wrong)$/.test(e.a)) c[e.i]=(c[e.i]||0)+1; }); return Object.keys(c).some(i=>c[i]>=3); };
+      const idle=s=>evIn(s).filter(e=>e.a!=="place").length===0 && s.dur>Math.max(90,(A.med||10)*6);
+      const st=A.stalls.filter(s=>s.avail&&s.avail.step&&!memo(s)&&!redo(s)&&!idle(s)).sort((a,b)=>b.dur-a.dur);
       const s0=st[0];
       if (s0){ const it=mk(s0.g.join(""),s0.avail.step.cell,s0.avail.step.d,s0.avail.k,s0.avail.via,s0.from,Math.round(s0.dur),"stall"); it.memo=memo(s0);
         if (!key && (cause==="stall"||!cause)) key=it; else extra=it; }
@@ -4831,6 +4864,17 @@
     if (L>=3 && (t.real||0)>=(T.test==="drill"?30:5)) L=4;
     return L;
   }
+  // 실전 변화: 이 기법으로 풀리는 칸을 채우기까지 걸린 평균 시간, 이전 5판 → 최근 5판
+  function techReal(k){
+    const gs=MR.games.filter(x=>x.tk&&x.tk[k]); if (gs.length<4) return {n:gs.length};
+    const av=a=>{ const n=a.reduce((s,x)=>s+x.tk[k][0],0); return n?a.reduce((s,x)=>s+x.tk[k][0]*x.tk[k][1],0)/n:0; };
+    const cur=gs.slice(0,5), prev=gs.slice(5,10);
+    return {n:gs.length, cur:+av(cur).toFixed(1), prev:prev.length>=2?+av(prev).toFixed(1):null, nc:cur.length, np:prev.length};
+  }
+  function techRealTxt(k){ if (["box","line","naked"].indexOf(k)<0) return "";
+    const r=techReal(k); if (r.cur==null) return '<p class="treal"><span>실전 변화</span><b>측정 중 · '+r.n+' / 4판</b></p>';
+    return '<p class="treal"><span>실전에서 이 기법으로 풀리는 칸을 채우기까지 평균</span><b>'+(r.prev!=null?r.prev+'초 → ':'')+r.cur+'초</b>'+(r.prev!=null?'<i class="'+(r.cur<=r.prev?"up":"dn")+'">'+(r.cur<=r.prev?"":"+")+(r.cur-r.prev).toFixed(1)+'초</i>':'')+'</p>'+
+      '<p class="tnx">'+(r.prev!=null?'이전 '+r.np+'판과 최근 '+r.nc+'판 비교예요. ':'최근 '+r.nc+'판 기준이에요. ')+'실제로 이 기법을 썼는지가 아니라, 이 기법으로 풀리는 칸이었는지를 기준으로 재요.</p>'; }
   function techNext(k){
     const L=techLv(k), T=TECH.find(x=>x.k===k), t=MR.tech[k]||{};
     if (L===0) return "기법 배우기에서 예제를 하나 풀면 입문";
@@ -5132,7 +5176,7 @@
       const nl = bg==="snow"||bg==="gate" ? 0 : (mode==="hub"?18:10)+rank*2;
       for(let i=0;i<nl;i++)leaves.push({x:r3()*W,y:r3()*H,s:3+r3()*3.5,rot:r3()*6,vr:(r3()-.5)*.06,fl:r3()*6,vy:.25+r3()*.35,z:.6+r3()*.7,bam:bg==="bamboo"});
       for(let i=0;i<36;i++)motes.push({x:r3()*W,y:r3()*H,s:r3()*1.2+.3,a:r3()*.3,ph:r3()*6,z:r3()});
-      if (bg==="snow") for(let i=0;i<120;i++)flakes.push({x:r3()*W,y:r3()*H,s:r3()*1.6+.4,v:.4+r3()*1,z:r3()});
+      if (bg==="snow") for(let i=0;i<(WX==="rain"?260:WX==="fog"?70:WX==="full"?40:120);i++)flakes.push({x:r3()*W,y:r3()*H,s:r3()*1.6+.4,v:.4+r3()*1,z:r3()});
       for(let i=0;i<24;i++)embers.push({x:W*.5+(r3()-.5)*W*.5,y:H*(.5+r3()*.4),v:.3+r3()*.6,ph:r3()*6,s:r3()*1.4+.5});
       return true;
     }
@@ -5148,6 +5192,13 @@
       if (bg==="cliff"||bg==="river"){
         for(let i=0;i<3;i++){const y=H*(.14+i*.07),x=((t*(5+i*3)+i*W*.6)%(W*1.8))-W*.4;const gr=ctx.createRadialGradient(x,0,0,x,0,W*.45);gr.addColorStop(0,"rgba(90,92,101,.12)");gr.addColorStop(1,"rgba(90,92,101,0)");ctx.save();ctx.translate(0,y);ctx.scale(1,.16);ctx.fillStyle=gr;ctx.fillRect(x-W*.5,-W*.5,W,W);ctx.restore()}
       }
+      // 어떤 날은 강 위로 배가 지나가요
+      if (bg==="river" && (WX==="full"||WX==="fog")){ const bx=((t*6)%(W+160))-80, by=H*.53; ctx.fillStyle="#0c0d10";
+        ctx.beginPath(); ctx.moveTo(bx-26,by); ctx.quadraticCurveTo(bx,by+7,bx+26,by); ctx.lineTo(bx+20,by+4); ctx.quadraticCurveTo(bx,by+8,bx-20,by+4); ctx.closePath(); ctx.fill();
+        ctx.fillRect(bx-6,by-7,12,6); ctx.beginPath(); ctx.moveTo(bx+8,by-1); ctx.lineTo(bx+9,by-18); ctx.lineTo(bx+10,by-1); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(bx+9.2,by-17); ctx.quadraticCurveTo(bx+11,by-28,bx+14.5,by-30); ctx.lineTo(bx+15.5,by-29.4); ctx.quadraticCurveTo(bx+12,by-27,bx+10.2,by-17); ctx.fill();
+        const lg=ctx.createRadialGradient(bx-8,by-4,0,bx-8,by-4,9); lg.addColorStop(0,"rgba(190,146,86,.6)"); lg.addColorStop(1,"rgba(190,146,86,0)"); ctx.fillStyle=lg; ctx.fillRect(bx-17,by-13,18,18);
+        ctx.fillStyle="rgba(190,146,86,.2)"; ctx.fillRect(bx-10,by+6,4,1.2); ctx.fillRect(bx-11,by+9,5,1); }
       if (bg==="river"){
         ctx.strokeStyle="rgba(150,146,136,.16)";ctx.lineWidth=1;
         for(let i=0;i<22;i++){ const y=H*(.49+((i*37)%17)/17*.1), x=((i*97+t*(8+i%5*3))%(W+80))-40, l=14+(i%4)*10; ctx.globalAlpha=.25+.25*Math.sin(t*1.3+i); ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x+l,y); ctx.stroke(); }
@@ -5325,7 +5376,7 @@
       '<div class="mtop"><button class="me" data-m="hero">'+SEAL(MR_RANKS[MR.rank].n)+'<b class="sf">'+bxEsc(MR.name||"이름 없는 검객")+'</b></button>'+
         '<div class="mtr"><button class="pill" data-m="days">'+ICON.fire+(streak?'<b>'+streak+'</b>':'0')+'</button><button class="gear" data-m="set" aria-label="설정">'+ICON.gear+'</button></div></div>'+
       '<div class="mreg"><span>'+MR_REG[f.l].n+'</span><span class="rs">'+seals+'</span></div>'+
-      '<div class="mfoe"><p class="n sf">'+f.n+'</p><p class="c">'+condText(f)+'</p>'+(sl&&regDone(f.l)?mstLine(f.l):f.d?'<p class="fd">'+f.d+'</p>':'')+(rcd?'<p class="rcd">'+rcd+'</p>':'')+reward+'</div>'+
+      '<div class="mfoe"><p class="n sf">'+f.n+'</p><p class="c">'+condText(f)+'</p>'+(sl?vsSelf(f)+(regDone(f.l)?mstLine(f.l):''):f.d?'<p class="fd">'+f.d+'</p>':'')+(rcd?'<p class="rcd">'+rcd+'</p>':'')+reward+'</div>'+
       '<div class="mainb"><button class="brush" data-m="go">'+mrBrush()+'<span class="t"><b>'+(ip?"이어하기":"비무 시작")+'</b>'+(ip?'<small>'+fmt(P.sec)+'</small>':'')+'</span></button></div>'+
       '<div class="msub"><button data-m="map">상대 변경</button><i></i><button data-m="free">자유 연습</button></div>';
   }
@@ -5374,6 +5425,10 @@
     sheet("mrSheet",h);
     requestAnimationFrame(()=>$("mrSheet").querySelectorAll("canvas.rth").forEach(c=>regionThumb(c,c.dataset.bg,c.dataset.st)));
   }
+  // 재대결: 과거의 나와 비교
+  function vsSelf(f,skip){ const gs=MR.games.filter(x=>x.foe===f.id).slice(skip||0,(skip||0)+10); if (!gs.length) return "";
+    const avg=Math.round(gs.reduce((a,x)=>a+x.s,0)/gs.length), best=Math.max(...gs.map(x=>x.s)), cl=gs.filter(x=>x.clean).length;
+    return '<div class="vself"><p><span>지난 '+gs.length+'판 평균</span><b>'+avg+'점</b></p><p><span>최고</span><b>'+best+'점</b></p><p><span>제출 오답 없이</span><b>'+cl+' / '+gs.length+'</b></p></div>'; }
   function mstLine(l){ const m=masteryOf(l), ok=m.n>=10&&m.s>=7;
     return '<p class="mst">'+LVN[l]+' 숙달 '+(ok?'완료':'도전')+' · 최근 '+(m.n<10?m.n:10)+'판 중 S <b>'+m.s+'</b>회 / 7회</p>'; }
   function masteryTxt(l){ const m=masteryOf(l); return m.n<10 ? "최근 "+m.n+"판 중 S "+m.s+"회 · 숙달 조건 최근 10판 중 S 7회" : "최근 10판 중 S "+m.s+"회"+(m.s>=7?" · 숙달":" · 숙달까지 "+(7-m.s)+"회"); }
@@ -5431,7 +5486,8 @@
     if (HTAB==="me"){
       if (!b.querySelector(".mstage")){ b.innerHTML='<div class="mstage"><canvas class="mrsc"></canvas><div class="mshd"></div></div><div class="hme"></div>'; HERO=mrScene(b.querySelector(".mrsc"),"hero"); }
       HERO.set({rank:MR.rank,me:lookOfMe()}); HERO.start();
-      b.querySelector(".mshd").innerHTML='<div class="rk">'+SEAL(MR_RANKS[MR.rank].n,"mid")+'<button class="nm sf" data-hm="name">'+bxEsc(MR.name||"이름 없는 검객")+'</button><p>내공 '+mrNg(MR.ng)+' · '+MR.n+'판</p></div>';
+      const tit=[1,2,3,4,5].filter(l=>(MR.chron||[]).some(e=>e.id==="mst-"+l)).map(l=>'<span class="tt">'+LVN[l]+' 숙달</span>').join("");
+      b.querySelector(".mshd").innerHTML='<div class="rk">'+SEAL(MR_RANKS[MR.rank].n,"mid")+'<button class="nm sf" data-hm="name">'+bxEsc(MR.name||"이름 없는 검객")+'</button><p>내공 '+mrNg(MR.ng)+' · '+MR.n+'판</p>'+(tit?'<p class="tts">'+tit+'</p>':'')+'</div>';
       const nd=rankNeed();
       const slots=SLOTS.map(([s,n])=>{ const it=ITEMS[MR.eq[s]]; const own=MR.inv.filter(x=>ITEMS[x].s===s).length;
         return '<button class="slot" data-slot="'+s+'"><span class="si">'+ICON[s]+'</span><span><small>'+n+'</small><b>'+it.n+'</b></span><em>'+own+'</em></button>'; }).join("");
@@ -5441,7 +5497,7 @@
     } else if (HTAB==="tech"){
       b.innerHTML='<p class="hint2">기법을 배우고 시험을 통과하면 숙련이 올라요. 실전 결과만으로는 오르지 않아요.</p>'+TECH.map(T=>{ const L=techLv(T.k);
         return '<div class="mframe tch"><div class="th">'+techMark(L,34)+'<p><b class="sf">'+T.n+'</b><span>'+T.r+'</span></p><em>'+TLV[L]+'</em></div><span class="pips">'+[1,2,3,4].map(i=>'<i class="'+(i<=L?"f":"")+'"></i>').join("")+'</span>'+
-          '<p class="tn">'+techNext(T.k)+'</p><div class="tb"><button class="btn" data-les="'+T.les+'">배우기</button><button class="btn'+(L>=1&&L<3?" ink":"")+'" data-test="'+T.k+'"'+(L>=1?"":" disabled")+'>시험</button></div></div>'; }).join("");
+          '<p class="tn">'+techNext(T.k)+'</p>'+techRealTxt(T.k)+'<div class="tb"><button class="btn" data-les="'+T.les+'">배우기</button><button class="btn'+(L>=1&&L<3?" ink":"")+'" data-test="'+T.k+'"'+(L>=1?"":" disabled")+'>시험</button></div></div>'; }).join("");
     } else {
       const ch=(MR.chron||[]).slice().reverse();
       let h='<p class="lbl">연대기</p><div class="mframe chron">'+(ch.length?ch.map((e,i)=>'<button class="ce'+(e.fs?" fs":"")+'"'+(e.fs?' data-cfs="'+e.fs+'"':' disabled')+'><span class="cd">'+e.d.slice(5).replace("-","월 ").replace(/^0/,"")+'일</span><b>'+e.t+'</b>'+(e.fs?'<em>다시 보기</em>':'')+'</button>').join("")
@@ -5450,7 +5506,7 @@
         if (!op){ h+='<div class="mframe road lock"><p class="rh"><b class="sf">'+MR_REG[l].n+'</b><span>'+LVN[l]+'</span><em>'+(regOpen(l-1)?regFoes(l-1)[2].n+" 격파 후":"아직 닫힘")+'</em></p></div>'; continue; }
         h+='<div class="mframe road"><p class="rh"><b class="sf">'+MR_REG[l].n+'</b><span>'+LVN[l]+'</span><em>'+(regDone(l)?"정복":regBeaten(l)+" / 3")+'</em></p>';
         regFoes(l).forEach(f=>{ const s=seal(f.id), st=MR.f[f.id]||{}, fo=foeOpen(f);
-          h+='<p class="rf">'+SEALI(s,20)+'<span class="'+(fo?"":"dim")+'">'+(fo?f.n:"???")+'</span><small>'+(s?SEALN[s]+(st.at?' · '+st.at.slice(5).replace("-","/"):''):fo?condText(f,1):'')+'</small><em>'+(st.best?st.best+"점":"")+'</em></p>'; });
+          h+='<p class="rf">'+SEALI(s,20)+'<span class="'+(fo?"":"dim")+'">'+f.n+'</span><small>'+(s?SEALN[s]+(st.at?' · '+st.at.slice(5).replace("-","/"):''):fo?condText(f,1):'')+'</small><em>'+(st.best?st.best+"점":"")+'</em></p>'; });
         if (regDone(l)) h+='<p class="rm">숙달 · 최근 '+LVN[l]+' 10판 중 S <b>'+ms.s+'</b> / '+ms.n+(ms.s>=7?' · 달성':' · 목표 7')+'</p>';
         h+='</div>';
       }
@@ -5467,7 +5523,7 @@
       inp.addEventListener("keydown",ev=>{ ev.stopPropagation(); if(ev.key==="Enter") inp.blur(); }); inp.addEventListener("blur",()=>{ MR.name=inp.value.trim(); mrSave(); mrHero(); },{once:true}); return; }
     const le=e.target.closest("[data-les]"); if (le){ tab("Learn"); open(+le.dataset.les); return; }
     const te=e.target.closest("[data-test]"); if (te){ mrTest(te.dataset.test); return; }
-    const cf=e.target.closest("[data-cfs]"); if (cf){ const L=+cf.dataset.cfs, fs=(MR.lv&&MR.lv[L]&&MR.lv[L].firstS)||Object.assign({l:L},(MR.firstS||{})[L]); if (fs&&fs.s) mrFirstS(fs,()=>{}); return; }
+    const cf=e.target.closest("[data-cfs]"); if (cf){ const L=+cf.dataset.cfs, fs=(MR.lv&&MR.lv[L]&&MR.lv[L].firstS)||Object.assign({l:L},(MR.firstS||{})[L]); if (fs&&fs.s){ const cb=()=>{}; cb.again=1; mrFirstS(fs,cb); } return; }
   }
   $("mrSheet").addEventListener("click",e=>{ const t=e.target.closest("[data-tgo]"); if (t) mrTest(t.dataset.tgo,true); });
   $("mrSheet").addEventListener("click",e=>{ const q=e.target.closest("[data-eq]"); if(!q) return; const k=q.dataset.eq; MR.eq[ITEMS[k].s]=k; mrSave(); sheetClose("mrSheet"); mrHero(); });
@@ -5509,7 +5565,7 @@
       : L<3 ? '<button class="btn ink" data-tsa="test">'+TLV[L+1]+' 시험 도전</button><button class="btn" data-tsa="learn">설명 다시 보기</button>'
       : '<button class="btn ink" data-tsa="drill">다시 훈련하기</button><button class="btn" data-tsa="learn">설명 다시 보기</button>';
     sheet("mrSheet",'<div class="mrsh-h"><b class="sf">'+T.n+'</b><button data-x>닫기</button></div><div class="tsheet">'+techMark(L,46)+'<p class="r">'+T.r+'</p><p class="d">'+TECHD[k]+'</p>'+
-      '<p class="row"><span>지금 단계</span><b>'+TLV[L]+'</b></p><p class="row"><span>다음 단계</span><b>'+(L<4?TLV[L+1]:"없음")+'</b></p><p class="tnx">'+techNext(k)+'</p><div class="tb">'+act+'</div></div>');
+      '<p class="row"><span>지금 단계</span><b>'+TLV[L]+'</b></p><p class="row"><span>다음 단계</span><b>'+(L<4?TLV[L+1]:"없음")+'</b></p><p class="tnx">'+techNext(k)+'</p>'+techRealTxt(k)+'<div class="tb">'+act+'</div></div>');
     MRX.tk=k;
   }
   $("mrSheet").addEventListener("click",e=>{ const a=e.target.closest("[data-tsa]"); if(!a) return; const k=MRX.tk, T=TECH.find(x=>x.k===k); sheetClose("mrSheet");
@@ -5776,7 +5832,7 @@
       const st=f?MR.f[f.id]:null, prev=gamesOf(L,11).slice(1), med=prev.length?prev.map(x=>x.s).sort((a,b)=>a-b)[(prev.length/2)|0]:null;
       body='<p class="verdict sf">'+(f?"재대결":"실전")+'</p><p class="vsub">'+(f?f.n:LVN[L])+'</p>'+grade+conds+
         (g.newSeal?'<div class="mev r">'+SEALI(g.newSeal,20)+'<span>인장 · <b class="sf">'+SEALN[g.newSeal]+'</b></span></div>':'')+
-        '<div class="cmp">'+(st&&st.best===sc.total&&st.n>1?'<p><span>이 상대 최고 기록</span><b>경신</b></p>':'')+(med!=null?'<p><span>최근 '+LVN[L]+' 중앙값</span><b>'+med+'점 <i>'+(sc.total-med>=0?"+":"")+(sc.total-med)+'</i></b></p>':'')+
+        '<div class="cmp">'+(st&&st.best===sc.total&&st.n>1?'<p><span>이 상대 최고 기록</span><b>경신</b></p>':'')+(()=>{ const pv=f?MR.games.filter(x=>x.foe===f.id).slice(1,11):[]; if (!pv.length) return ''; const a=Math.round(pv.reduce((s,x)=>s+x.s,0)/pv.length), cl=pv.filter(x=>x.clean).length; return '<p><span>이 상대 지난 '+pv.length+'판 평균</span><b>'+a+'점 <i>'+(sc.total-a>=0?"+":"")+(sc.total-a)+'</i></b></p><p><span>지난 판 제출 오답 없이</span><b>'+cl+' / '+pv.length+(g.game.clean?' → 이번 판 없음':' → 이번 판 있음')+'</b></p>'; })()+(med!=null?'<p><span>최근 '+LVN[L]+' 중앙값</span><b>'+med+'점 <i>'+(sc.total-med>=0?"+":"")+(sc.total-med)+'</i></b></p>':'')+
         (regDone(L)?'<p><span>숙달</span><b>'+masteryTxt(L)+'</b></p>':'')+'</div>'+ng+rep;
       btns='<div class="mbtns"><button class="btn" data-r="home">홈으로</button><button class="btn ink" data-r="retry">다음 판</button></div>';
     }
@@ -5803,11 +5859,11 @@
   // 난이도별 첫 S
   function mrFirstS(fs,cb){
     const o=$("evo"), d=fs.at.slice(5).split("-"), rows=[];
-    if (fs.n>1) rows.push(["첫 도전 이후",fs.days+"일"],["총 도전",fs.n+"판"]);
-    if (fs.best0!=null) rows.push(["최고점",fs.best0+"점 → "+fs.s+"점"]);
-    if (fs.t0) rows.push(["평균 풀이 시간",fmt(fs.t0)+" → "+fmt(fs.t1)]);
-    o.innerHTML='<div class="mrup fs"><p class="k">'+LVN[fs.l]+' · 첫 S등급</p><div class="sealbig">'+SEAL("S","big")+'</div><p class="dt sf">'+(+d[0])+'월 '+(+d[1])+'일 · '+fs.s+'점</p>'+
-      '<p class="nx">'+LVN[fs.l]+' 난이도에서 처음으로 S등급을 받았어요.</p>'+(rows.length?'<div class="fsr">'+rows.map(r=>'<p><span>'+r[0]+'</span><b>'+r[1]+'</b></p>').join("")+'</div>':'')+'<button class="btn ink" data-e="ok">기록 남기기</button></div>';
+    if (fs.n>1){ rows.push(["첫 도전 이후",fs.days+"일"]); rows.push(["도전",fs.n+"번째"]); }
+    if (fs.best0!=null) rows.push(["최고 기록",fs.best0+"점 → "+fs.s+"점"]);
+    if (fs.t0&&fs.t1&&!opts.hideTime) rows.push(["평균 풀이 시간","처음 5판 "+fmt(fs.t0)+" → 최근 5판 "+fmt(fs.t1)]);
+    o.innerHTML='<div class="mrup fs2"><div class="fsh"><span class="sm">'+SEAL("S","mid")+'</span><p class="k">'+LVN[fs.l]+' · 첫 S등급</p></div><p class="fsn sf">'+fs.s+'<small>점</small></p><p class="dt">'+(+d[0])+'월 '+(+d[1])+'일</p>'+
+      (rows.length?'<div class="fsr2">'+rows.map(r=>'<p><span>'+r[0]+'</span><b>'+r[1]+'</b></p>').join("")+'</div>':'<p class="nx">첫 판에 바로 S등급이에요.</p>')+'<button class="btn ink" data-e="ok">'+(cb&&cb.again?"닫기":"기록 남기기")+'</button></div>';
     o.className="evo mr"; o.hidden=false;
     setTimeout(()=>{ SFX.stamp&&SFX.stamp(); buzz([30,50,30]); },700);
     const done=e=>{ if(!e.target.closest("[data-e]")) return; e.stopPropagation(); o.removeEventListener("click",done,true); o.hidden=true; o.className="evo"; cb&&cb(); };

@@ -43,7 +43,7 @@
       '<div class="mtop"><button class="me" data-m="hero">'+SEAL(MR_RANKS[MR.rank].n)+'<b class="sf">'+bxEsc(MR.name||"이름 없는 검객")+'</b></button>'+
         '<div class="mtr"><button class="pill" data-m="days">'+ICON.fire+(streak?'<b>'+streak+'</b>':'0')+'</button><button class="gear" data-m="set" aria-label="설정">'+ICON.gear+'</button></div></div>'+
       '<div class="mreg"><span>'+MR_REG[f.l].n+'</span><span class="rs">'+seals+'</span></div>'+
-      '<div class="mfoe"><p class="n sf">'+f.n+'</p><p class="c">'+condText(f)+'</p>'+(sl&&regDone(f.l)?mstLine(f.l):f.d?'<p class="fd">'+f.d+'</p>':'')+(rcd?'<p class="rcd">'+rcd+'</p>':'')+reward+'</div>'+
+      '<div class="mfoe"><p class="n sf">'+f.n+'</p><p class="c">'+condText(f)+'</p>'+(sl?vsSelf(f)+(regDone(f.l)?mstLine(f.l):''):f.d?'<p class="fd">'+f.d+'</p>':'')+(rcd?'<p class="rcd">'+rcd+'</p>':'')+reward+'</div>'+
       '<div class="mainb"><button class="brush" data-m="go">'+mrBrush()+'<span class="t"><b>'+(ip?"이어하기":"비무 시작")+'</b>'+(ip?'<small>'+fmt(P.sec)+'</small>':'')+'</span></button></div>'+
       '<div class="msub"><button data-m="map">상대 변경</button><i></i><button data-m="free">자유 연습</button></div>';
   }
@@ -92,6 +92,10 @@
     sheet("mrSheet",h);
     requestAnimationFrame(()=>$("mrSheet").querySelectorAll("canvas.rth").forEach(c=>regionThumb(c,c.dataset.bg,c.dataset.st)));
   }
+  // 재대결: 과거의 나와 비교
+  function vsSelf(f,skip){ const gs=MR.games.filter(x=>x.foe===f.id).slice(skip||0,(skip||0)+10); if (!gs.length) return "";
+    const avg=Math.round(gs.reduce((a,x)=>a+x.s,0)/gs.length), best=Math.max(...gs.map(x=>x.s)), cl=gs.filter(x=>x.clean).length;
+    return '<div class="vself"><p><span>지난 '+gs.length+'판 평균</span><b>'+avg+'점</b></p><p><span>최고</span><b>'+best+'점</b></p><p><span>제출 오답 없이</span><b>'+cl+' / '+gs.length+'</b></p></div>'; }
   function mstLine(l){ const m=masteryOf(l), ok=m.n>=10&&m.s>=7;
     return '<p class="mst">'+LVN[l]+' 숙달 '+(ok?'완료':'도전')+' · 최근 '+(m.n<10?m.n:10)+'판 중 S <b>'+m.s+'</b>회 / 7회</p>'; }
   function masteryTxt(l){ const m=masteryOf(l); return m.n<10 ? "최근 "+m.n+"판 중 S "+m.s+"회 · 숙달 조건 최근 10판 중 S 7회" : "최근 10판 중 S "+m.s+"회"+(m.s>=7?" · 숙달":" · 숙달까지 "+(7-m.s)+"회"); }
@@ -149,7 +153,8 @@
     if (HTAB==="me"){
       if (!b.querySelector(".mstage")){ b.innerHTML='<div class="mstage"><canvas class="mrsc"></canvas><div class="mshd"></div></div><div class="hme"></div>'; HERO=mrScene(b.querySelector(".mrsc"),"hero"); }
       HERO.set({rank:MR.rank,me:lookOfMe()}); HERO.start();
-      b.querySelector(".mshd").innerHTML='<div class="rk">'+SEAL(MR_RANKS[MR.rank].n,"mid")+'<button class="nm sf" data-hm="name">'+bxEsc(MR.name||"이름 없는 검객")+'</button><p>내공 '+mrNg(MR.ng)+' · '+MR.n+'판</p></div>';
+      const tit=[1,2,3,4,5].filter(l=>(MR.chron||[]).some(e=>e.id==="mst-"+l)).map(l=>'<span class="tt">'+LVN[l]+' 숙달</span>').join("");
+      b.querySelector(".mshd").innerHTML='<div class="rk">'+SEAL(MR_RANKS[MR.rank].n,"mid")+'<button class="nm sf" data-hm="name">'+bxEsc(MR.name||"이름 없는 검객")+'</button><p>내공 '+mrNg(MR.ng)+' · '+MR.n+'판</p>'+(tit?'<p class="tts">'+tit+'</p>':'')+'</div>';
       const nd=rankNeed();
       const slots=SLOTS.map(([s,n])=>{ const it=ITEMS[MR.eq[s]]; const own=MR.inv.filter(x=>ITEMS[x].s===s).length;
         return '<button class="slot" data-slot="'+s+'"><span class="si">'+ICON[s]+'</span><span><small>'+n+'</small><b>'+it.n+'</b></span><em>'+own+'</em></button>'; }).join("");
@@ -159,7 +164,7 @@
     } else if (HTAB==="tech"){
       b.innerHTML='<p class="hint2">기법을 배우고 시험을 통과하면 숙련이 올라요. 실전 결과만으로는 오르지 않아요.</p>'+TECH.map(T=>{ const L=techLv(T.k);
         return '<div class="mframe tch"><div class="th">'+techMark(L,34)+'<p><b class="sf">'+T.n+'</b><span>'+T.r+'</span></p><em>'+TLV[L]+'</em></div><span class="pips">'+[1,2,3,4].map(i=>'<i class="'+(i<=L?"f":"")+'"></i>').join("")+'</span>'+
-          '<p class="tn">'+techNext(T.k)+'</p><div class="tb"><button class="btn" data-les="'+T.les+'">배우기</button><button class="btn'+(L>=1&&L<3?" ink":"")+'" data-test="'+T.k+'"'+(L>=1?"":" disabled")+'>시험</button></div></div>'; }).join("");
+          '<p class="tn">'+techNext(T.k)+'</p>'+techRealTxt(T.k)+'<div class="tb"><button class="btn" data-les="'+T.les+'">배우기</button><button class="btn'+(L>=1&&L<3?" ink":"")+'" data-test="'+T.k+'"'+(L>=1?"":" disabled")+'>시험</button></div></div>'; }).join("");
     } else {
       const ch=(MR.chron||[]).slice().reverse();
       let h='<p class="lbl">연대기</p><div class="mframe chron">'+(ch.length?ch.map((e,i)=>'<button class="ce'+(e.fs?" fs":"")+'"'+(e.fs?' data-cfs="'+e.fs+'"':' disabled')+'><span class="cd">'+e.d.slice(5).replace("-","월 ").replace(/^0/,"")+'일</span><b>'+e.t+'</b>'+(e.fs?'<em>다시 보기</em>':'')+'</button>').join("")
@@ -168,7 +173,7 @@
         if (!op){ h+='<div class="mframe road lock"><p class="rh"><b class="sf">'+MR_REG[l].n+'</b><span>'+LVN[l]+'</span><em>'+(regOpen(l-1)?regFoes(l-1)[2].n+" 격파 후":"아직 닫힘")+'</em></p></div>'; continue; }
         h+='<div class="mframe road"><p class="rh"><b class="sf">'+MR_REG[l].n+'</b><span>'+LVN[l]+'</span><em>'+(regDone(l)?"정복":regBeaten(l)+" / 3")+'</em></p>';
         regFoes(l).forEach(f=>{ const s=seal(f.id), st=MR.f[f.id]||{}, fo=foeOpen(f);
-          h+='<p class="rf">'+SEALI(s,20)+'<span class="'+(fo?"":"dim")+'">'+(fo?f.n:"???")+'</span><small>'+(s?SEALN[s]+(st.at?' · '+st.at.slice(5).replace("-","/"):''):fo?condText(f,1):'')+'</small><em>'+(st.best?st.best+"점":"")+'</em></p>'; });
+          h+='<p class="rf">'+SEALI(s,20)+'<span class="'+(fo?"":"dim")+'">'+f.n+'</span><small>'+(s?SEALN[s]+(st.at?' · '+st.at.slice(5).replace("-","/"):''):fo?condText(f,1):'')+'</small><em>'+(st.best?st.best+"점":"")+'</em></p>'; });
         if (regDone(l)) h+='<p class="rm">숙달 · 최근 '+LVN[l]+' 10판 중 S <b>'+ms.s+'</b> / '+ms.n+(ms.s>=7?' · 달성':' · 목표 7')+'</p>';
         h+='</div>';
       }
@@ -185,7 +190,7 @@
       inp.addEventListener("keydown",ev=>{ ev.stopPropagation(); if(ev.key==="Enter") inp.blur(); }); inp.addEventListener("blur",()=>{ MR.name=inp.value.trim(); mrSave(); mrHero(); },{once:true}); return; }
     const le=e.target.closest("[data-les]"); if (le){ tab("Learn"); open(+le.dataset.les); return; }
     const te=e.target.closest("[data-test]"); if (te){ mrTest(te.dataset.test); return; }
-    const cf=e.target.closest("[data-cfs]"); if (cf){ const L=+cf.dataset.cfs, fs=(MR.lv&&MR.lv[L]&&MR.lv[L].firstS)||Object.assign({l:L},(MR.firstS||{})[L]); if (fs&&fs.s) mrFirstS(fs,()=>{}); return; }
+    const cf=e.target.closest("[data-cfs]"); if (cf){ const L=+cf.dataset.cfs, fs=(MR.lv&&MR.lv[L]&&MR.lv[L].firstS)||Object.assign({l:L},(MR.firstS||{})[L]); if (fs&&fs.s){ const cb=()=>{}; cb.again=1; mrFirstS(fs,cb); } return; }
   }
   $("mrSheet").addEventListener("click",e=>{ const t=e.target.closest("[data-tgo]"); if (t) mrTest(t.dataset.tgo,true); });
   $("mrSheet").addEventListener("click",e=>{ const q=e.target.closest("[data-eq]"); if(!q) return; const k=q.dataset.eq; MR.eq[ITEMS[k].s]=k; mrSave(); sheetClose("mrSheet"); mrHero(); });
@@ -227,7 +232,7 @@
       : L<3 ? '<button class="btn ink" data-tsa="test">'+TLV[L+1]+' 시험 도전</button><button class="btn" data-tsa="learn">설명 다시 보기</button>'
       : '<button class="btn ink" data-tsa="drill">다시 훈련하기</button><button class="btn" data-tsa="learn">설명 다시 보기</button>';
     sheet("mrSheet",'<div class="mrsh-h"><b class="sf">'+T.n+'</b><button data-x>닫기</button></div><div class="tsheet">'+techMark(L,46)+'<p class="r">'+T.r+'</p><p class="d">'+TECHD[k]+'</p>'+
-      '<p class="row"><span>지금 단계</span><b>'+TLV[L]+'</b></p><p class="row"><span>다음 단계</span><b>'+(L<4?TLV[L+1]:"없음")+'</b></p><p class="tnx">'+techNext(k)+'</p><div class="tb">'+act+'</div></div>');
+      '<p class="row"><span>지금 단계</span><b>'+TLV[L]+'</b></p><p class="row"><span>다음 단계</span><b>'+(L<4?TLV[L+1]:"없음")+'</b></p><p class="tnx">'+techNext(k)+'</p>'+techRealTxt(k)+'<div class="tb">'+act+'</div></div>');
     MRX.tk=k;
   }
   $("mrSheet").addEventListener("click",e=>{ const a=e.target.closest("[data-tsa]"); if(!a) return; const k=MRX.tk, T=TECH.find(x=>x.k===k); sheetClose("mrSheet");
@@ -494,7 +499,7 @@
       const st=f?MR.f[f.id]:null, prev=gamesOf(L,11).slice(1), med=prev.length?prev.map(x=>x.s).sort((a,b)=>a-b)[(prev.length/2)|0]:null;
       body='<p class="verdict sf">'+(f?"재대결":"실전")+'</p><p class="vsub">'+(f?f.n:LVN[L])+'</p>'+grade+conds+
         (g.newSeal?'<div class="mev r">'+SEALI(g.newSeal,20)+'<span>인장 · <b class="sf">'+SEALN[g.newSeal]+'</b></span></div>':'')+
-        '<div class="cmp">'+(st&&st.best===sc.total&&st.n>1?'<p><span>이 상대 최고 기록</span><b>경신</b></p>':'')+(med!=null?'<p><span>최근 '+LVN[L]+' 중앙값</span><b>'+med+'점 <i>'+(sc.total-med>=0?"+":"")+(sc.total-med)+'</i></b></p>':'')+
+        '<div class="cmp">'+(st&&st.best===sc.total&&st.n>1?'<p><span>이 상대 최고 기록</span><b>경신</b></p>':'')+(()=>{ const pv=f?MR.games.filter(x=>x.foe===f.id).slice(1,11):[]; if (!pv.length) return ''; const a=Math.round(pv.reduce((s,x)=>s+x.s,0)/pv.length), cl=pv.filter(x=>x.clean).length; return '<p><span>이 상대 지난 '+pv.length+'판 평균</span><b>'+a+'점 <i>'+(sc.total-a>=0?"+":"")+(sc.total-a)+'</i></b></p><p><span>지난 판 제출 오답 없이</span><b>'+cl+' / '+pv.length+(g.game.clean?' → 이번 판 없음':' → 이번 판 있음')+'</b></p>'; })()+(med!=null?'<p><span>최근 '+LVN[L]+' 중앙값</span><b>'+med+'점 <i>'+(sc.total-med>=0?"+":"")+(sc.total-med)+'</i></b></p>':'')+
         (regDone(L)?'<p><span>숙달</span><b>'+masteryTxt(L)+'</b></p>':'')+'</div>'+ng+rep;
       btns='<div class="mbtns"><button class="btn" data-r="home">홈으로</button><button class="btn ink" data-r="retry">다음 판</button></div>';
     }
@@ -521,11 +526,11 @@
   // 난이도별 첫 S
   function mrFirstS(fs,cb){
     const o=$("evo"), d=fs.at.slice(5).split("-"), rows=[];
-    if (fs.n>1) rows.push(["첫 도전 이후",fs.days+"일"],["총 도전",fs.n+"판"]);
-    if (fs.best0!=null) rows.push(["최고점",fs.best0+"점 → "+fs.s+"점"]);
-    if (fs.t0) rows.push(["평균 풀이 시간",fmt(fs.t0)+" → "+fmt(fs.t1)]);
-    o.innerHTML='<div class="mrup fs"><p class="k">'+LVN[fs.l]+' · 첫 S등급</p><div class="sealbig">'+SEAL("S","big")+'</div><p class="dt sf">'+(+d[0])+'월 '+(+d[1])+'일 · '+fs.s+'점</p>'+
-      '<p class="nx">'+LVN[fs.l]+' 난이도에서 처음으로 S등급을 받았어요.</p>'+(rows.length?'<div class="fsr">'+rows.map(r=>'<p><span>'+r[0]+'</span><b>'+r[1]+'</b></p>').join("")+'</div>':'')+'<button class="btn ink" data-e="ok">기록 남기기</button></div>';
+    if (fs.n>1){ rows.push(["첫 도전 이후",fs.days+"일"]); rows.push(["도전",fs.n+"번째"]); }
+    if (fs.best0!=null) rows.push(["최고 기록",fs.best0+"점 → "+fs.s+"점"]);
+    if (fs.t0&&fs.t1&&!opts.hideTime) rows.push(["평균 풀이 시간","처음 5판 "+fmt(fs.t0)+" → 최근 5판 "+fmt(fs.t1)]);
+    o.innerHTML='<div class="mrup fs2"><div class="fsh"><span class="sm">'+SEAL("S","mid")+'</span><p class="k">'+LVN[fs.l]+' · 첫 S등급</p></div><p class="fsn sf">'+fs.s+'<small>점</small></p><p class="dt">'+(+d[0])+'월 '+(+d[1])+'일</p>'+
+      (rows.length?'<div class="fsr2">'+rows.map(r=>'<p><span>'+r[0]+'</span><b>'+r[1]+'</b></p>').join("")+'</div>':'<p class="nx">첫 판에 바로 S등급이에요.</p>')+'<button class="btn ink" data-e="ok">'+(cb&&cb.again?"닫기":"기록 남기기")+'</button></div>';
     o.className="evo mr"; o.hidden=false;
     setTimeout(()=>{ SFX.stamp&&SFX.stamp(); buzz([30,50,30]); },700);
     const done=e=>{ if(!e.target.closest("[data-e]")) return; e.stopPropagation(); o.removeEventListener("click",done,true); o.hidden=true; o.className="evo"; cb&&cb(); };
