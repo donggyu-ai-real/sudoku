@@ -49,7 +49,7 @@
     if (kd){ e.preventDefault(); return press(kd); }
     if (k==="Backspace"||k==="Delete"||e.code==="NumpadDecimal"||keyZero(e)){ e.preventDefault(); return erase(); }
     if (e.code==="KeyN"){ P.note=!P.note; return draw(); }
-    if (e.code==="KeyH") return hint();
+    if (e.code==="KeyH") return $("bHint").click();
     if (e.code==="KeyR" && !e.metaKey && !e.ctrlKey) return newGame();
     if (k==="Enter" && P.over){ e.preventDefault(); return newGame(); }
     if (k==="Escape" && !$("result").hidden) return closeResult();

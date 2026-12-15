@@ -154,7 +154,7 @@
     const l=list[0].l, ideal=PAR[l]/50, cl01=v=>Math.max(0,Math.min(100,Math.round(v)));
     return {mv,cl,so,ch, eye:cl01((2.6-mv/ideal)/2*100), prec:cl01(cl*100), grit:cl01(so*100), chain:cl01(ch*200), n:list.length};
   }
-  function skillNow(){ const l=mainLevel(); return {l, cur:skillOf(gamesOf(l,15)), prev:skillOf(MR.games.filter(g=>g.l===l && g.ts<Date.now()-7*864e5).slice(0,15))}; }
+  function skillNow(lv){ const l=lv||mainLevel(); return {l, cur:skillOf(gamesOf(l,15)), prev:skillOf(MR.games.filter(g=>g.l===l && g.ts<Date.now()-7*864e5).slice(0,15))}; }
 
   // 판에서 쓸 수 있었던 기법 (자동 분석)
   function mrMoves(A){
@@ -181,7 +181,8 @@
     if (f){
       const st=MR.f[f.id]||{s:0,n:0,best:0};
       st.n++; tries=st.n; st.first=st.first||today;
-      st.hist=(st.hist||[]).concat(sc.total).slice(-10); from=st.hist[0];
+      if (st.s0==null) st.s0=(st.hist&&st.hist.length===st.n-1&&st.hist[0]!=null)?st.hist[0]:sc.total;
+      st.hist=(st.hist||[]).concat(sc.total).slice(-10); from=st.s0;
       if (sc.total>st.best) st.best=sc.total;
       conds=condList(f,sc,g); win=conds.every(c=>c.ok);
       if (win){
@@ -194,15 +195,21 @@
     }
     // 난이도별 첫 S
     MR.firstS=MR.firstS||{}; let firstS=null;
+    // 난이도별 영구 통계 (최근 120판 기록과 별도)
+    MR.lv=MR.lv||{}; const prevL=MR.games.filter(x=>x.l===L);
+    const LV=MR.lv[L]=MR.lv[L]||{ts0:prevL.length?prevL[prevL.length-1].ts:Date.now(),n:prevL.length,best:prevL.length?Math.max(...prevL.map(x=>x.s)):0,t5:prevL.slice(-5).reverse().map(x=>x.t)};
+    const bestBefore=LV.n?LV.best:null;
+    LV.n++; LV.best=Math.max(LV.best||0,sc.total); if (LV.t5.length<5) LV.t5.push(P.sec);
     if (sc.grade==="S" && !MR.firstS[L]){
-      const prev=MR.games.filter(x=>x.l===L), avg=a=>a.length?Math.round(a.reduce((s,x)=>s+x.t,0)/a.length):0;
-      const old=prev.slice(-5), rec5=[g].concat(prev.slice(0,4));
-      firstS={l:L,at:today,s:sc.total,n:prev.length+1,days:prev.length?Math.round((Date.now()-prev[prev.length-1].ts)/864e5):0,
-        best0:prev.length?Math.max(...prev.map(x=>x.s)):null,t0:prev.length>=5?avg(old):null,t1:prev.length>=5?avg(rec5):null};
+      const prev=prevL, avg=a=>a.length?Math.round(a.reduce((s,x)=>s+x,0)/a.length):0;
+      const rec5=[g].concat(prev.slice(0,4)).map(x=>x.t);
+      firstS={l:L,at:today,s:sc.total,n:LV.n,days:Math.round((Date.now()-LV.ts0)/864e5),
+        best0:bestBefore,t0:LV.t5.length>=5&&LV.n>5?avg(LV.t5):null,t1:LV.n>5?avg(rec5):null};
+      LV.firstS=firstS;
       MR.firstS[L]={at:today,s:sc.total,n:firstS.n};
     }
     MR.ng+=gain; MR.n++;
-    MR.games.unshift(g); MR.games=MR.games.slice(0,120);
+    g.rid=R&&R.rid; MR.games.unshift(g); MR.games=MR.games.slice(0,120);
     // 결정적인 순간: 진 원인에 따라
     let key=null, cause=null, extra=null;
     const log=R.log||[];
@@ -227,9 +234,9 @@
       if (e){ const gs=parse(e.g), m=firstMove(gs.slice()); key=mk(e.g.replace(/./g,(ch,k)=>ch!=="0"&&+ch!==+R.sol[k]?"0":ch),e.i!=null?e.i:(m&&m.step.cell),e.d!=null?e.d:(m&&m.step.d),m?m.k:"box",m&&m.via,e.t,0,"help"); }
     }
     if (A){
-      // 메모를 계속 하던 구간은 "후보 정리 중"으로 보고 뒤로 미룸
-      const memo=s=>log.filter(e=>e.a==="note"&&e.t>s.from&&e.t<=s.to).length>=3;
-      const st=A.stalls.filter(s=>s.avail&&s.avail.step).sort((a,b)=>(memo(a)-memo(b))||(b.dur-a.dur));
+            const memo=s=>log.filter(e=>e.a==="note"&&e.t>s.from&&e.t<=s.to).length>=3;
+      // 메모로 후보를 정리하던 구간은 멈춘 구간으로 치지 않아요
+      const st=A.stalls.filter(s=>s.avail&&s.avail.step&&!memo(s)).sort((a,b)=>b.dur-a.dur);
       const s0=st[0];
       if (s0){ const it=mk(s0.g.join(""),s0.avail.step.cell,s0.avail.step.d,s0.avail.k,s0.avail.via,s0.from,Math.round(s0.dur),"stall"); it.memo=memo(s0);
         if (!key && (cause==="stall"||!cause)) key=it; else extra=it; }

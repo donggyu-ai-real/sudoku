@@ -6,7 +6,7 @@
     const ch=w.trim().slice(-1), code=ch.charCodeAt(0);
     let b;
     if (code>=0xAC00&&code<=0xD7A3){ const jong=(code-0xAC00)%28; b=jong!==0 && !(isRo&&jong===8); }
-    else if (/[0-9]/.test(ch)) b=hasB(+ch); else b=/[LMNRlmnr]$/.test(ch);
+    else if (/[0-9]/.test(ch)) b=hasB(+ch) && !(isRo && [1,7,8].indexOf(+ch)>=0); else b=/[LMNRlmnr]$/.test(ch);
     return w+(b?withB:noB);
   }
   const secTxt = t => t<60 ? t+"초" : Math.floor(t/60)+"분"+(t%60?" "+(t%60)+"초":"");

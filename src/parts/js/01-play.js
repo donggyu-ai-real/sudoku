@@ -40,7 +40,7 @@
     P.level=2; P.daily=day;
     const r=seeded("sdk-daily5-"+day,()=>genLevel(2));
     P.puz=r.puz; P.sol=r.sol; P.val=P.puz.slice(); P.notes=Array.from({length:81},()=>new Set());
-    Object.assign(P,{sel:-1,fd:0,mis:0,hints:0,hist:[],sec:0,over:false,paused:false,plan:null,used:{fill:0,pos:false,err:false,coach:0},log:[],last:0,nudge:0,firsts:{},casual:!!opts.casual||MRX.free,combo:0,comboT:-99,fx:null,aq:[],pend:null,showErr:false,wn:{},rev:0});
+    Object.assign(P,{sel:-1,fd:0,mis:0,hints:0,hist:[],sec:0,over:false,paused:false,plan:null,used:{fill:0,pos:false,err:false,coach:0},log:[],last:0,nudge:0,firsts:{},casual:!!opts.casual||MRX.free,combo:0,comboT:-99,fx:null,aq:[],pend:null,showErr:false,wn:{},rev:0,gateOk:{},_gpass:0});
     clearTimeout(P.aqT); hideCombo(); coachHide(); hideVeil(); closeResult(); clearPlan(); save(); draw(); tab("Play");
   }
   function streak(){
@@ -65,7 +65,7 @@
     const make = () => {
       const r=MRX.pre?MRX.pre():genLevel(P.level); MRX.pre=null; P.puz=r.puz; P.sol=r.sol;
       P.val=P.puz.slice(); P.notes=Array.from({length:81},()=>new Set());
-      Object.assign(P,{sel:-1,fd:0,mis:0,hints:0,hist:[],sec:0,over:false,paused:false,plan:null,used:{fill:0,pos:false,err:false,coach:0},log:[],last:0,nudge:0,firsts:{},casual:!!opts.casual||MRX.free,combo:0,comboT:-99,fx:null,aq:[],pend:null,showErr:false,wn:{},rev:0});
+      Object.assign(P,{sel:-1,fd:0,mis:0,hints:0,hist:[],sec:0,over:false,paused:false,plan:null,used:{fill:0,pos:false,err:false,coach:0},log:[],last:0,nudge:0,firsts:{},casual:!!opts.casual||MRX.free,combo:0,comboT:-99,fx:null,aq:[],pend:null,showErr:false,wn:{},rev:0,gateOk:{},_gpass:0});
       clearTimeout(P.aqT); hideCombo();
       coachHide();
       hideVeil(); closeResult(); clearPlan(); save(); draw();
@@ -82,7 +82,7 @@
     if (!g || g.over) return false;
     P.level=g.level; P.daily=g.daily||null; MRX.foe=foeById(g.foe)||null; MRX.free=!!g.free; P.casual=!!g.casual; P.puz=parse(g.puz); P.sol=parse(g.sol); P.val=parse(g.val);
     P.notes=g.notes.map(s=>new Set(s.split("").filter(Boolean).map(Number)));
-    Object.assign(P,{mis:g.mis,hints:g.hints,sec:g.sec,hist:[],sel:-1,fd:0,over:false,plan:null,used:Object.assign({fill:0,pos:false,err:false,coach:0},g.used||{}),log:g.log||[],last:g.last||g.sec,nudge:0,firsts:g.firsts||{},wn:g.wn||{},rev:g.rev||0});
+    Object.assign(P,{mis:g.mis,hints:g.hints,sec:g.sec,hist:[],sel:-1,fd:0,over:false,plan:null,used:Object.assign({fill:0,pos:false,err:false,coach:0},g.used||{}),log:g.log||[],last:g.last||g.sec,nudge:0,firsts:g.firsts||{},wn:g.wn||{},rev:g.rev||0,gateOk:{},_gpass:0});
     return true;
   }
 
@@ -343,7 +343,9 @@
     P.over=true; P.sel=-1; P.fd=0;
     const sc=scoreGame();
     coachHide(); hideCombo();
-    ST.set("lastReport",{level:P.level,sec:P.sec,mis:P.mis,rev:P.rev||0,hints:P.hints,puz:P.puz.join(""),sol:P.sol.join(""),log:P.log,used:P.used,score:sc.total,grade:sc.grade});
+    const rid=Date.now();
+    ST.set("lastReport",{rid,level:P.level,sec:P.sec,mis:P.mis,rev:P.rev||0,hints:P.hints,puz:P.puz.join(""),sol:P.sol.join(""),log:P.log,used:P.used,score:sc.total,grade:sc.grade});
+    if (!P.casual) try{ const reps=ST.get("reps",[]); reps.unshift(ST.get("lastReport",null)); ST.set("reps",reps.slice(0,30)); }catch(e){}
     // 완성 연출: 판 전체를 대각선으로 쓸기
     const fx=new Map(); for(let j=0;j<81;j++) fx.set(j,(ROW(j)+COL(j))*28); P.fx=fx; clearTimeout(P.fxT);
     SFX.win(); buzz([20,40,20]); try{ boardDone(); petMood("cheer",3000); }catch(e){}

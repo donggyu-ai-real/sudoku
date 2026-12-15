@@ -1,5 +1,5 @@
   /* ================= 무림 ================= */
-  :root[data-skin=murim]{color-scheme:dark;--paper:#0e0f12;--grid:transparent;--card:#18191d;--ink:#e2dbcf;--soft:#aaa59d;--faint:#6e6a63;--rule:#303036;--pencil:#a9bccb;--note:#827e76;--red:#d18471;--seal:#8d3931;--hi:#3a3222;--sel:#2e3540;--peer:#1f2127;--same:#2b3542;--ok:#22302a;--okink:#9cc2a4;--sweep:#4a3d26;--gfont:"Noto Serif KR";--shadow:0 12px 28px -16px rgba(0,0,0,.8)}
+  :root[data-skin=murim]{color-scheme:dark;--paper:#0e0f12;--grid:transparent;--card:#18191d;--ink:#e2dbcf;--soft:#aaa59d;--faint:#8a857c;--rule:#303036;--pencil:#a9bccb;--note:#827e76;--red:#d18471;--seal:#8d3931;--hi:#3a3222;--sel:#2e3540;--peer:#1f2127;--same:#2b3542;--ok:#22302a;--okink:#9cc2a4;--sweep:#4a3d26;--gfont:"Noto Serif KR";--shadow:0 12px 28px -16px rgba(0,0,0,.8)}
   :root[data-skin=murim] body{background:radial-gradient(ellipse 80% 40% at 50% 0%,#191a20,transparent 70%),#0e0f12}
   html.mr body,html.mr button,html.mr input{font-family:Pretendard,"Gothic A1",system-ui,sans-serif}
   html.mr :is(h1,h2,h3,h4,p,span,b,small,div,button,em,i,li,label,a,strong,td,th,input,u){font-family:Pretendard,"Gothic A1",system-ui,sans-serif!important}
@@ -433,3 +433,25 @@
   html.mr .tintro p span{color:var(--faint)}
   html.mr .tintro .nt{font-size:12.5px;color:var(--faint);line-height:1.5;margin:8px 0 0}
   html.mr .tintro .btn{width:100%;margin-top:14px}
+  html.mr .glist{padding:0 14px}
+  html.mr .glist .gi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;width:100%;padding:11px 0;border:0;border-bottom:1px solid #24252b;background:none;color:var(--ink);text-align:left;font:inherit;cursor:pointer}
+  html.mr .glist .gi:last-child{border-bottom:0}
+  html.mr .glist .gi.nr{cursor:default}
+  html.mr .glist .w{font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  html.mr .glist .s{font-size:14px;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+  html.mr .glist .s i{font-style:normal}
+  html.mr .glist .d,html.mr .glist .t{font-size:12.5px;color:var(--soft);font-variant-numeric:tabular-nums}
+  html.mr .glist .t{text-align:right}
+  html.mr button,html.mr p{word-break:keep-all;overflow-wrap:anywhere}
+  html.mr .glist .s i.g-S{color:#d18471}
+  /* v35 — 판 크기와 숫자 패드 위치 */
+  @media (max-width:600px){
+    html.mr #vPlay .boardwrap{padding:4px!important;width:min(100%, calc(100dvh - 300px - env(safe-area-inset-bottom)))}
+    html.mr #vPlay .tools{margin-top:6px}
+    html.mr #vPlay .keys{margin-top:14px}
+    html.mr #vPlay .keys button{min-height:70px}
+  }
+  @media (min-width:601px){
+    html.mr #vPlay .boardwrap{width:min(100%, calc(100dvh - 330px));margin-left:auto;margin-right:auto}
+    html.mr #vPlay .keys button{min-height:56px}
+  }

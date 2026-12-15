@@ -997,7 +997,7 @@
     .lv button{padding:6px 9px}
   }
   /* ================= 무림 ================= */
-  :root[data-skin=murim]{color-scheme:dark;--paper:#0e0f12;--grid:transparent;--card:#18191d;--ink:#e2dbcf;--soft:#aaa59d;--faint:#6e6a63;--rule:#303036;--pencil:#a9bccb;--note:#827e76;--red:#d18471;--seal:#8d3931;--hi:#3a3222;--sel:#2e3540;--peer:#1f2127;--same:#2b3542;--ok:#22302a;--okink:#9cc2a4;--sweep:#4a3d26;--gfont:"Noto Serif KR";--shadow:0 12px 28px -16px rgba(0,0,0,.8)}
+  :root[data-skin=murim]{color-scheme:dark;--paper:#0e0f12;--grid:transparent;--card:#18191d;--ink:#e2dbcf;--soft:#aaa59d;--faint:#8a857c;--rule:#303036;--pencil:#a9bccb;--note:#827e76;--red:#d18471;--seal:#8d3931;--hi:#3a3222;--sel:#2e3540;--peer:#1f2127;--same:#2b3542;--ok:#22302a;--okink:#9cc2a4;--sweep:#4a3d26;--gfont:"Noto Serif KR";--shadow:0 12px 28px -16px rgba(0,0,0,.8)}
   :root[data-skin=murim] body{background:radial-gradient(ellipse 80% 40% at 50% 0%,#191a20,transparent 70%),#0e0f12}
   html.mr body,html.mr button,html.mr input{font-family:Pretendard,"Gothic A1",system-ui,sans-serif}
   html.mr :is(h1,h2,h3,h4,p,span,b,small,div,button,em,i,li,label,a,strong,td,th,input,u){font-family:Pretendard,"Gothic A1",system-ui,sans-serif!important}
@@ -1431,6 +1431,28 @@
   html.mr .tintro p span{color:var(--faint)}
   html.mr .tintro .nt{font-size:12.5px;color:var(--faint);line-height:1.5;margin:8px 0 0}
   html.mr .tintro .btn{width:100%;margin-top:14px}
+  html.mr .glist{padding:0 14px}
+  html.mr .glist .gi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;width:100%;padding:11px 0;border:0;border-bottom:1px solid #24252b;background:none;color:var(--ink);text-align:left;font:inherit;cursor:pointer}
+  html.mr .glist .gi:last-child{border-bottom:0}
+  html.mr .glist .gi.nr{cursor:default}
+  html.mr .glist .w{font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  html.mr .glist .s{font-size:14px;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+  html.mr .glist .s i{font-style:normal}
+  html.mr .glist .d,html.mr .glist .t{font-size:12.5px;color:var(--soft);font-variant-numeric:tabular-nums}
+  html.mr .glist .t{text-align:right}
+  html.mr button,html.mr p{word-break:keep-all;overflow-wrap:anywhere}
+  html.mr .glist .s i.g-S{color:#d18471}
+  /* v35 — 판 크기와 숫자 패드 위치 */
+  @media (max-width:600px){
+    html.mr #vPlay .boardwrap{padding:4px!important;width:min(100%, calc(100dvh - 300px - env(safe-area-inset-bottom)))}
+    html.mr #vPlay .tools{margin-top:6px}
+    html.mr #vPlay .keys{margin-top:14px}
+    html.mr #vPlay .keys button{min-height:70px}
+  }
+  @media (min-width:601px){
+    html.mr #vPlay .boardwrap{width:min(100%, calc(100dvh - 330px));margin-left:auto;margin-right:auto}
+    html.mr #vPlay .keys button{min-height:56px}
+  }
 </style>
 </head>
 <body>
@@ -1639,7 +1661,7 @@
   <div class="boss" id="boss" hidden></div>
   <div class="promo" id="promo" hidden></div>
   <div class="toasts" id="toasts" aria-live="polite"></div>
-  <p class="ver">v34</p>
+  <p class="ver">v35</p>
 </div>
 
 <script>
@@ -1999,7 +2021,7 @@ var XWING_BANK=["000070900000000002020900073010000506504008031000060080005009010
     P.level=2; P.daily=day;
     const r=seeded("sdk-daily5-"+day,()=>genLevel(2));
     P.puz=r.puz; P.sol=r.sol; P.val=P.puz.slice(); P.notes=Array.from({length:81},()=>new Set());
-    Object.assign(P,{sel:-1,fd:0,mis:0,hints:0,hist:[],sec:0,over:false,paused:false,plan:null,used:{fill:0,pos:false,err:false,coach:0},log:[],last:0,nudge:0,firsts:{},casual:!!opts.casual||MRX.free,combo:0,comboT:-99,fx:null,aq:[],pend:null,showErr:false,wn:{},rev:0});
+    Object.assign(P,{sel:-1,fd:0,mis:0,hints:0,hist:[],sec:0,over:false,paused:false,plan:null,used:{fill:0,pos:false,err:false,coach:0},log:[],last:0,nudge:0,firsts:{},casual:!!opts.casual||MRX.free,combo:0,comboT:-99,fx:null,aq:[],pend:null,showErr:false,wn:{},rev:0,gateOk:{},_gpass:0});
     clearTimeout(P.aqT); hideCombo(); coachHide(); hideVeil(); closeResult(); clearPlan(); save(); draw(); tab("Play");
   }
   function streak(){
@@ -2024,7 +2046,7 @@ var XWING_BANK=["000070900000000002020900073010000506504008031000060080005009010
     const make = () => {
       const r=MRX.pre?MRX.pre():genLevel(P.level); MRX.pre=null; P.puz=r.puz; P.sol=r.sol;
       P.val=P.puz.slice(); P.notes=Array.from({length:81},()=>new Set());
-      Object.assign(P,{sel:-1,fd:0,mis:0,hints:0,hist:[],sec:0,over:false,paused:false,plan:null,used:{fill:0,pos:false,err:false,coach:0},log:[],last:0,nudge:0,firsts:{},casual:!!opts.casual||MRX.free,combo:0,comboT:-99,fx:null,aq:[],pend:null,showErr:false,wn:{},rev:0});
+      Object.assign(P,{sel:-1,fd:0,mis:0,hints:0,hist:[],sec:0,over:false,paused:false,plan:null,used:{fill:0,pos:false,err:false,coach:0},log:[],last:0,nudge:0,firsts:{},casual:!!opts.casual||MRX.free,combo:0,comboT:-99,fx:null,aq:[],pend:null,showErr:false,wn:{},rev:0,gateOk:{},_gpass:0});
       clearTimeout(P.aqT); hideCombo();
       coachHide();
       hideVeil(); closeResult(); clearPlan(); save(); draw();
@@ -2041,7 +2063,7 @@ var XWING_BANK=["000070900000000002020900073010000506504008031000060080005009010
     if (!g || g.over) return false;
     P.level=g.level; P.daily=g.daily||null; MRX.foe=foeById(g.foe)||null; MRX.free=!!g.free; P.casual=!!g.casual; P.puz=parse(g.puz); P.sol=parse(g.sol); P.val=parse(g.val);
     P.notes=g.notes.map(s=>new Set(s.split("").filter(Boolean).map(Number)));
-    Object.assign(P,{mis:g.mis,hints:g.hints,sec:g.sec,hist:[],sel:-1,fd:0,over:false,plan:null,used:Object.assign({fill:0,pos:false,err:false,coach:0},g.used||{}),log:g.log||[],last:g.last||g.sec,nudge:0,firsts:g.firsts||{},wn:g.wn||{},rev:g.rev||0});
+    Object.assign(P,{mis:g.mis,hints:g.hints,sec:g.sec,hist:[],sel:-1,fd:0,over:false,plan:null,used:Object.assign({fill:0,pos:false,err:false,coach:0},g.used||{}),log:g.log||[],last:g.last||g.sec,nudge:0,firsts:g.firsts||{},wn:g.wn||{},rev:g.rev||0,gateOk:{},_gpass:0});
     return true;
   }
 
@@ -2302,7 +2324,9 @@ var XWING_BANK=["000070900000000002020900073010000506504008031000060080005009010
     P.over=true; P.sel=-1; P.fd=0;
     const sc=scoreGame();
     coachHide(); hideCombo();
-    ST.set("lastReport",{level:P.level,sec:P.sec,mis:P.mis,rev:P.rev||0,hints:P.hints,puz:P.puz.join(""),sol:P.sol.join(""),log:P.log,used:P.used,score:sc.total,grade:sc.grade});
+    const rid=Date.now();
+    ST.set("lastReport",{rid,level:P.level,sec:P.sec,mis:P.mis,rev:P.rev||0,hints:P.hints,puz:P.puz.join(""),sol:P.sol.join(""),log:P.log,used:P.used,score:sc.total,grade:sc.grade});
+    if (!P.casual) try{ const reps=ST.get("reps",[]); reps.unshift(ST.get("lastReport",null)); ST.set("reps",reps.slice(0,30)); }catch(e){}
     // 완성 연출: 판 전체를 대각선으로 쓸기
     const fx=new Map(); for(let j=0;j<81;j++) fx.set(j,(ROW(j)+COL(j))*28); P.fx=fx; clearTimeout(P.fxT);
     SFX.win(); buzz([20,40,20]); try{ boardDone(); petMood("cheer",3000); }catch(e){}
@@ -2589,7 +2613,7 @@ var XWING_BANK=["000070900000000002020900073010000506504008031000060080005009010
     const ch=w.trim().slice(-1), code=ch.charCodeAt(0);
     let b;
     if (code>=0xAC00&&code<=0xD7A3){ const jong=(code-0xAC00)%28; b=jong!==0 && !(isRo&&jong===8); }
-    else if (/[0-9]/.test(ch)) b=hasB(+ch); else b=/[LMNRlmnr]$/.test(ch);
+    else if (/[0-9]/.test(ch)) b=hasB(+ch) && !(isRo && [1,7,8].indexOf(+ch)>=0); else b=/[LMNRlmnr]$/.test(ch);
     return w+(b?withB:noB);
   }
   const secTxt = t => t<60 ? t+"초" : Math.floor(t/60)+"분"+(t%60?" "+(t%60)+"초":"");
@@ -4574,9 +4598,10 @@ var XWING_BANK=["000070900000000002020900073010000506504008031000060080005009010
   }
   function renderRecMr(){
     const levels=[1,2,3,4,5].map(l=>Object.assign({n:0,clean:0,best:0,sum:0,top:0},rec[l]||{}));
-    const gs=MR.games.slice(0,15), dt=t=>{ const d=new Date(t); return (d.getMonth()+1)+"/"+d.getDate()+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"); };
-    let h='<div class="mframe rlist">'+(gs.length?gs.map(g=>{ const f=foeById(g.foe);
-      return '<p><span class="d">'+dt(g.ts)+'</span><span class="w">'+(f?f.n:LVN[g.l])+'<small>'+LVN[g.l]+'</small></span><span class="t">'+fmt(g.t)+'</span><span class="g g-'+g.g+'">'+g.g+'</span><b>'+g.s+'</b></p>'; }).join("")
+    const gs=MR.games.slice(0,15), dt=t=>{ const d=new Date(t); return (d.getMonth()+1)+"월 "+d.getDate()+"일 "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"); };
+    const has=new Set(ST.get("reps",[]).filter(Boolean).map(x=>String(x.rid)));
+    let h='<div class="mframe glist">'+(gs.length?gs.map(g=>{ const f=foeById(g.foe), ok=g.rid&&has.has(String(g.rid));
+      return '<button class="gi'+(ok?'':' nr')+'"'+(ok?' data-rid="'+g.rid+'"':' disabled')+'><span class="w">'+(f?f.n:LVN[g.l])+'</span><span class="s"><i class="g-'+g.g+'">'+g.g+'</i> · '+g.s+'점</span><span class="d">'+dt(g.ts)+' · '+LVN[g.l]+'</span><span class="t">'+(opts.hideTime?'':fmt(g.t))+'</span></button>'; }).join("")
       :'<p class="muted" style="padding:12px 0">아직 실전 기록이 없어요.</p>')+'</div>';
     h+='<details class="mdet"><summary>상세 통계</summary><div class="dgrid2">'+levels.map((r,k)=>'<div class="mframe"><p class="h sf">'+LVN[k+1]+'</p><p><span>완성</span><b>'+r.n+'판</b></p><p><span>최고 점수</span><b>'+(r.top||"–")+'</b></p><p><span>최단 기록</span><b>'+(r.best?fmt(r.best):"–")+'</b></p><p><span>평균 시간</span><b>'+(r.n?fmt(Math.round(r.sum/r.n)):"–")+'</b></p></div>').join("")+'</div>';
     const dr=rec.drill||{};
@@ -4800,7 +4825,7 @@ var XWING_BANK=["000070900000000002020900073010000506504008031000060080005009010
     const l=list[0].l, ideal=PAR[l]/50, cl01=v=>Math.max(0,Math.min(100,Math.round(v)));
     return {mv,cl,so,ch, eye:cl01((2.6-mv/ideal)/2*100), prec:cl01(cl*100), grit:cl01(so*100), chain:cl01(ch*200), n:list.length};
   }
-  function skillNow(){ const l=mainLevel(); return {l, cur:skillOf(gamesOf(l,15)), prev:skillOf(MR.games.filter(g=>g.l===l && g.ts<Date.now()-7*864e5).slice(0,15))}; }
+  function skillNow(lv){ const l=lv||mainLevel(); return {l, cur:skillOf(gamesOf(l,15)), prev:skillOf(MR.games.filter(g=>g.l===l && g.ts<Date.now()-7*864e5).slice(0,15))}; }
 
   // 판에서 쓸 수 있었던 기법 (자동 분석)
   function mrMoves(A){
@@ -4827,7 +4852,8 @@ var XWING_BANK=["000070900000000002020900073010000506504008031000060080005009010
     if (f){
       const st=MR.f[f.id]||{s:0,n:0,best:0};
       st.n++; tries=st.n; st.first=st.first||today;
-      st.hist=(st.hist||[]).concat(sc.total).slice(-10); from=st.hist[0];
+      if (st.s0==null) st.s0=(st.hist&&st.hist.length===st.n-1&&st.hist[0]!=null)?st.hist[0]:sc.total;
+      st.hist=(st.hist||[]).concat(sc.total).slice(-10); from=st.s0;
       if (sc.total>st.best) st.best=sc.total;
       conds=condList(f,sc,g); win=conds.every(c=>c.ok);
       if (win){
@@ -4840,15 +4866,21 @@ var XWING_BANK=["000070900000000002020900073010000506504008031000060080005009010
     }
     // 난이도별 첫 S
     MR.firstS=MR.firstS||{}; let firstS=null;
+    // 난이도별 영구 통계 (최근 120판 기록과 별도)
+    MR.lv=MR.lv||{}; const prevL=MR.games.filter(x=>x.l===L);
+    const LV=MR.lv[L]=MR.lv[L]||{ts0:prevL.length?prevL[prevL.length-1].ts:Date.now(),n:prevL.length,best:prevL.length?Math.max(...prevL.map(x=>x.s)):0,t5:prevL.slice(-5).reverse().map(x=>x.t)};
+    const bestBefore=LV.n?LV.best:null;
+    LV.n++; LV.best=Math.max(LV.best||0,sc.total); if (LV.t5.length<5) LV.t5.push(P.sec);
     if (sc.grade==="S" && !MR.firstS[L]){
-      const prev=MR.games.filter(x=>x.l===L), avg=a=>a.length?Math.round(a.reduce((s,x)=>s+x.t,0)/a.length):0;
-      const old=prev.slice(-5), rec5=[g].concat(prev.slice(0,4));
-      firstS={l:L,at:today,s:sc.total,n:prev.length+1,days:prev.length?Math.round((Date.now()-prev[prev.length-1].ts)/864e5):0,
-        best0:prev.length?Math.max(...prev.map(x=>x.s)):null,t0:prev.length>=5?avg(old):null,t1:prev.length>=5?avg(rec5):null};
+      const prev=prevL, avg=a=>a.length?Math.round(a.reduce((s,x)=>s+x,0)/a.length):0;
+      const rec5=[g].concat(prev.slice(0,4)).map(x=>x.t);
+      firstS={l:L,at:today,s:sc.total,n:LV.n,days:Math.round((Date.now()-LV.ts0)/864e5),
+        best0:bestBefore,t0:LV.t5.length>=5&&LV.n>5?avg(LV.t5):null,t1:LV.n>5?avg(rec5):null};
+      LV.firstS=firstS;
       MR.firstS[L]={at:today,s:sc.total,n:firstS.n};
     }
     MR.ng+=gain; MR.n++;
-    MR.games.unshift(g); MR.games=MR.games.slice(0,120);
+    g.rid=R&&R.rid; MR.games.unshift(g); MR.games=MR.games.slice(0,120);
     // 결정적인 순간: 진 원인에 따라
     let key=null, cause=null, extra=null;
     const log=R.log||[];
@@ -4873,9 +4905,9 @@ var XWING_BANK=["000070900000000002020900073010000506504008031000060080005009010
       if (e){ const gs=parse(e.g), m=firstMove(gs.slice()); key=mk(e.g.replace(/./g,(ch,k)=>ch!=="0"&&+ch!==+R.sol[k]?"0":ch),e.i!=null?e.i:(m&&m.step.cell),e.d!=null?e.d:(m&&m.step.d),m?m.k:"box",m&&m.via,e.t,0,"help"); }
     }
     if (A){
-      // 메모를 계속 하던 구간은 "후보 정리 중"으로 보고 뒤로 미룸
-      const memo=s=>log.filter(e=>e.a==="note"&&e.t>s.from&&e.t<=s.to).length>=3;
-      const st=A.stalls.filter(s=>s.avail&&s.avail.step).sort((a,b)=>(memo(a)-memo(b))||(b.dur-a.dur));
+            const memo=s=>log.filter(e=>e.a==="note"&&e.t>s.from&&e.t<=s.to).length>=3;
+      // 메모로 후보를 정리하던 구간은 멈춘 구간으로 치지 않아요
+      const st=A.stalls.filter(s=>s.avail&&s.avail.step&&!memo(s)).sort((a,b)=>b.dur-a.dur);
       const s0=st[0];
       if (s0){ const it=mk(s0.g.join(""),s0.avail.step.cell,s0.avail.step.d,s0.avail.k,s0.avail.via,s0.from,Math.round(s0.dur),"stall"); it.memo=memo(s0);
         if (!key && (cause==="stall"||!cause)) key=it; else extra=it; }
@@ -5485,22 +5517,33 @@ var XWING_BANK=["000070900000000002020900073010000506504008031000060080005009010
     const Q=MRX.quiz, it=Q.items[Q.i]; if (!it){ return; }
     const g=parse(it.g), cls={}; if (Q.sel>=0) cls[Q.sel]="sel";
     if (it.mark!=null && !Q.okAt) cls[it.mark]=(cls[it.mark]?cls[it.mark]+" ":"")+"markx";
-    if (Q.reveal){ cls[it.cell]="tgt ring"; }
+    if (Q.reveal){ cls[qTgt(it)[0]]="tgt ring"; }
     const notes = it.adv ? basicCands(g) : null;
     if (Q.okAt!=null){ g[Q.okAt[0]]=Q.okAt[1]; cls[Q.okAt[0]]="tgt"; }
     drawBoard(qCells,{g,given:parse(it.g),notes,cls});
     $("qHead").innerHTML='<button class="mrback2" data-q="back">'+(Q.mode==="test"?"그만하기":Q.from==="Home"?"홈":"훈련")+'</button><b class="sf">'+Q.title+'</b><span>'+(Q.i+1)+' / '+Q.items.length+'</span>';
     let lead;
     if (it.adv) lead='후보가 적혀 있어요. <b>'+it.tech+'</b>'+josa(it.tech,"으로","로",true).slice(it.tech.length)+' 후보를 정리하면 정해지는 칸을 찾아 숫자를 넣어 보세요.';
-    else if (it.why==="wrong") lead=(it.at!=null?fmt(it.at)+'에 ':'')+'붉은 테두리 칸('+cellN(it.mark)+')에 '+it.wd+'을(를) 넣었는데 틀렸어요. 그때 판으로 돌아왔어요. 확실하게 정해지는 칸을 하나 찾아보세요.'.replace("을(를)",josa(String(it.wd),"을","를").slice(-1))+(it.det?'<small>그 칸은 '+it.right+'(으)로 정해지는 자리였어요.</small>'.replace("(으)로",josa(String(it.right),"으로","로",true).slice(1)):'<small>그 시점에는 그 칸이 아직 확정되지 않았어요.</small>');
+    else if (it.why==="wrong") lead=(it.at!=null?fmt(it.at)+'에 ':'')+'붉은 테두리 칸('+cellN(it.mark)+')에 '+eul(it.wd)+' 넣었어요. 그때 판으로 돌아왔어요. '+(it.det?'이 칸에 들어갈 숫자를 다시 찾아보세요.':'<small>그때 이 칸은 아직 정할 수 없는 자리였어요. 먼저 확실하게 정해지는 다른 칸을 찾아보세요.</small>');
     else if (it.why==="help") lead=(it.at!=null?fmt(it.at)+'에 ':'')+'힌트를 눌렀던 자리예요. 힌트 없이 다음 수를 찾아보세요.';
     else lead='이 판에서 지금 바로 들어갈 수 있는 숫자를 하나 찾아보세요.'+(it.at!=null?'<small>실전 '+fmt(it.at)+'에 '+it.dur+'초 멈췄던 자리'+(it.memo?' (메모하며 후보를 정리하던 구간)':'')+'</small>':'');
     $("qText").innerHTML=Q.msg || lead;
     $("qBtns").innerHTML = Q.okAt!=null||Q.reveal ? '<button class="btn ink" data-q="next">'+(Q.i+1<Q.items.length?"다음":"끝")+'</button>' : '<button class="btn" data-q="show">답 보기</button>';
   }
   function qClick(i){ const Q=MRX.quiz; if(!Q||Q.okAt!=null||Q.reveal) return; const g=parse(Q.items[Q.i].g); if (g[i]) return; Q.sel=i; Q.msg=""; qShow(); }
+  // 오답 복습: 그 칸이 그때 정해지는 자리였으면 그 칸을 다시 맞혀야 해요
+  const qTgt=it=> it.why==="wrong"&&it.det ? [it.mark,it.right] : [it.cell,it.d];
+  function whyAt(gs,i,d){
+    const g=parse(gs), c=basicCands(g);
+    if (SV.pc(c[i])===1) return cellN(i)+'에 들어갈 수 있는 숫자는 '+d+'뿐이에요. 같은 행·열·박스에 나머지 숫자가 모두 있어요.';
+    const U=[[UNITS[ROW(i)],(ROW(i)+1)+'행'],[UNITS[9+COL(i)],(COL(i)+1)+'열'],[UNITS[18+BOX(i)],(BOX(i)+1)+'번 박스']];
+    for (const [u,n] of U) if (u.cells.filter(j=>!g[j]&&(c[j]&(1<<d))).length===1) return n+'에서 '+iga(d)+' 들어갈 수 있는 자리는 이 칸뿐이에요.';
+    return '';
+  }
+  function qAns(it){ const [i,d]=qTgt(it); return '정답은 '+cellN(i)+'의 '+josa(String(d),"이에요","예요")+'. '+(it.why==="wrong"&&it.det?whyAt(it.g,i,d):(it.ex||"")); }
   function qGood(it,i,d){
     if (it.sol && +it.sol[i]!==d) return false;
+    if (it.why==="wrong" && it.det) return i===it.mark && d===it.right;
     if (i===it.cell && d===it.d) return true;
     if (it.adv) return false;
     const g=parse(it.g), c=basicCands(g); if (!(c[i]&(1<<d))) return false;
@@ -5510,14 +5553,14 @@ var XWING_BANK=["000070900000000002020900073010000506504008031000060080005009010
   function qDigit(d){
     const Q=MRX.quiz; if(!Q||Q.sel<0||Q.okAt!=null||Q.reveal) return; const it=Q.items[Q.i];
     const dt=(performance.now()-Q.t0)/1000;
-    if (qGood(it,Q.sel,d)){ Q.okAt=[Q.sel,d]; Q.ok+=(Q.tries?0:1); Q.times.push(dt); Q.msg='<b class="good">맞았어요.</b> '+(it.ex||""); SFX.write(); if (it.ref) it.ref.done=1; mrSave(); }
-    else { Q.tries++; SFX.wrong(); Q.msg = Q.tries>=2 ? '두 번 틀렸어요. 답을 표시했어요. '+(it.ex||"") : '아니에요. 다시 찾아보세요.'; if (Q.tries>=2){ Q.reveal=true; Q.times.push(dt); } }
+    if (qGood(it,Q.sel,d)){ Q.okAt=[Q.sel,d]; Q.ok+=(Q.tries?0:1); Q.times.push(dt); Q.msg='<b class="good">맞았어요.</b> '+(it.why==="wrong"&&it.det?whyAt(it.g,it.mark,it.right):(it.ex||"")); SFX.write(); if (it.ref) it.ref.done=1; mrSave(); }
+    else { Q.tries++; SFX.wrong(); Q.msg = Q.tries>=2 ? '두 번 틀렸어요. '+qAns(it) : '아니에요. 다시 찾아보세요.'; if (Q.tries>=2){ Q.reveal=true; Q.times.push(dt); } }
     qShow();
   }
   $("vQuiz").addEventListener("click",e=>{
     const b=e.target.closest("[data-q]"); if(!b) return; const Q=MRX.quiz; const k=b.dataset.q;
     if (k==="back"){ MRX.quiz=null; tab(Q&&Q.from||"Train"); return; }
-    if (k==="show"){ Q.reveal=true; Q.tries=2; Q.times.push((performance.now()-Q.t0)/1000); Q.msg=Q.items[Q.i].ex||""; qShow(); return; }
+    if (k==="show"){ Q.reveal=true; Q.tries=2; Q.times.push((performance.now()-Q.t0)/1000); Q.msg=qAns(Q.items[Q.i]); qShow(); return; }
     if (k==="next"){ Q.i++; Q.sel=-1; Q.okAt=null; Q.reveal=false; Q.tries=0; Q.msg=""; Q.t0=performance.now();
       if (Q.i>=Q.items.length) return qDone(); qShow(); return; }
     if (k==="drill"){ D.test=null; tab("Drill"); document.querySelectorAll("#dMode button").forEach(x=>{ if(x.dataset.m===b.dataset.mode) x.click(); }); return; }
@@ -5532,14 +5575,14 @@ var XWING_BANK=["000070900000000002020900073010000506504008031000060080005009010
   function mrQuizMiss(only){
     const list = only ? [only] : MR.miss.filter(m=>!m.done).slice(0,5).concat(MR.miss.filter(m=>m.done)).slice(0,5);
     if (!list.length) return;
-    mrQuiz({mode:"miss",title:"놓친 수 다시 풀기",from:only?"Home":"Train",items:list.map(m=>{ const it={g:m.g,sol:m.sol,cell:m.cell,d:m.d,k:m.k,adv:m.k==="adv",tech:"후보 정리",at:m.at,dur:m.dur,ref:m,why:m.why,mark:m.mark,wd:m.wd,det:m.det,right:m.right,memo:m.memo}; it.ex=whyOf(it); return it; }),single:!!only});
+    mrQuiz({mode:"miss",title:(only&&list.length===1&&list[0].why==="wrong"?"오답 복습":only&&list.length===1&&list[0].why==="help"?"힌트 없이 복습":"놓친 수 복습"),from:only?"Home":"Train",items:list.map(m=>{ const it={g:m.g,sol:m.sol,cell:m.cell,d:m.d,k:m.k,adv:m.k==="adv",tech:"후보 정리",at:m.at,dur:m.dur,ref:m,why:m.why,mark:m.mark,wd:m.wd,det:m.det,right:m.right,memo:m.memo}; it.ex=whyOf(it); return it; }),single:!!only});
   }
   function qDone(){
     const Q=MRX.quiz;
     if (Q.mode==="test") return testDone(Q.k,Q.ok,Q.items.length,Q.times);
     const it=Q.items[0], dm = it.k==="adv"||it.why==="wrong"||it.why==="help" ? (it.k&&it.k!=="adv"?it.k:null) : it.k;
     $("qText").innerHTML='<b class="sf">'+Q.ok+' / '+Q.items.length+'</b> 맞혔어요.';
-    $("qBtns").innerHTML=(dm?'<button class="btn" data-q="drill" data-mode="'+dm+'">60초 훈련 · '+KIND(dm)+'</button>':'')+(Q.single?'<button class="btn ink" data-q="retry">바로 재도전</button>':'<button class="btn ink" data-q="train">훈련으로</button>');
+    $("qBtns").innerHTML=(dm?'<button class="btn" data-q="drill" data-mode="'+dm+'">60초 훈련 · '+KIND(dm)+'</button>':'')+(Q.single?'<button class="btn ink" data-q="retry">재도전</button>':'<button class="btn ink" data-q="train">훈련으로</button>');
     if (!MR.trainDay || MR.trainDay!==todayStr()){ MR.trainDay=todayStr(); MR.ng+=1; mrSave(); }
   }
 
@@ -5613,7 +5656,7 @@ var XWING_BANK=["000070900000000002020900073010000506504008031000060080005009010
     const l=MR.recL||mainLevel(), list=gamesOf(l,10).slice().reverse(), n=list.length;
     const S=list.filter(g=>g.g==="S").length, best=n?Math.max(...list.map(g=>g.s)):0, avg=n?Math.round(list.reduce((a,g)=>a+g.s,0)/n):0;
     const cl=list.filter(g=>g.clean).length, so=list.filter(g=>g.solo).length;
-    const sk=skillNow(), c=sk.cur, pv=sk.prev, fs=(MR.firstS||{})[l];
+    const sk=skillNow(l), c=sk.cur, pv=sk.prev, fs=(MR.firstS||{})[l];
     const mv=x=>x<.5?"0.5초 미만":x.toFixed(1)+"초";
     const MET=[["eye","안력",c&&("한 수 중앙값 "+mv(c.mv))],["prec","정교",c&&("제출 오답 없이 완주 "+Math.round(c.cl*100)+"%")],["grit","심력",c&&("도움 없이 완주 "+Math.round(c.so*100)+"%")],["chain","연환",c&&("이어서 찾은 비율 "+Math.round(c.ch*100)+"%")]];
     let wk="";
@@ -5626,7 +5669,8 @@ var XWING_BANK=["000070900000000002020900073010000506504008031000060080005009010
       MET.map(m=>'<p><span class="sf">'+m[1]+'</span><small>'+(m[2]||"측정 중 · "+Math.min(5,gamesOf(sk.l,15).length)+" / 5판")+'</small><b>'+(c?c[m[0]]:"–")+(c&&pv?'<i>'+(c[m[0]]-pv[m[0]]>=0?"+":"")+(c[m[0]]-pv[m[0]])+'</i>':'')+'</b></p>').join("")+'</div>'+
       '<p class="lbl">풀이 기록</p>';
   }
-  $("vRec").addEventListener("click",e=>{ const b=e.target.closest("[data-rl]"); if(!b) return; MR.recL=+b.dataset.rl; mrSave(); renderRec(); });
+  $("vRec").addEventListener("click",e=>{ const r=e.target.closest("[data-rid]"); if (r){ const R=ST.get("reps",[]).find(x=>x&&String(x.rid)===r.dataset.rid); if (R) openReport(R); return; }
+    const b=e.target.closest("[data-rl]"); if(!b) return; MR.recL=+b.dataset.rl; mrSave(); renderRec(); });
 
   /* ---- 실전 머리 ---- */
   let PBX={foe:null,pose:0};
@@ -5656,6 +5700,7 @@ var XWING_BANK=["000070900000000002020900073010000506504008031000060080005009010
     const hc=left(30,6,P.hints||0), pc=left(10,2,(P.used&&P.used.peek)||0);
     $("bHint").dataset.cost = on&&hc ? "−"+hc : "";
     $("bFill").dataset.cost = on&&pc ? "−"+pc : "";
+    $("bCheck").dataset.cost = on ? "−2~" : "";
   }
   function mrOnPlace(i,units,last){
     if (!isMR()||opts.office) return;
@@ -5698,7 +5743,7 @@ var XWING_BANK=["000070900000000002020900073010000506504008031000060080005009010
     const grade='<div class="mr-g sm"><div class="mgrade g-'+sc.grade+'"><b class="sf">'+sc.grade+'</b></div><div><p class="sc"><b class="sf" id="resNum">0</b><small>점</small></p><p class="br">시간 '+sc.time+' · 정확 '+sc.acc+' · 혼자 힘 '+sc.ind+(opts.hideTime?'':' · '+fmt(P.sec))+'</p></div></div>';
     const conds = g.conds ? '<div class="conds">'+g.conds.map(c=>'<p class="'+(c.ok?"ok":"no")+'">'+(c.ok?CK_I:CK_X)+'<span>'+c.t+'</span><em>'+c.v+'</em></p>').join("")+'</div>' : '';
     const ng='<div class="mrow"><span class="k">내공</span><span class="v up">+'+g.gain+'년</span></div><p class="mnote">'+g.parts.map(p=>p[0]+' '+p[1]).join(" · ")+'</p>';
-    const rep='<button class="replink" data-r="report">이번 판 분석 보기</button>';
+    const rep='<button class="replink" data-r="report">풀이 분석</button>';
     let body="", btns="";
     const seq = g.tries>1 && g.from!=null ? g.tries+'번째 도전 · '+g.from+'점에서 '+sc.total+'점까지' : '첫 도전에 격파';
     if (f && g.win && g.first){
@@ -5706,19 +5751,19 @@ var XWING_BANK=["000070900000000002020900073010000506504008031000060080005009010
       body='<p class="verdict win sf">격파</p><p class="vsub">'+f.n+' · '+seq+'</p>'+grade+conds+
         '<div class="loot2"><p class="k">얻은 장비 · '+SLOTS.find(x=>x[0]===it.s)[1]+'</p><p class="n sf">'+it.n+'</p><div class="ba"><figure><canvas data-lk="b"></canvas><figcaption>지금</figcaption></figure><span class="ar">→</span><figure class="nw"><canvas data-lk="a"></canvas><figcaption>착용 후</figcaption></figure></div></div>'+
         (g.opened?'<div class="mev"><span><b class="sf">'+MR_REG[g.opened].n+'</b> 열림</span><small>'+LVN[g.opened]+'</small></div>':'')+ng+rep;
-      btns='<div class="mbtns one"><button class="btn ink" data-r="wear">착용하고 다음 상대 보기</button></div><div class="mbtns2"><button data-r="home">착용하지 않고 홈으로</button></div>';
+      btns='<div class="mbtns one"><button class="btn ink" data-r="wear">착용하고 계속</button></div><div class="mbtns2"><button data-r="home">나중에 착용</button></div>';
       MRX.preview={before,after};
     } else if (f && !seal(f.id)){
       const k=g.key, why=g.cause;
       const causeT = why==="wrong" ? "제출 오답 "+g.game.rev+"개" : why==="help" ? (sc.ind<30?"도움 기능 −"+(30-sc.ind)+"점":"도움 기능 사용") : "시간";
       let mom="";
-      if (k && why==="wrong") mom='<div class="moment"><p class="k">패배 원인 · '+causeT+'</p><p>'+(opts.hideTime?'':fmt(k.at)+'에 ')+cellN(k.mark)+'에 넣은 '+k.wd+josa(String(k.wd),"이","가").slice(-1)+' 틀렸어요. '+(k.det?'그 칸은 '+k.right+josa(String(k.right),"으로","로",true).slice(1)+' 정해지는 자리였어요.':'그 시점에는 아직 확정되지 않은 칸이었어요.')+'</p></div>';
+      if (k && why==="wrong") mom='<div class="moment"><p class="k">패배 원인 · '+causeT+'</p><p>'+(opts.hideTime?'':fmt(k.at)+'에 ')+cellN(k.mark)+'에 넣은 '+k.wd+josa(String(k.wd),"이","가").slice(-1)+' 틀렸어요. '+(k.det?'그때 이미 정할 수 있었던 칸이에요. 복습에서 다시 찾아보세요.':'그 시점에는 아직 확정되지 않은 칸이었어요.')+'</p></div>';
       else if (k && why==="help") mom='<div class="moment"><p class="k">패배 원인 · '+causeT+'</p><p>'+(opts.hideTime?'':fmt(k.at)+'에 ')+'힌트를 눌렀던 자리를 힌트 없이 다시 풀어 보세요.</p></div>';
       else if (k) mom='<div class="moment"><p class="k">가장 오래 멈춘 구간</p><p>'+(opts.hideTime?'':fmt(k.at)+'부터 ')+k.dur+'초 멈췄어요. '+KIND(k.k)+josa(KIND(k.k),"으로","로",true).slice(KIND(k.k).length)+' 찾을 수 있는 수가 있었어요.</p></div>';
       const ext = g.extra && why!=="stall" ? '<p class="mnote">추가 복습 · '+(opts.hideTime?'':fmt(g.extra.at)+'부터 ')+g.extra.dur+'초 멈춘 구간</p>' : '';
       const rcd=foeRecord(f);
       body='<p class="verdict lose sf">격파 실패</p><p class="vsub">'+f.n+(rcd?' · '+rcd.replace(/<span.*$/,''):'')+'</p>'+grade+conds+(g.game.fixed&&g.game.clean&&f.c.clean?'<p class="mnote">스스로 고친 오답 '+g.game.fixed+'개는 감점도, 조건 위반도 아니에요.</p>':'')+mom+ext+ng+rep;
-      btns='<div class="mbtns">'+(k?'<button class="btn" data-r="miss">'+(why==="wrong"?"틀렸던 한 수 다시 보기":why==="help"?"힌트 없이 다시 풀기":"놓친 한 수 다시 풀기")+'</button>':'<button class="btn" data-r="home">홈으로</button>')+'<button class="btn ink" data-r="retry">바로 재도전</button></div>'+(k?'<div class="mbtns2"><button data-r="home">홈으로</button></div>':'');
+      btns='<div class="mbtns">'+(k?'<button class="btn" data-r="miss">'+(why==="wrong"?"오답 복습":why==="help"?"힌트 없이 복습":"놓친 수 복습")+'</button>':'<button class="btn" data-r="home">홈으로</button>')+'<button class="btn ink" data-r="retry">재도전</button></div>'+(k?'<div class="mbtns2"><button data-r="home">홈으로</button></div>':'');
     } else {
       const st=f?MR.f[f.id]:null, prev=gamesOf(L,11).slice(1), med=prev.length?prev.map(x=>x.s).sort((a,b)=>a-b)[(prev.length/2)|0]:null;
       body='<p class="verdict sf">'+(f?"재대결":"실전")+'</p><p class="vsub">'+(f?f.n:LVN[L])+'</p>'+grade+conds+
@@ -5740,7 +5785,7 @@ var XWING_BANK=["000070900000000002020900073010000506504008031000060080005009010
     $("resBody").className="card res mrres";
     $("resBody").innerHTML='<p class="verdict sf">기록 제외</p><p class="vsub">입력이 비정상적으로 빨라서 이번 판은 기록·격파·내공에 넣지 않았어요.</p>'+
       '<div class="mr-g sm"><div class="mgrade g-B"><b class="sf">–</b></div><div><p class="sc"><b class="sf">'+sc.total+'</b><small>점 (참고)</small></p></div></div>'+
-      '<button class="replink" data-r="report">이번 판 분석 보기</button><div class="mbtns"><button class="btn" data-r="home">홈으로</button><button class="btn ink" data-r="retry">다시 비무</button></div>';
+      '<button class="replink" data-r="report">풀이 분석</button><div class="mbtns"><button class="btn" data-r="home">홈으로</button><button class="btn ink" data-r="retry">다시 비무</button></div>';
     $("result").hidden=false; $("mrResBack").hidden=true;
   }
   // 난이도별 첫 S
@@ -5855,7 +5900,7 @@ var XWING_BANK=["000070900000000002020900073010000506504008031000060080005009010
     if (kd){ e.preventDefault(); return press(kd); }
     if (k==="Backspace"||k==="Delete"||e.code==="NumpadDecimal"||keyZero(e)){ e.preventDefault(); return erase(); }
     if (e.code==="KeyN"){ P.note=!P.note; return draw(); }
-    if (e.code==="KeyH") return hint();
+    if (e.code==="KeyH") return $("bHint").click();
     if (e.code==="KeyR" && !e.metaKey && !e.ctrlKey) return newGame();
     if (k==="Enter" && P.over){ e.preventDefault(); return newGame(); }
     if (k==="Escape" && !$("result").hidden) return closeResult();
