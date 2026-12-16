@@ -12,13 +12,14 @@ var ART_MANIFEST={
       m:{size:[1080,1350], layers:["sky","ridge","inn","inn-glow","river","pier","front"], file:"region/naru/m-{layer}.webp",
         spots:{
           back:{rect:[.06,.22,.34,.34], label:[.20,.22]},
-          hall:{rect:[.06,.35,.50,.56], label:[.28,.35]},
+          hall:{rect:[.06,.35,.50,.56], label:[.30,.37]},
           bank:{rect:[.60,.45,.96,.62], label:[.78,.45]},
           pier:{rect:[.38,.68,.90,.92], label:[.64,.68]},
           fork:{rect:[.60,.24,.96,.36], label:[.78,.24]}
         },
-        cast:{ master:{at:"back",foot:[.20,.34],h:.09}, oneArm:{at:"hall",foot:[.36,.58],h:.13},
-               blackHat:{at:"bank",foot:[.80,.61],h:.12}, ferry:{at:"pier",foot:[.63,.87],h:.16}, me:{foot:[.18,.95],h:.24} }},
+        // 발끝 좌표는 GPT 모바일 배경(m-sky) 1차 시안에 맞춘 값
+        cast:{ master:{at:"back",foot:[.25,.30],h:.09}, oneArm:{at:"hall",foot:[.38,.61],h:.13},
+               blackHat:{at:"bank",foot:[.80,.57],h:.12}, ferry:{at:"pier",foot:[.59,.86],h:.16}, me:{foot:[.20,.92],h:.24} }},
       // PC 가로 16:9 (2560×1440). 오른쪽 34%는 정보 패널이 덮는다. 장소와 인물은 왼쪽 66% 안에.
       w:{size:[2560,1440], layers:["sky","ridge","inn","inn-glow","river","pier","front"], file:"region/naru/w-{layer}.webp", panel:.34,
         spots:{

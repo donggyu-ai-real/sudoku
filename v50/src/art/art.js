@@ -62,7 +62,12 @@ var ART=(function(){
       Object.keys(spec.cast).forEach(who=>{ const c=spec.cast[who]; if (cast && cast.indexOf(who)<0 && who!=="me") return;
         const hh=c.h/M.fig.foot[1], d=document.createElement("div"); d.className="who who-"+who;
         d.style.cssText="left:"+(c.foot[0]*100)+"%;top:"+((c.foot[1]-c.h)*100)+"%;height:"+(hh*100)+"%";
-        img(fill(M.fig.file,{who,pose:"idle"})).then(b=>{ if (!b) return; const lay=[b.src];
+        img(fill(M.fig.file,{who,pose:"idle"})).then(b=>{
+          // 인물 원화가 없으면 그 자리에 코드 인물을 세운다 (GPT 수정안 반영: 배경만 있어도 사람이 사라지지 않게)
+          if (!b){ const cv=document.createElement("canvas"); cv.className="ink"; d.appendChild(cv);
+            const lk=who==="me"?UI.look():who==="master"?WORLD.MASTER.look:WORLD.FOES[who]?WORLD.FOES[who].look:{hat:"none",robe:"long"};
+            requestAnimationFrame(()=>INK.portrait(cv,lk,{clear:true,big:true,flip:who!=="me"})); used.add("cast-ink-"+who); return; }
+          const lay=[b.src];
           const add=src=>{ const i=document.createElement("img"); i.src=src; i.alt=""; d.appendChild(i); };
           if (who==="me"&&UI.st) Promise.all(M.wear.order.map(slot=>img(fill(M.wear.file,{slot,id:UI.st.S.eq[slot],pose:"idle"})))).then(ws=>{ add(b.src); ws.forEach(x=>x&&add(x.src)); });
           else add(b.src);

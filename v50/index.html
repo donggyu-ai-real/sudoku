@@ -314,7 +314,8 @@ hr.ink{border:0;height:1px;background:linear-gradient(90deg,transparent,var(--ru
 .scene .art .ly-river{animation:sway 9s ease-in-out infinite}
 .scene .art .ly-front{animation:sway 6s ease-in-out infinite;transform-origin:50% 100%}
 .scene .art .who{position:absolute;transform:translateX(-50%);aspect-ratio:2/3}
-.scene .art .who img{position:absolute;inset:0;width:100%;height:100%}
+.scene .art .who img,.scene .art .who canvas{position:absolute;inset:0;width:100%;height:100%}
+.scene.hasart .art .who canvas{visibility:visible}
 .scene.hasart canvas{visibility:hidden}
 @keyframes glow{0%,100%{opacity:.85}50%{opacity:1}}
 @keyframes sway{0%,100%{transform:translateX(0)}50%{transform:translateX(.6%)}}
@@ -331,6 +332,10 @@ hr.ink{border:0;height:1px;background:linear-gradient(90deg,transparent,var(--ru
 }
 
 @media (max-width:999px){ .scene.hasart .ttl .in{display:none} }
+
+/* 원화 위: 추천 장소를 더 또렷이, 경지 글은 주인공 그림과 겹치지 않게 오른쪽으로 */
+.scene.hasart .spot.rec .lb{background:rgba(110,40,34,.86);border-bottom-color:#d07a68}
+@media (max-width:999px){ .scene.hasart .me{left:auto;right:22px;text-align:right} }
 
 </style>
 </head>
@@ -1502,7 +1507,7 @@ var INK=(function(){
     const f=new Fig(look); const s=o.big ? Math.min(H*.84/112,W/70) : o.full ? Math.min(H*.5/100,W/62) : H/58; const fy=o.big ? H*.95 : o.full ? H*.7 : H*1.72, fx=o.big ? W*.47 : o.full ? W*(o.flip?.42:.58) : W*.46;
     const oo={flip:o.flip?1:0,rim:o.rim||"#6f6b63",lean:o.lean||0,flat:!(o.full||o.big),stage:o.stage||0};
     for (let i=0;i<50;i++) f.draw(g,fx,fy,s,i*.05,.3,oo);  // 사슬 자리잡기
-    g.clearRect(0,0,W,H); g.fillStyle=gr; g.fillRect(0,0,W,H);
+    g.clearRect(0,0,W,H); g.fillStyle=gr; if(!o.clear)g.fillRect(0,0,W,H);
     f.draw(g,fx,fy,s,2.5,.3,oo);
   }
 
@@ -1563,13 +1568,14 @@ var ART_MANIFEST={
       m:{size:[1080,1350], layers:["sky","ridge","inn","inn-glow","river","pier","front"], file:"region/naru/m-{layer}.webp",
         spots:{
           back:{rect:[.06,.22,.34,.34], label:[.20,.22]},
-          hall:{rect:[.06,.35,.50,.56], label:[.28,.35]},
+          hall:{rect:[.06,.35,.50,.56], label:[.30,.37]},
           bank:{rect:[.60,.45,.96,.62], label:[.78,.45]},
           pier:{rect:[.38,.68,.90,.92], label:[.64,.68]},
           fork:{rect:[.60,.24,.96,.36], label:[.78,.24]}
         },
-        cast:{ master:{at:"back",foot:[.20,.34],h:.09}, oneArm:{at:"hall",foot:[.36,.58],h:.13},
-               blackHat:{at:"bank",foot:[.80,.61],h:.12}, ferry:{at:"pier",foot:[.63,.87],h:.16}, me:{foot:[.18,.95],h:.24} }},
+        // 발끝 좌표는 GPT 모바일 배경(m-sky) 1차 시안에 맞춘 값
+        cast:{ master:{at:"back",foot:[.25,.30],h:.09}, oneArm:{at:"hall",foot:[.38,.61],h:.13},
+               blackHat:{at:"bank",foot:[.80,.57],h:.12}, ferry:{at:"pier",foot:[.59,.86],h:.16}, me:{foot:[.20,.92],h:.24} }},
       // PC 가로 16:9 (2560×1440). 오른쪽 34%는 정보 패널이 덮는다. 장소와 인물은 왼쪽 66% 안에.
       w:{size:[2560,1440], layers:["sky","ridge","inn","inn-glow","river","pier","front"], file:"region/naru/w-{layer}.webp", panel:.34,
         spots:{
@@ -1657,7 +1663,12 @@ var ART=(function(){
       Object.keys(spec.cast).forEach(who=>{ const c=spec.cast[who]; if (cast && cast.indexOf(who)<0 && who!=="me") return;
         const hh=c.h/M.fig.foot[1], d=document.createElement("div"); d.className="who who-"+who;
         d.style.cssText="left:"+(c.foot[0]*100)+"%;top:"+((c.foot[1]-c.h)*100)+"%;height:"+(hh*100)+"%";
-        img(fill(M.fig.file,{who,pose:"idle"})).then(b=>{ if (!b) return; const lay=[b.src];
+        img(fill(M.fig.file,{who,pose:"idle"})).then(b=>{
+          // 인물 원화가 없으면 그 자리에 코드 인물을 세운다 (GPT 수정안 반영: 배경만 있어도 사람이 사라지지 않게)
+          if (!b){ const cv=document.createElement("canvas"); cv.className="ink"; d.appendChild(cv);
+            const lk=who==="me"?UI.look():who==="master"?WORLD.MASTER.look:WORLD.FOES[who]?WORLD.FOES[who].look:{hat:"none",robe:"long"};
+            requestAnimationFrame(()=>INK.portrait(cv,lk,{clear:true,big:true,flip:who!=="me"})); used.add("cast-ink-"+who); return; }
+          const lay=[b.src];
           const add=src=>{ const i=document.createElement("img"); i.src=src; i.alt=""; d.appendChild(i); };
           if (who==="me"&&UI.st) Promise.all(M.wear.order.map(slot=>img(fill(M.wear.file,{slot,id:UI.st.S.eq[slot],pose:"idle"})))).then(ws=>{ add(b.src); ws.forEach(x=>x&&add(x.src)); });
           else add(b.src);
@@ -1777,7 +1788,7 @@ var REGION=(function(){
     const sc=el.querySelector(".scene"); let lay=sc.querySelector(".spots"); if (lay) lay.remove();
     lay=document.createElement("div"); lay.className="spots"; sc.appendChild(lay);
     const put=(id,x0,y0,x1,y1,lx,ly)=>{ const stt=spotState(id); if (stt==="hide") return;
-      const b=document.createElement("button"); b.className="spot"+(g.place===id||(id==="fork"&&g.k==="cross")?" rec":"")+(stt?" "+stt:""); b.dataset.p=id;
+      const b=document.createElement("button"); b.className="spot"+((g.k==="cross"?id==="fork":g.place===id)?" rec":"")+(stt?" "+stt:""); b.dataset.p=id;
       b.style.cssText="left:"+x0+"px;top:"+y0+"px;width:"+(x1-x0)+"px;height:"+(y1-y0)+"px";
       b.innerHTML='<span class="lb" style="left:'+(lx-x0)+'px;top:'+(ly-y0)+'px">'+SPOTN[id]+(stt==="lock"?' <i>닫힘</i>':'')+'</span>';
       b.setAttribute("aria-label",SPOTN[id]); b.onclick=()=>go(id); lay.appendChild(b); };

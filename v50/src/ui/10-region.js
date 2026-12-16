@@ -59,7 +59,7 @@ var REGION=(function(){
     const sc=el.querySelector(".scene"); let lay=sc.querySelector(".spots"); if (lay) lay.remove();
     lay=document.createElement("div"); lay.className="spots"; sc.appendChild(lay);
     const put=(id,x0,y0,x1,y1,lx,ly)=>{ const stt=spotState(id); if (stt==="hide") return;
-      const b=document.createElement("button"); b.className="spot"+(g.place===id||(id==="fork"&&g.k==="cross")?" rec":"")+(stt?" "+stt:""); b.dataset.p=id;
+      const b=document.createElement("button"); b.className="spot"+((g.k==="cross"?id==="fork":g.place===id)?" rec":"")+(stt?" "+stt:""); b.dataset.p=id;
       b.style.cssText="left:"+x0+"px;top:"+y0+"px;width:"+(x1-x0)+"px;height:"+(y1-y0)+"px";
       b.innerHTML='<span class="lb" style="left:'+(lx-x0)+'px;top:'+(ly-y0)+'px">'+SPOTN[id]+(stt==="lock"?' <i>닫힘</i>':'')+'</span>';
       b.setAttribute("aria-label",SPOTN[id]); b.onclick=()=>go(id); lay.appendChild(b); };

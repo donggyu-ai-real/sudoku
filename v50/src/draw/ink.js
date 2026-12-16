@@ -489,7 +489,7 @@ var INK=(function(){
     const f=new Fig(look); const s=o.big ? Math.min(H*.84/112,W/70) : o.full ? Math.min(H*.5/100,W/62) : H/58; const fy=o.big ? H*.95 : o.full ? H*.7 : H*1.72, fx=o.big ? W*.47 : o.full ? W*(o.flip?.42:.58) : W*.46;
     const oo={flip:o.flip?1:0,rim:o.rim||"#6f6b63",lean:o.lean||0,flat:!(o.full||o.big),stage:o.stage||0};
     for (let i=0;i<50;i++) f.draw(g,fx,fy,s,i*.05,.3,oo);  // 사슬 자리잡기
-    g.clearRect(0,0,W,H); g.fillStyle=gr; g.fillRect(0,0,W,H);
+    g.clearRect(0,0,W,H); g.fillStyle=gr; if(!o.clear)g.fillRect(0,0,W,H);
     f.draw(g,fx,fy,s,2.5,.3,oo);
   }
 

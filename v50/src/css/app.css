@@ -302,7 +302,8 @@ hr.ink{border:0;height:1px;background:linear-gradient(90deg,transparent,var(--ru
 .scene .art .ly-river{animation:sway 9s ease-in-out infinite}
 .scene .art .ly-front{animation:sway 6s ease-in-out infinite;transform-origin:50% 100%}
 .scene .art .who{position:absolute;transform:translateX(-50%);aspect-ratio:2/3}
-.scene .art .who img{position:absolute;inset:0;width:100%;height:100%}
+.scene .art .who img,.scene .art .who canvas{position:absolute;inset:0;width:100%;height:100%}
+.scene.hasart .art .who canvas{visibility:visible}
 .scene.hasart canvas{visibility:hidden}
 @keyframes glow{0%,100%{opacity:.85}50%{opacity:1}}
 @keyframes sway{0%,100%{transform:translateX(0)}50%{transform:translateX(.6%)}}
@@ -319,3 +320,7 @@ hr.ink{border:0;height:1px;background:linear-gradient(90deg,transparent,var(--ru
 }
 
 @media (max-width:999px){ .scene.hasart .ttl .in{display:none} }
+
+/* 원화 위: 추천 장소를 더 또렷이, 경지 글은 주인공 그림과 겹치지 않게 오른쪽으로 */
+.scene.hasart .spot.rec .lb{background:rgba(110,40,34,.86);border-bottom-color:#d07a68}
+@media (max-width:999px){ .scene.hasart .me{left:auto;right:22px;text-align:right} }
