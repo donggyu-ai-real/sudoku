@@ -4,7 +4,7 @@ from playwright.sync_api import sync_playwright
 from pathlib import Path
 import sys, json
 ROOT=Path(__file__).resolve().parent.parent
-URL=(ROOT/'naru-complete.html').as_uri()
+URL=(ROOT/'qa.html').as_uri()
 OUT=ROOT/'tests'/'shots'; OUT.mkdir(exist_ok=True)
 ok=0; bad=0; log=[]
 def T(name,cond,info=''):

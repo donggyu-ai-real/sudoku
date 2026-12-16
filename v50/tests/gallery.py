@@ -6,10 +6,10 @@ with sync_playwright() as w:
  for width,height in [(390,844),(1280,800)]:
   p=b.new_page(viewport=dict(width=width,height=height));err=[];p.on("pageerror",lambda x:err.append(str(x)))
   p.goto(Path('naru-gallery.html').resolve().as_uri())
-  assert p.locator("button").count()==26,err
-  p.evaluate('''async()=>{for(let i=0;i<26;i++){document.querySelectorAll('button')[i].click();await Promise.all(Array.from(document.images).map(im=>im.decode()))}}''')
+  assert p.locator("button").count()==18,err
+  p.evaluate('''async()=>{for(let i=0;i<18;i++){document.querySelectorAll('button')[i].click();await Promise.all(Array.from(document.images).map(im=>im.decode()))}}''')
   assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
-  p.get_by_text('쾌검',exact=True).first.click()
+  p.get_by_text('쾌검 문도',exact=True).first.click()
   p.screenshot(path='tests/shots/'+str(width)+'-gallery.png')
   assert not err,err
-  print(width,'26 passed')
+  print(width,'18 passed')

@@ -10,7 +10,7 @@ def T(n,c):
     ok+=c; bad+=(not c); print(('통과' if c else '실패')+' · '+n)
 try:
   with sync_playwright() as pw:
-    b=pw.chromium.launch(args=['--no-sandbox']); p=b.new_page(viewport=dict(width=390,height=844))
+    b=pw.chromium.launch(executable_path=__import__('os').getenv('CHROME'),args=['--no-sandbox']); p=b.new_page(viewport=dict(width=390,height=844))
     p.route(re.compile(r'^https?://(?!127\.0\.0\.1)'),lambda r:r.abort())
     p.goto('http://127.0.0.1:8768/index.html'); p.wait_for_timeout(300)
     p.evaluate("localStorage.clear();localStorage.setItem('sdk3-naru',JSON.stringify(Object.assign(GROW.fresh(),{seen:{intro:1}})))"); p.reload(); p.wait_for_timeout(1000)

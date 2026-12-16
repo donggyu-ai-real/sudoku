@@ -7,9 +7,8 @@ var ART=(function(){
   "use strict";
   const M=ART_MANIFEST, cache=new Map();
   const off=/[?&]art=0\b/.test(location.search);
-  /* 옷 겹침 그림(wear): GPT 1차분은 평면 벡터라 칠한 인물 위에서 화풍이 어긋난다. 칠한 레이어가 올 때까지 게임에서는 끈다.
-     manifest 의 wear.on 을 true 로 바꾸거나 주소에 ?wear=1 을 붙이면 켜진다(비교용). */
-  const wearOn=!!M.wear.on || /[?&]wear=1\b/.test(location.search);
+  // The old wear overlays are retired. Use one painted outfit per character.
+  const wearOn=false;
   let idx=null, idxP=null;
   const fill=(t,o)=>t.replace(/\{(\w+)\}/g,(m,k)=>o[k]);
   function index(){
@@ -33,8 +32,11 @@ var ART=(function(){
     INK.portrait(cv,look,o); cv.dataset.art="";
     if (!o.who) return;
     const tok=cv._tok=++tokN, pose=o.pose||"idle";
-    const base=img(fill(M.fig.file,{who:o.who,pose})).then(pic=>pic||img(fill(M.fig.file,{who:o.who,pose:"idle"})));cv.dataset.pose=pose;
-    const wear=o.who==="me"&&wearOn&&UI.st?M.wear.order.map(slot=>{ const id=UI.st.S.eq[slot==="sword"?"sword":slot]; return img(fill(M.wear.file,{slot,id,pose:"idle"})); }):[];
+    const skin=o.who==='me'?ROBES.current(UI.st.S):'base'
+    const file=skin!=='base'?ROBES.find(skin).file:fill(M.fig.file,{who:o.who,pose})
+    const base=img(file).then(pic=>pic||img(fill(M.fig.file,{who:o.who,pose:"idle"})))
+    cv.dataset.pose=pose;cv.dataset.skinId=skin
+    const wear=[]
     Promise.all([base,...wear]).then(([b,...ws])=>{
       if (!b || cv._tok!==tok) return;
       const r=cv.getBoundingClientRect(), D=Math.min(2,devicePixelRatio||1), W=r.width||64, H=r.height||72;
@@ -70,19 +72,21 @@ var ART=(function(){
         const mist=document.createElement("img");mist.src=ims[0].src;mist.alt="";mist.style.cssText="position:absolute;object-fit:cover;filter:blur(25px) brightness(.38);left:"+(-left)+"px;top:"+(-top)+"px;width:"+r.width+"px;height:"+r.height+"px";box.appendChild(mist)
       }
       spec.layers.forEach((l,k)=>{ if (!ims[k]) return; const im=document.createElement("img"); im.src=ims[k].src; im.alt=""; im.className="ly ly-"+l; box.appendChild(im); used.add("region-"+kind+"-"+l); });
-      // 인물: 원화가 있는 사람만 그 자리에 세운다
+      SKYFX.mount(box,kind);
       Object.keys(spec.cast).forEach(who=>{ const c=spec.cast[who]; if (cast && cast.indexOf(who)<0 && who!=="me") return;
         const hh=c.h/M.fig.foot[1], d=document.createElement("div"); d.className="who who-"+who;
         d.style.cssText="left:"+(c.foot[0]*100)+"%;top:"+((c.foot[1]-c.h)*100)+"%;height:"+(hh*100)+"%";
-        img(fill(M.fig.file,{who,pose:"idle"})).then(b=>{
+        const skin=who==="me"?ROBES.current(UI.st.S):"base";
+        const src=who==="me"?ROBES.find(skin).file:fill(M.fig.file,{who,pose:"idle"});
+        d.dataset.skinId=skin;
+        img(src).then(b=>{
           // 인물 원화가 없으면 그 자리에 코드 인물을 세운다 (GPT 수정안 반영: 배경만 있어도 사람이 사라지지 않게)
           if (!b){ const cv=document.createElement("canvas"); cv.className="ink"; d.appendChild(cv);
             const lk=who==="me"?UI.look():who==="master"?WORLD.MASTER.look:WORLD.FOES[who]?WORLD.FOES[who].look:{hat:"none",robe:"long"};
             requestAnimationFrame(()=>INK.portrait(cv,lk,{clear:true,big:true,flip:who!=="me"})); used.add("cast-ink-"+who); return; }
           const lay=[b.src];
           const add=src=>{ const i=document.createElement("img"); i.src=src; i.alt=""; d.appendChild(i); };
-          if (who==="me"&&wearOn&&UI.st) Promise.all(M.wear.order.map(slot=>img(fill(M.wear.file,{slot,id:UI.st.S.eq[slot],pose:"idle"})))).then(ws=>{ add(b.src); ws.forEach(x=>x&&add(x.src)); });
-          else add(b.src);
+          add(b.src);
           used.add("cast-"+who); });
         box.appendChild(d); });
       return {box,kind,spec,map:(x,y)=>[left+x*w,top+y*h]};

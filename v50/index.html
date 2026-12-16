@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0e0f12">
-<title>나루터 객잔 · v50 실험판</title>
+<title>강호록 · 나루터 객잔</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -364,6 +364,57 @@ hr.ink{border:0;height:1px;background:linear-gradient(90deg,transparent,var(--ru
 .res .vs.win.on[data-style=jeong] .st:before{border-radius:0;inset:-6px}
 @keyframes printInk{from{opacity:1;scale:.75}to{opacity:0;scale:1.5}}
 @media(prefers-reduced-motion:reduce){.res .vs.win.on .st:before{display:none}.res .vs .st,.cq .seal.big{transition:none}}
+/* 강호록 · 옷과 날씨 */
+.weather{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.weather>*{position:absolute}
+.ember{width:12%;aspect-ratio:1;translate:-50% -50%;background:radial-gradient(#ffac595e,#ff692819 36%,transparent 67%);animation:lamp 3.1s ease-in-out infinite alternate;mix-blend-mode:screen}
+.fog{width:78%;height:13%;left:12%;background:radial-gradient(ellipse at 37% 50%,#f4efdf38,transparent 51%),radial-gradient(ellipse at 60% 48%,#efe6d72b,transparent 50%);animation:drift 19s ease-in-out infinite alternate}
+.ripple{height:1.2px;background:#fff6df;opacity:0;animation:rip 4.4s ease-in-out infinite;border-radius:50%}
+.grass{bottom:-1%;left:-2%;width:17%;opacity:.79;transform-origin:25% bottom;animation:reed 5s ease-in-out infinite alternate}
+@keyframes reed{to{transform:skewX(-8deg)}}
+@keyframes lamp{from{opacity:.25;scale:.8}to{opacity:1;scale:1.14}}
+@keyframes rip{0%,100%{opacity:0;transform:scaleX(.25)}50%{opacity:.62;transform:translateX(55%) scaleX(1.1)}}
+@keyframes drift{from{transform:translateX(-15%)}to{transform:translateX(20%)}}
+.scene.hasart .art:after{display:none}
+.scene.hasart .spot .lb{background:#161415dc;letter-spacing:.03em;padding-inline:11px}
+.reg .scene .me{background:linear-gradient(90deg,transparent,#181515b3 18%);padding:4px 8px 4px 23px}
+.gear .fig{height:clamp(208px,33svh,315px)}
+.gear .lst{padding-bottom:36px}
+.fits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:15px 0 28px}
+.fits button,.charms button{background:linear-gradient(145deg,#242428,#16171a);border:1px solid #3b3939;padding:8px 2px;position:relative}
+.gear .fits button[data-id] img{display:block;width:100%;height:clamp(88px,25vw,147px);object-fit:contain;background:none;border-radius:0;margin:0 auto 4px}
+.fits button[disabled] img{opacity:.5;filter:grayscale(1)}
+.fits b,.fits small{display:block;font:600 13px/1.65 var(--serif);color:var(--ink)}
+.fits small,.charms button{font:12px/1.5 var(--sans);color:#bcb3a8;word-break:keep-all}
+.fits button[aria-pressed=true],.charms button[aria-pressed=true]{border-color:#cc8971;background:radial-gradient(#54332c,#231c1d)}
+.fits [aria-pressed=true] small{color:#f3ad99}
+.charms{display:flex;gap:5px}.charms button{flex:1;min-height:46px}.charms button:disabled{opacity:.55}
+.badge{font:12px var(--serif);padding:2px 5px;margin:0 4px;border:1px solid currentColor;color:#d78770}
+.badge.b_jade{color:#a2b8a6}.badge.b_knot{color:#eee4d5}
+.gift{display:flex;gap:14px;align-items:center;border-left:2px solid #8d3931;background:linear-gradient(90deg,#322220,transparent);padding:10px}
+.gift img{width:30%;max-height:135px;object-fit:contain}
+.gift button{min-height:42px}
+.res .gain:has(.gift){grid-template-columns:1fr}
+.res .gain:has(.gift)>.mk{display:none}
+.prep .vs:after{content:"";position:absolute;left:50%;top:5%;height:90%;width:2px;transform:skewX(-14deg);background:linear-gradient(transparent,#b34f3c,transparent);pointer-events:none}
+.prep .vs canvas{animation:ink-enter .42s ease-out both}
+@keyframes ink-enter{from{opacity:.1;translate:0 6px}to{opacity:1;translate:0}}
+.cq.painted[data-view=intro]{background-position:29% center}
+.cq.painted[data-view=cross]{background-position:56% center}
+.cq .act.main,.prep [data-start],.res .btns .main{clip-path:polygon(0 4%,2% 6%,94% 0,100% 5%,99% 97%,93% 95%,1% 100%)}
+.school h3:before{content:"";width:15px;height:15px;display:inline-block;border:2px solid #b1624d;transform:rotate(45deg)}
+.school[data-s=sim] h3:before{border-radius:100%;box-shadow:inset 0 0 0 3px #171719,inset 0 0 0 4px #b1624d}
+.school[data-s=kwae] h3:before{transform:skew(-28deg);border-width:0 3px;width:9px}
+@media(max-width:380px){.reg .scene .ttl{top:8px}.reg .ttl h1{font-size:24px}.reg .ttl p{margin-top:1px}}
+@media(min-width:1000px){.gear>div:first-child{position:sticky;top:0}.gear .fig{height:62vh}.fits{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.weather>* , .prep .vs canvas{animation:none!important}.weather .fog{display:none}}
+.res .rewards{margin:12px 0 16px}.res .rewards .gain{border:none;padding:0}
+.res .rewards .gift{animation:ink-enter .48s ease-out both}
+.res .rewards .gift b{font:700 20px var(--serif)}
+.res .rewards .gift .lnk{color:#efb5a0;border-bottom:1px solid #88483a}
+.res .rewards .gift img{height:113px;width:80px}
+
+@media(prefers-reduced-motion:reduce){.res .rewards .gift{animation:none}}
 
 </style>
 </head>
@@ -1026,6 +1077,29 @@ var GROW=(function(){
   return {jo,mastery,anyDan2,lockIn,fresh,sane,rankOf,foeSt,beaten,seals,bossOpen,game,training,choose,equip,goal};
 })();
 
+// Inventory and combat stats are unchanged. A skin is an independent, reversible choice.
+const ROBES=(()=>{
+ const list=[
+ ['base','떠돌이','첫 여정'],['s_long','나루의 검객','외팔 검객 첫 승리'],['h_veil','검은 그림자','검은 삿갓 첫 승리'],['r_red','강을 건넌 자','나루의 주인 첫 승리'],['h_black','달빛 나그네','혼자 풀기 첫 S'],
+ ['s_twin','쾌검 문도','쾌검 3단'],['r_layer','정검 문도','정검 3단'],['s_dark','심검 문도','심검 3단'],
+ ['rank2','먼 길의 검객','일류'],['rank3','학의 장포','절정'],['rank4','산수 장포','초절정'],['rank5','백발의 고수','화경'],['rank6','은둔 고수','현경']
+ ].map(([id,name,from])=>({id,name,from,file:'fig/'+(id==='base'?'me-idle':id)+'.webp'}))
+ const find=id=>list.find(r=>r.id===id)
+ const has=(s,id)=>!!find(id)&&(id==='base'||(id.startsWith('rank')?s.ng>=WORLD.RANKS[+id.slice(4)].ng:s.inv.includes(id)))
+ function current(s){
+  if(has(s,s.outfit))return s.outfit
+  return [s.eq.robe,s.eq.hat,s.eq.sword].find(k=>has(s,k))||'base'
+ }
+ function wear(s,id){
+  if(!has(s,id))return s
+  return {...(WORLD.ITEMS[id]?GROW.equip(s,id):s),outfit:id}
+ }
+ function load(root){
+  root.querySelectorAll('[data-skin]').forEach(i=>ART.img(find(i.dataset.skin).file).then(p=>{if(p)i.src=p.src;else i.hidden=true}))
+ }
+ return {list,find,has,current,wear,load}
+})()
+
 /* 저장: 실험판 전용 접두사 sdk3-. 본편(sdk2-*) 키는 읽지도 쓰지도 않는다.
    sdk3-naru       진행 상태 (GROW.fresh 모양, v:1)
    sdk3-naru-game  진행 중인 판 (새로고침해도 이어서) */
@@ -1636,9 +1710,8 @@ var ART=(function(){
   "use strict";
   const M=ART_MANIFEST, cache=new Map();
   const off=/[?&]art=0\b/.test(location.search);
-  /* 옷 겹침 그림(wear): GPT 1차분은 평면 벡터라 칠한 인물 위에서 화풍이 어긋난다. 칠한 레이어가 올 때까지 게임에서는 끈다.
-     manifest 의 wear.on 을 true 로 바꾸거나 주소에 ?wear=1 을 붙이면 켜진다(비교용). */
-  const wearOn=!!M.wear.on || /[?&]wear=1\b/.test(location.search);
+  // The old wear overlays are retired. Use one painted outfit per character.
+  const wearOn=false;
   let idx=null, idxP=null;
   const fill=(t,o)=>t.replace(/\{(\w+)\}/g,(m,k)=>o[k]);
   function index(){
@@ -1662,8 +1735,11 @@ var ART=(function(){
     INK.portrait(cv,look,o); cv.dataset.art="";
     if (!o.who) return;
     const tok=cv._tok=++tokN, pose=o.pose||"idle";
-    const base=img(fill(M.fig.file,{who:o.who,pose})).then(pic=>pic||img(fill(M.fig.file,{who:o.who,pose:"idle"})));cv.dataset.pose=pose;
-    const wear=o.who==="me"&&wearOn&&UI.st?M.wear.order.map(slot=>{ const id=UI.st.S.eq[slot==="sword"?"sword":slot]; return img(fill(M.wear.file,{slot,id,pose:"idle"})); }):[];
+    const skin=o.who==='me'?ROBES.current(UI.st.S):'base'
+    const file=skin!=='base'?ROBES.find(skin).file:fill(M.fig.file,{who:o.who,pose})
+    const base=img(file).then(pic=>pic||img(fill(M.fig.file,{who:o.who,pose:"idle"})))
+    cv.dataset.pose=pose;cv.dataset.skinId=skin
+    const wear=[]
     Promise.all([base,...wear]).then(([b,...ws])=>{
       if (!b || cv._tok!==tok) return;
       const r=cv.getBoundingClientRect(), D=Math.min(2,devicePixelRatio||1), W=r.width||64, H=r.height||72;
@@ -1699,19 +1775,21 @@ var ART=(function(){
         const mist=document.createElement("img");mist.src=ims[0].src;mist.alt="";mist.style.cssText="position:absolute;object-fit:cover;filter:blur(25px) brightness(.38);left:"+(-left)+"px;top:"+(-top)+"px;width:"+r.width+"px;height:"+r.height+"px";box.appendChild(mist)
       }
       spec.layers.forEach((l,k)=>{ if (!ims[k]) return; const im=document.createElement("img"); im.src=ims[k].src; im.alt=""; im.className="ly ly-"+l; box.appendChild(im); used.add("region-"+kind+"-"+l); });
-      // 인물: 원화가 있는 사람만 그 자리에 세운다
+      SKYFX.mount(box,kind);
       Object.keys(spec.cast).forEach(who=>{ const c=spec.cast[who]; if (cast && cast.indexOf(who)<0 && who!=="me") return;
         const hh=c.h/M.fig.foot[1], d=document.createElement("div"); d.className="who who-"+who;
         d.style.cssText="left:"+(c.foot[0]*100)+"%;top:"+((c.foot[1]-c.h)*100)+"%;height:"+(hh*100)+"%";
-        img(fill(M.fig.file,{who,pose:"idle"})).then(b=>{
+        const skin=who==="me"?ROBES.current(UI.st.S):"base";
+        const src=who==="me"?ROBES.find(skin).file:fill(M.fig.file,{who,pose:"idle"});
+        d.dataset.skinId=skin;
+        img(src).then(b=>{
           // 인물 원화가 없으면 그 자리에 코드 인물을 세운다 (GPT 수정안 반영: 배경만 있어도 사람이 사라지지 않게)
           if (!b){ const cv=document.createElement("canvas"); cv.className="ink"; d.appendChild(cv);
             const lk=who==="me"?UI.look():who==="master"?WORLD.MASTER.look:WORLD.FOES[who]?WORLD.FOES[who].look:{hat:"none",robe:"long"};
             requestAnimationFrame(()=>INK.portrait(cv,lk,{clear:true,big:true,flip:who!=="me"})); used.add("cast-ink-"+who); return; }
           const lay=[b.src];
           const add=src=>{ const i=document.createElement("img"); i.src=src; i.alt=""; d.appendChild(i); };
-          if (who==="me"&&wearOn&&UI.st) Promise.all(M.wear.order.map(slot=>img(fill(M.wear.file,{slot,id:UI.st.S.eq[slot],pose:"idle"})))).then(ws=>{ add(b.src); ws.forEach(x=>x&&add(x.src)); });
-          else add(b.src);
+          add(b.src);
           used.add("cast-"+who); });
         box.appendChild(d); });
       return {box,kind,spec,map:(x,y)=>[left+x*w,top+y*h]};
@@ -1777,6 +1855,33 @@ var UI=(function(){
   return {popSkip,$,$$,esc,fmt,jo,today,CLK,st,look:lookOf,syncLook,show,onLeave,veil,toast,portrait,seal,get cur(){return cur;}};
 })();
 
+// Decorative marks share the exact art frame with the clickable map.
+const SKYFX=(()=>{
+ function badge(s){
+   const k=s.eq.belt,n=WORLD.ITEMS[k]?.n
+   return !n||k==='b_none'?'':'<i class="badge '+k+'">'+n+'</i>'
+ }
+ function mount(box,kind){
+   const wide=kind==='w',layer=document.createElement("div")
+   layer.className="weather";layer.setAttribute("aria-hidden","true")
+   const points=wide?[[17.6,49.6],[23.2,50],[31,50],[38,54]]:[[17,45],[49,44],[18,25],[58,64]]
+   let out=points.map(([x,y],i)=>'<i class="ember" style="left:'+x+'%;top:'+y+'%;animation-delay:-'+i*.72+'s"></i>').join('')
+   out+='<i class="fog" style="top:'+(wide?25:30)+'%"></i>'
+   for(let i=1;i<=22;i++){
+     // PC: 오른쪽 34%는 정보 패널이 덮으므로 패널 왼쪽의 강물(뒤쪽 강줄기, 배 옆 수면)에 둔다
+     const x=wide?50+(i*29%14):54+(i*7%10),y=wide?(i<=12?35+i*.9:74+(i-12)*1.1):36+i*.62
+     out+='<i class="ripple" style="left:'+x+'%;top:'+y+'%;width:'+(i%5+1)+'%;animation-delay:-'+i*.41+'s"></i>'
+   }
+   out+='<svg class="grass" viewBox="0 0 120 120" fill="none" stroke="#151316" stroke-linecap="round">'
+   for(let i=0;i<10;i++){
+     const x=i*6-20,tx=x+11+(i*17%48),ty=20+(i*37%64)
+     out+='<path stroke-width="1.8" d="M'+x+' 123 Q'+x+' 64 '+tx+' '+ty+'"/><path stroke-width="4" d="M'+tx+' '+ty+' l8 -8"/>'
+   }
+   layer.innerHTML=out+'</svg>';box.appendChild(layer)
+ }
+ return {mount,badge}
+})()
+
 /* 지역 화면: 지금 있는 곳 + 다음에 할 일 하나 + 행선지 */
 var REGION=(function(){
   "use strict";
@@ -1803,8 +1908,8 @@ var REGION=(function(){
       ? '<button class="node rec" data-p="fork"><h3>갈림길'+(S.next?'':'<span class="tag">지금 갈 곳</span>')+'</h3><p>'+(S.next?"지난번엔 "+WORLD.REGIONS[S.next].n+"으로 갔다. 다른 길도 열려 있다.":"강 건너편. 대나무 숲과 산길로 길이 나뉜다.")+'</p></button>'
       : '<div class="node lock"><h3>강 건너 · 갈림길</h3><p>나루의 주인에게 인정받으면 배가 뜬다. 대나무 숲(새 초식)과 산길(새 상대) 중 하나를 고른다.</p></div>';
     const html='<div class="scene"><canvas></canvas><div class="ttl"><h1>'+R.n+'</h1><p>난이도 '+R.lvN+'<span class="in"> · '+esc(R.intro)+'</span></p></div>'+
-      '<div class="me"><b>'+WORLD.RANKS[rk].n+'</b>내공 '+WORLD.ngTxt(S.ng)+(school?' · '+school:'')+'</div></div>'+
-      '<div class="side"><div class="goal"><div class="k">지금</div><h2>'+esc(g.t)+'</h2><p>'+esc(g.s)+'</p>'+(g.place?'<button class="act main" data-go="'+g.place+'">'+(g.k==="cross"?"선착장으로":"그곳으로 간다")+'</button>':'')+'</div>'+
+      '<div class="me"><b>'+WORLD.RANKS[rk].n+'</b>'+SKYFX.badge(S)+'내공 '+WORLD.ngTxt(S.ng)+(school?' · '+school:'')+'</div></div>'+
+      '<div class="side"><div class="goal"><div class="k">지금</div><h2>'+esc(g.t)+'</h2><p>'+esc(g.s)+'</p>'+(g.place?'<button class="act main" data-go="'+g.place+'">'+(g.k==="cross"?"선착장으로":"이곳으로 이동")+'</button>':'')+'</div>'+
       '<div class="route">'+nodes+fork+'</div>'+
       '<div class="bar"><button data-b="gear"><b>행장</b></button><button data-b="rec">기록</button><button data-b="set">설정</button></div></div>';
     show("reg",html,el=>{
@@ -2137,8 +2242,12 @@ var RESULT=(function(){
     const out=[];
     for (const e of R.ev){
       if (e.k==="ng") out.push(['내공','<b>내공 +'+e.n+'년</b><p>'+e.why+' · 지금 '+WORLD.ngTxt(st.S.ng)+'</p>']);
-      if (e.k==="rank") out.push(['경지','<b>'+WORLD.RANKS[e.r].n+'의 경지에 올랐다</b><p>모습이 바뀐다. 내공은 판을 쉽게 만들지 않는다.</p>']);
-      if (e.k==="item") out.push(['얻음','<b>'+WORLD.ITEMS[e.id].n+'</b><p>'+e.why+'</p><button class="lnk" data-wear="'+e.id+'">지금 입는다</button>']);
+      if (e.k==="rank") out.push(['경지','<b>'+WORLD.RANKS[e.r].n+'의 경지에 올랐다</b><p>행장에서 경지별 차림을 볼 수 있다.</p>']);
+      if (e.k==="item"||e.k==="rank"&&ROBES.find('rank'+e.r)) {
+        const k=e.k==="rank"?'rank'+e.r:e.id, skin=ROBES.find(k)
+        if(skin)out.push(['차림','<div class="gift"><img alt="" data-skin="'+k+'"><div><b>'+skin.name+'</b><p>'+skin.from+(WORLD.ITEMS[k]?' · '+WORLD.ITEMS[k].n:'')+'</p><button class="lnk" data-wear="'+k+'">지금 입기</button></div></div>'])
+        else out.push(['장식','<b>'+WORLD.ITEMS[k].n+'</b><p>'+e.why+'</p><button class="lnk" data-wear="'+k+'">명패에 달기</button>'])
+      }
       if (e.k==="goal") out.push(['문파','<b>'+WORLD.SCHOOLS[e.school].n+' 실전 목표 '+e.n+'판째</b><p>'+WORLD.SCHOOLS[e.school].goal.n+'</p>']);
       if (e.k==="perfect") out.push(['완승','<b>'+WORLD.FOES[e.foe].n+'에게 첫 완승</b><p>틀린 숫자를 한 번도 놓지 않았다. 기록에 완승으로 남는다.</p>']);
       if (e.k==="firstS") out.push(['숙달','<b>'+WORLD.FOES[e.foe].n+' S 승리</b><p>나루터 숙달 '+GROW.mastery(st.S)+'/3. 이 기록은 지워지지 않는다.</p>']);
@@ -2158,7 +2267,7 @@ var RESULT=(function(){
     show("res",'<div class="wrap2"><div><div class="vs '+(f?(w?"win":"lose"):"")+'"><canvas class="l"></canvas>'+(f?'<canvas class="r"></canvas>':'')+'<div class="st">'+(f?(w?seal(f.boss?"정복":v.perfect?"완승":"격파","big"):seal("패","big dim")):seal(sc.grade,"big"))+'</div></div></div>'+
       '<div class="pad"><h1>'+esc(W.h)+'</h1><p class="why">'+W.p+'</p>'+say+(W.x||"")+
       '<div class="score"><div class="tot"><b>'+sc.total+'</b><span>'+sc.grade+'</span>'+off+'</div><div class="parts"><span>시간 <b>'+sc.time+'</b>/40</span><span>정확도 <b>'+sc.acc+'</b>/30</span><span>혼자 힘 <b>'+sc.ind+'</b>/30</span></div>'+
-      '<small>'+(R.P.rev?"제출 때 찾아낸 오답 "+R.P.rev+"개 −"+R.P.rev*8+". ":"")+(R.slips&&R.P.rev<R.slips?"스스로 고친 숫자 "+(R.slips-R.P.rev)+"개는 감점 없음. ":"")+'채점은 v41과 같다.</small></div>'+
+      '<small>'+(R.P.rev?"제출 때 찾아낸 오답 "+R.P.rev+"개 −"+R.P.rev*8+". ":"")+(R.slips&&R.P.rev<R.slips?"스스로 고친 숫자 "+(R.slips-R.P.rev)+"개는 감점 없음. ":"")+'시간 40점 · 정확도 30점 · 혼자 힘 30점 기준.</small></div>'+
       (f?PLACE.story(R.foe):"")+
       '<div class="gains">'+gainsHtml(R)+'</div></div></div>'+
       '<div class="btns">'+nextBtn+'<button class="act" data-home>나루터 객잔으로</button></div>',el=>{
@@ -2169,7 +2278,24 @@ var RESULT=(function(){
       el.querySelector("[data-home]").onclick=REGION.render;
       const ag=el.querySelector("[data-again]"); if (ag) ag.onclick=()=>f?PLACE.prep(R.foe):PLACE.open("hall");
       const cq=el.querySelector("[data-conq]"); if (cq) cq.onclick=()=>CONQ.conquer();
-      el.querySelectorAll("[data-wear]").forEach(b=>b.onclick=()=>{ st.set(GROW.equip(st.S,b.dataset.wear)); b.textContent="입었다"; b.disabled=true; portrait(el.querySelector("canvas.l"),look(),{full:1,bg0:"#22232a",bg1:"#0e0f12",rim:"#b8ad98",who:"me",pose:"win"}); });
+      const gifts=el.querySelectorAll(".gain:has(.gift)")
+      if(gifts.length){
+        const strip=document.createElement("div");strip.className="rewards"
+        el.querySelector(".why").after(strip)
+        gifts.forEach(x=>strip.appendChild(x))
+      }
+      ROBES.load(el)
+      el.querySelectorAll("[data-wear]").forEach(b=>b.onclick=()=>{
+        const id=b.dataset.wear, skin=ROBES.find(id)
+        st.set(skin?ROBES.wear(st.S,id):GROW.equip(st.S,id))
+        el.querySelectorAll("[data-wear]").forEach(t=>{
+          const outfit=ROBES.find(t.dataset.wear)
+          t.disabled=t.dataset.wear===(outfit?ROBES.current(st.S):st.S.eq.belt)
+          t.textContent=t.disabled?"착용 중":outfit?"지금 입기":"명패에 달기"
+        })
+        portrait(el.querySelector("canvas.l"),look(),{full:1,who:"me",pose:"win"})
+        UI.toast((skin?skin.name:WORLD.ITEMS[id].n)+" · 착용 중")
+      })
     });
   }
   return {show:show_};
@@ -2264,7 +2390,7 @@ var TRAINUI=(function(){
     T.ms+=CLK.now()-T.t0; T.run=false; T.over=true;
     const t=T.ms/1000, pass=TRAIN.pass(T.spec,t,T.miss,done);
     const r=GROW.training(st.S,{school:T.k,pass,sec:t,miss:T.miss,exam:T.exam}); st.set(r.S);
-    const evs=r.ev.map(e=>e.k==="ng"?"내공 +"+e.n+"년":e.k==="trPass"?"수련 통과 기록":e.k==="examPass"?"고급 국면 시험 통과 "+e.n+"번째":e.k==="dan"?WORLD.SCHOOLS[e.school].n+" "+e.dan+"단":e.k==="item"?jo(WORLD.ITEMS[e.id].n,"을","를")+" 받았다":e.k==="bossOpen"?"나루의 주인이 상대해 준다":e.k==="rank"?WORLD.RANKS[e.r].n+"의 경지":"").filter(Boolean);
+    const evs=r.ev.map(e=>e.k==="ng"?"내공 +"+e.n+"년":e.k==="trPass"?"수련 통과 기록":e.k==="examPass"?"고급 국면 시험 통과 "+e.n+"번째":e.k==="dan"?WORLD.SCHOOLS[e.school].n+" "+e.dan+"단":e.k==="item"?(ROBES.find(e.id)?ROBES.find(e.id).name+" 차림 · 행장에서 착용":WORLD.ITEMS[e.id].n+" · 명패 장식"):e.k==="bossOpen"?"나루의 주인이 상대해 준다":e.k==="rank"?WORLD.RANKS[e.r].n+"의 경지":"").filter(Boolean);
     const why=pass?"통과":(!done?"틀린 수가 허용을 넘었다":t>T.spec.limit?"시간 "+fmt(t)+" · 목표 "+fmt(T.spec.limit)+"을 넘겼다":"허용보다 많이 틀렸다");
     veil('<h2>'+(pass?(T.exam?"시험 통과":"수련 통과"):"이번엔 통과하지 못했다")+'</h2><p>'+fmt(t)+" · 틀림 "+T.miss+" · "+why+'</p><p>'+evs.join(" · ")+'</p>',[{t:"한 번 더",main:!pass,f:()=>session(T.exam)},{t:"사부에게 돌아간다",main:pass,f:menu}]);
   }
@@ -2283,18 +2409,27 @@ var GEAR=(function(){
     return null;
   }
   function open(){
-    const S=st.S, rk=GROW.rankOf(S.ng), sc=S.school?WORLD.SCHOOLS[S.school]:null;
-    const slots=WORLD.SLOTS.map(([s,n])=>{
-      const all=Object.keys(WORLD.ITEMS).filter(id=>WORLD.ITEMS[id].s===s&&(S.inv.indexOf(id)>=0||source(id)));
-      return '<div class="slot"><h3>'+n+'</h3><div class="it">'+all.map(id=>S.inv.indexOf(id)>=0?'<button data-id="'+id+'" class="'+(S.eq[s]===id?"on":"")+'">'+WORLD.ITEMS[id].n+'</button>':'<button class="lk" disabled>'+WORLD.ITEMS[id].n+' · '+source(id)+'</button>').join("")+'</div></div>';
-    }).join("");
-    show("gear",'<div><div class="pad"><button class="back" data-back>나루터 객잔</button></div><div class="fig"><canvas></canvas></div><div class="who"><b>'+WORLD.RANKS[rk].n+'</b><p>내공 '+WORLD.ngTxt(S.ng)+(sc?' · '+sc.n+' '+S.sch[S.school].dan+'단 · '+sc.line:' · 문파 없음')+'</p></div></div>'+
-      '<div class="lst">'+slots+'<p class="sm pad" style="margin-top:14px">장비는 점수와 판에 아무 영향이 없다.'+(ART.wearOn?'':' 장비를 입은 모습의 원화는 아직 그리는 중이라 지금은 기본 차림으로 보인다.')+'</p>'+(location.protocol.startsWith("http")?'<p class="pad"><a class="lnk" href="gallery.html" target="_blank" rel="noopener">행장 도감 · 모든 장비 입어 보기</a> <small>(도감에서 입어 본 것은 기록에 남지 않는다)</small></p>':'')+'</div>',el=>{
-      const cv=el.querySelector(".fig canvas"); const draw=()=>portrait(cv,look(),{big:1,bg0:"#1c1d22",bg1:"#0e0f12",rim:"#a39d92",who:"me",pose:"idle"}); draw();
-      el.querySelector("[data-back]").onclick=REGION.render;
-      el.querySelectorAll("[data-id]").forEach(b=>ART.src("item",{id:b.dataset.id}).then(im=>{ if (im){ const i=document.createElement("img"); i.alt=""; i.src=im.src; b.prepend(i); } }));
-      el.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>{ st.set(GROW.equip(st.S,b.dataset.id)); const s=WORLD.ITEMS[b.dataset.id].s; b.parentNode.querySelectorAll("[data-id]").forEach(x=>x.classList.toggle("on",x===b)); draw(); });
-    });
+    const S=st.S, owned=ROBES.list.filter(r=>ROBES.has(S,r.id)), active=ROBES.current(S);
+    const cards=ROBES.list.map(r=>{
+      const ok=ROBES.has(S,r.id);
+      return '<button data-id="'+r.id+'" aria-pressed="'+(active===r.id)+'" '+(ok?'':'disabled')+'><img data-skin="'+r.id+'" alt=""><b>'+r.name+'</b><small>'+(ok?'보유':r.from)+'</small></button>'
+    }).join('')
+    const charm=['b_none','b_sash','b_knot','b_jade'].map(id=>'<button data-belt="'+id+'" '+(S.inv.includes(id)?'':'disabled')+' aria-pressed="'+(S.eq.belt===id)+'">'+WORLD.ITEMS[id].n+'</button>').join('')
+    show("gear",'<div><div class="pad"><button class="back" data-back>나루터 객잔</button></div><div class="fig"><canvas></canvas></div><div class="who"><b data-outfit></b><p>'+WORLD.RANKS[GROW.rankOf(S.ng)].n+' · 내공 '+WORLD.ngTxt(S.ng)+' · '+(S.school?WORLD.SCHOOLS[S.school].n:'문파 없음')+'</p></div></div>'+
+      '<div class="lst"><div class="pad"><h2>행장　<small>'+owned.length+' / '+ROBES.list.length+'</small></h2><p class="sm">보유한 차림을 누르면 바로 갈아입습니다. 옷은 점수에 영향을 주지 않습니다.</p><div class="fits">'+cards+'</div><h3>명패 장식</h3><div class="charms">'+charm+'</div><p class="sm">문파 2단에서 얻습니다. 장식은 이름 옆에 표시됩니다.</p><details><summary>수집한 장비 · '+S.inv.length+'</summary>'+S.inv.map(i=>WORLD.ITEMS[i].n).join(' · ')+'</details></div></div>',el=>{
+      const cv=el.querySelector(".fig canvas")
+      const draw=()=>{
+        const id=ROBES.current(st.S)
+        portrait(cv,look(),{big:1,who:"me",pose:"idle"})
+        el.querySelector('[data-outfit]').innerHTML=ROBES.find(id).name+SKYFX.badge(st.S)
+        el.querySelectorAll('[data-id]').forEach(b=>{const on=id===b.dataset.id;b.setAttribute('aria-pressed',on);if(!b.disabled)b.querySelector('small').textContent=on?'착용 중':'보유'})
+        el.querySelectorAll('[data-belt]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.belt===st.S.eq.belt))
+      }
+      ROBES.load(el);draw()
+      el.querySelector('[data-back]').onclick=REGION.render
+      el.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{st.set(ROBES.wear(st.S,b.dataset.id));draw()})
+      el.querySelectorAll('[data-belt]').forEach(b=>b.onclick=()=>{st.set(GROW.equip(st.S,b.dataset.belt));draw()})
+    })
   }
   return {open,source};
 })();
@@ -2401,26 +2536,6 @@ var INTRO=(function(){
     v.hidden=true; REGION.render();
   });
   // 자동 검증용. 화면 버튼은 실제로 누르고, 숫자 입력만 이 훅으로 빠르게 넣는다.
-  window.__v50={
-    get S(){ return st.S; }, get P(){ return PLAY.P; }, get T(){ return TRAINUI.T; },
-    adv(sec){ UI.CLK.skew+=sec*1000; },
-    nextPuzzle(p){ PLAY.forced=p; },
-    gen(L){ return RULES.genLevel(L||2); },
-    // 판을 채운다. order: 칸 순서(없으면 상대 성향 없는 논리 순서), total: 걸릴 초, wrong: 틀리게 놓았다가 고칠 칸 수, sub: 틀린 채로 제출할 칸 수
-    fill(o){ o=o||{}; const P=PLAY.P, emp=[]; for (let i=0;i<81;i++) if(!P.g[i]) emp.push(i);
-      let ord=o.order||(o.sel?RIVAL.plan(P.puz,{sel:o.sel,order:o.boxOrder,tempo:[1,1,1],pace:1,seed:3},P.par).ticks.map(t=>t.i):emp); ord=ord.filter(i=>!P.g[i]); if (o.count) ord=ord.slice(0,o.count);
-      const per=(o.total||300)/ord.length;
-      ord.forEach((i,k)=>{ UI.CLK.skew+=per*1000; PLAY.select(i);
-        if (k<(o.wrong||0)){ PLAY.press(P.sol[i]%9+1); PLAY.press(P.sol[i]); }
-        else if (k>=ord.length-(o.sub||0)) PLAY.press(P.sol[i]%9+1);
-        else PLAY.press(P.sol[i]); });
-    },
-    fixRest(sec){ const P=PLAY.P; if (!P) return; const per=(sec||10)/Math.max(1,P.g.filter(v=>!v).length); for (let i=0;i<81;i++) if(!P.g[i]){ UI.CLK.skew+=per*1000; PLAY.select(i); PLAY.press(P.sol[i]); } },
-    trainSolve(miss){ const T=TRAINUI.T; let m=miss||0; while (T && !T.over && T.n<T.sc.length){ const s=T.sc[T.n], mv=TRAIN.movesOf(s)[0];
-      if (m>0){ const bad=[...Array(81).keys()].find(i=>!s.g[i]&&!TRAIN.movesOf(s).some(x=>x.i===i)); if (bad!=null){ TRAINUI.select(bad); TRAINUI.pick(1); m--; if (T.over) break; continue; } }
-      UI.CLK.skew+=5000; TRAINUI.select(mv.i); TRAINUI.pick(mv.d); } },
-    reset(){ STORE.reset(); st.set(GROW.fresh()); }
-  };
   boot();
 })();
 

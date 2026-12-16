@@ -1,34 +1,32 @@
-# 나루터 객잔 · v50 실험판
+# 강호록 · 나루터 객잔 / 두 번째 원화판
 
-`dist/naru-v50.html`을 브라우저로 열면 바로 플레이할 수 있다. 서버나 설치는 필요 없다.
+- 게임은 naru-complete.html, 도감은 naru-gallery.html을 브라우저에서 연다. 두 파일은 인터넷 없이 각각 실행할 수 있다. 도감은 소유 여부와 상관없이 복장과 자세를 보며 저장 데이터에 접근하지 않는다.
+- Claude용 요청문은 CLAUDE-INSTRUCTIONS.md에 있다. 본편에 적용하기 전에는 별도 실험 브랜치에서만 확인한다.
+- 빌드에는 Python 3, 검사에는 Playwright Chromium과 Node가 필요하다. CHROME 환경 변수로 Chromium 경로를 지정할 수 있다.
 
-- 본편(v41)과 따로 돈다. 저장은 브라우저의 `sdk3-naru`, `sdk3-naru-game` 키만 쓰고 본편 `sdk2-*` 키는 건드리지 않는다.
-- 설계와 검증 범위는 `docs/DESIGN-v50.md`.
-- 다시 만들기: `python3 build.py` → `dist/naru-v50.html`(한 파일)과 `index.html`(옆의 `assets/`를 읽는 배포용), `assets/index.json`
-- 검사: `node tests/pure.mjs [v41의 src/parts/js/01-play.js 경로]` (경로를 주면 v41 원본 채점 함수와 대조한다), `python3 tests/play.py`, `python3 tests/art.py` (Playwright Chromium 필요)
-- `tests/shots/`에는 마지막 자동 플레이 스크린샷이 있다. 외부 글꼴 없이 찍어서 글꼴은 대체 글꼴이다.
-- `assets/`는 GPT 그림을 받을 자리. 지금은 비어 있고, 모든 그림은 코드로 그린다.
-
-## 원화
-그림 규격과 넣는 법은 `docs/ASSETS.md`. 그림이 없으면 코드 그림으로 돈다. `?art=0`이면 그림을 끈다.
-
-## 테스트 훅
-`window.__v50` — 자동 검증용. `adv(초)`로 시계를 앞당기고, `fill({total, wrong, sub, count, sel, boxOrder})`로 칸을 채운다. 화면 버튼은 테스트에서 실제로 누른다.
-
-## 데이터 모양 (sdk3-naru)
+```sh
+python3 build.py
+python3 offline.py
+python3 -m http.server 8050 --bind 127.0.0.1
 ```
-{v:2, ng: 내공(년), eq:{hat,robe,sword,belt}, inv:[장비 id], school: kwae|jeong|sim|null,
- sch:{kwae:{dan,tr,goal}, jeong:{…}, sim:{…}},
- foes:{oneArm|blackHat|ferry: {met,tries,wins,firstWin,firstS,perfect,best,hist:[{t,win,score,grade,key}]}},  // first*·best 는 영구, hist 는 최근 12판
- unlock:{ferry:1},  // 한 번 열린 상대는 영구히
- master:{met}, solo:{n,best,firstS}, conq:0|1, next:null|bamboo|mount,
- games:[{t,mode,foe,sec,score,grade,time,acc,ind,win,cause,key,official}],  // 최근 80판
- day:"YYYY-MM-DD", seen:{intro}, opt:{reveal:0|1|2, strict:bool}}
-```
-풀던 판(sdk3-naru-game)은 문제·정답·기록(log)·메모·경과 시간을 그대로 담는다.
 
-## v50.3 (원화 통합)
-- `gallery.html`: 행장 도감(피팅룸). 모든 장비를 입어 볼 수 있고, 저장소를 쓰지 않아 실제 기록·보상과 무관하다.
-- `python3 offline.py`: 원화를 넣은 독립 HTML 두 개(`naru-complete.html`, `naru-gallery.html`)를 만든다. 전달용이라 저장소에는 올리지 않는다.
-- 검사: `tests/pure.mjs`, `tests/play.py`, `tests/art.py`, `tests/nav.py`(뒤로 가기), `tests/layout.py`·`tests/gallery.py`·`tests/local.py`(GPT 작성, 독립 HTML 기준).
-- 변경과 다음 작업 목록: `docs/CHANGES.md`. 원화 방향: `docs/ART-DIRECTION.md`.
+웹판은 루트 index.html, gallery.html을 사용한다. 도감은 src/world/wardrobe.js도 읽는다. 웹판은 이미지와 글꼴을 별도로 읽는다. dist 안의 HTML은 독립판이 아니다.
+
+다음 검사는 로컬 복사본에서 실행한다. qa.html은 테스트가 끝나면 배포 대상에서 제외한다.
+
+```sh
+python3 qa.py
+python3 tests/local.py
+python3 tests/firstwin.py
+python3 tests/wardrobe.py
+python3 tests/layout.py
+python3 tests/gallery.py
+node tests/pure.mjs /path/to/v41/src/parts/js/01-play.js
+```
+
+v41 파일을 지정하지 않으면 점수 대조만 생략한다. 테스트는 자동 입력과 가상 시간으로 실행하므로 사람의 플레이 기록으로 해석하지 않는다.
+
+## Claude 통합 메모 (v50.4)
+- 저장소 실험 브랜치에서는 `v50/` 폴더가 미리보기로 공개된다. `qa.html`, `naru-complete.html`, `naru-gallery.html`은 저장소에 넣지 않는다(전달 ZIP에만 있다).
+- 추가 검사: `python3 tests/compat.py 이전판폴더 이번판폴더`(저장본 왕복), `python3 tests/art.py`(원화 연결), `python3 tests/nav.py`(뒤로 가기).
+- 변경 내역: `docs/CHANGES.md` 맨 위.

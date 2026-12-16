@@ -24,8 +24,8 @@ var REGION=(function(){
       ? '<button class="node rec" data-p="fork"><h3>갈림길'+(S.next?'':'<span class="tag">지금 갈 곳</span>')+'</h3><p>'+(S.next?"지난번엔 "+WORLD.REGIONS[S.next].n+"으로 갔다. 다른 길도 열려 있다.":"강 건너편. 대나무 숲과 산길로 길이 나뉜다.")+'</p></button>'
       : '<div class="node lock"><h3>강 건너 · 갈림길</h3><p>나루의 주인에게 인정받으면 배가 뜬다. 대나무 숲(새 초식)과 산길(새 상대) 중 하나를 고른다.</p></div>';
     const html='<div class="scene"><canvas></canvas><div class="ttl"><h1>'+R.n+'</h1><p>난이도 '+R.lvN+'<span class="in"> · '+esc(R.intro)+'</span></p></div>'+
-      '<div class="me"><b>'+WORLD.RANKS[rk].n+'</b>내공 '+WORLD.ngTxt(S.ng)+(school?' · '+school:'')+'</div></div>'+
-      '<div class="side"><div class="goal"><div class="k">지금</div><h2>'+esc(g.t)+'</h2><p>'+esc(g.s)+'</p>'+(g.place?'<button class="act main" data-go="'+g.place+'">'+(g.k==="cross"?"선착장으로":"그곳으로 간다")+'</button>':'')+'</div>'+
+      '<div class="me"><b>'+WORLD.RANKS[rk].n+'</b>'+SKYFX.badge(S)+'내공 '+WORLD.ngTxt(S.ng)+(school?' · '+school:'')+'</div></div>'+
+      '<div class="side"><div class="goal"><div class="k">지금</div><h2>'+esc(g.t)+'</h2><p>'+esc(g.s)+'</p>'+(g.place?'<button class="act main" data-go="'+g.place+'">'+(g.k==="cross"?"선착장으로":"이곳으로 이동")+'</button>':'')+'</div>'+
       '<div class="route">'+nodes+fork+'</div>'+
       '<div class="bar"><button data-b="gear"><b>행장</b></button><button data-b="rec">기록</button><button data-b="set">설정</button></div></div>';
     show("reg",html,el=>{

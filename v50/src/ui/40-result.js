@@ -38,8 +38,12 @@ var RESULT=(function(){
     const out=[];
     for (const e of R.ev){
       if (e.k==="ng") out.push(['내공','<b>내공 +'+e.n+'년</b><p>'+e.why+' · 지금 '+WORLD.ngTxt(st.S.ng)+'</p>']);
-      if (e.k==="rank") out.push(['경지','<b>'+WORLD.RANKS[e.r].n+'의 경지에 올랐다</b><p>모습이 바뀐다. 내공은 판을 쉽게 만들지 않는다.</p>']);
-      if (e.k==="item") out.push(['얻음','<b>'+WORLD.ITEMS[e.id].n+'</b><p>'+e.why+'</p><button class="lnk" data-wear="'+e.id+'">지금 입는다</button>']);
+      if (e.k==="rank") out.push(['경지','<b>'+WORLD.RANKS[e.r].n+'의 경지에 올랐다</b><p>행장에서 경지별 차림을 볼 수 있다.</p>']);
+      if (e.k==="item"||e.k==="rank"&&ROBES.find('rank'+e.r)) {
+        const k=e.k==="rank"?'rank'+e.r:e.id, skin=ROBES.find(k)
+        if(skin)out.push(['차림','<div class="gift"><img alt="" data-skin="'+k+'"><div><b>'+skin.name+'</b><p>'+skin.from+(WORLD.ITEMS[k]?' · '+WORLD.ITEMS[k].n:'')+'</p><button class="lnk" data-wear="'+k+'">지금 입기</button></div></div>'])
+        else out.push(['장식','<b>'+WORLD.ITEMS[k].n+'</b><p>'+e.why+'</p><button class="lnk" data-wear="'+k+'">명패에 달기</button>'])
+      }
       if (e.k==="goal") out.push(['문파','<b>'+WORLD.SCHOOLS[e.school].n+' 실전 목표 '+e.n+'판째</b><p>'+WORLD.SCHOOLS[e.school].goal.n+'</p>']);
       if (e.k==="perfect") out.push(['완승','<b>'+WORLD.FOES[e.foe].n+'에게 첫 완승</b><p>틀린 숫자를 한 번도 놓지 않았다. 기록에 완승으로 남는다.</p>']);
       if (e.k==="firstS") out.push(['숙달','<b>'+WORLD.FOES[e.foe].n+' S 승리</b><p>나루터 숙달 '+GROW.mastery(st.S)+'/3. 이 기록은 지워지지 않는다.</p>']);
@@ -59,7 +63,7 @@ var RESULT=(function(){
     show("res",'<div class="wrap2"><div><div class="vs '+(f?(w?"win":"lose"):"")+'"><canvas class="l"></canvas>'+(f?'<canvas class="r"></canvas>':'')+'<div class="st">'+(f?(w?seal(f.boss?"정복":v.perfect?"완승":"격파","big"):seal("패","big dim")):seal(sc.grade,"big"))+'</div></div></div>'+
       '<div class="pad"><h1>'+esc(W.h)+'</h1><p class="why">'+W.p+'</p>'+say+(W.x||"")+
       '<div class="score"><div class="tot"><b>'+sc.total+'</b><span>'+sc.grade+'</span>'+off+'</div><div class="parts"><span>시간 <b>'+sc.time+'</b>/40</span><span>정확도 <b>'+sc.acc+'</b>/30</span><span>혼자 힘 <b>'+sc.ind+'</b>/30</span></div>'+
-      '<small>'+(R.P.rev?"제출 때 찾아낸 오답 "+R.P.rev+"개 −"+R.P.rev*8+". ":"")+(R.slips&&R.P.rev<R.slips?"스스로 고친 숫자 "+(R.slips-R.P.rev)+"개는 감점 없음. ":"")+'채점은 v41과 같다.</small></div>'+
+      '<small>'+(R.P.rev?"제출 때 찾아낸 오답 "+R.P.rev+"개 −"+R.P.rev*8+". ":"")+(R.slips&&R.P.rev<R.slips?"스스로 고친 숫자 "+(R.slips-R.P.rev)+"개는 감점 없음. ":"")+'시간 40점 · 정확도 30점 · 혼자 힘 30점 기준.</small></div>'+
       (f?PLACE.story(R.foe):"")+
       '<div class="gains">'+gainsHtml(R)+'</div></div></div>'+
       '<div class="btns">'+nextBtn+'<button class="act" data-home>나루터 객잔으로</button></div>',el=>{
@@ -70,7 +74,24 @@ var RESULT=(function(){
       el.querySelector("[data-home]").onclick=REGION.render;
       const ag=el.querySelector("[data-again]"); if (ag) ag.onclick=()=>f?PLACE.prep(R.foe):PLACE.open("hall");
       const cq=el.querySelector("[data-conq]"); if (cq) cq.onclick=()=>CONQ.conquer();
-      el.querySelectorAll("[data-wear]").forEach(b=>b.onclick=()=>{ st.set(GROW.equip(st.S,b.dataset.wear)); b.textContent="입었다"; b.disabled=true; portrait(el.querySelector("canvas.l"),look(),{full:1,bg0:"#22232a",bg1:"#0e0f12",rim:"#b8ad98",who:"me",pose:"win"}); });
+      const gifts=el.querySelectorAll(".gain:has(.gift)")
+      if(gifts.length){
+        const strip=document.createElement("div");strip.className="rewards"
+        el.querySelector(".why").after(strip)
+        gifts.forEach(x=>strip.appendChild(x))
+      }
+      ROBES.load(el)
+      el.querySelectorAll("[data-wear]").forEach(b=>b.onclick=()=>{
+        const id=b.dataset.wear, skin=ROBES.find(id)
+        st.set(skin?ROBES.wear(st.S,id):GROW.equip(st.S,id))
+        el.querySelectorAll("[data-wear]").forEach(t=>{
+          const outfit=ROBES.find(t.dataset.wear)
+          t.disabled=t.dataset.wear===(outfit?ROBES.current(st.S):st.S.eq.belt)
+          t.textContent=t.disabled?"착용 중":outfit?"지금 입기":"명패에 달기"
+        })
+        portrait(el.querySelector("canvas.l"),look(),{full:1,who:"me",pose:"win"})
+        UI.toast((skin?skin.name:WORLD.ITEMS[id].n)+" · 착용 중")
+      })
     });
   }
   return {show:show_};

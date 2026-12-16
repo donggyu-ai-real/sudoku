@@ -10,18 +10,27 @@ var GEAR=(function(){
     return null;
   }
   function open(){
-    const S=st.S, rk=GROW.rankOf(S.ng), sc=S.school?WORLD.SCHOOLS[S.school]:null;
-    const slots=WORLD.SLOTS.map(([s,n])=>{
-      const all=Object.keys(WORLD.ITEMS).filter(id=>WORLD.ITEMS[id].s===s&&(S.inv.indexOf(id)>=0||source(id)));
-      return '<div class="slot"><h3>'+n+'</h3><div class="it">'+all.map(id=>S.inv.indexOf(id)>=0?'<button data-id="'+id+'" class="'+(S.eq[s]===id?"on":"")+'">'+WORLD.ITEMS[id].n+'</button>':'<button class="lk" disabled>'+WORLD.ITEMS[id].n+' · '+source(id)+'</button>').join("")+'</div></div>';
-    }).join("");
-    show("gear",'<div><div class="pad"><button class="back" data-back>나루터 객잔</button></div><div class="fig"><canvas></canvas></div><div class="who"><b>'+WORLD.RANKS[rk].n+'</b><p>내공 '+WORLD.ngTxt(S.ng)+(sc?' · '+sc.n+' '+S.sch[S.school].dan+'단 · '+sc.line:' · 문파 없음')+'</p></div></div>'+
-      '<div class="lst">'+slots+'<p class="sm pad" style="margin-top:14px">장비는 점수와 판에 아무 영향이 없다.'+(ART.wearOn?'':' 장비를 입은 모습의 원화는 아직 그리는 중이라 지금은 기본 차림으로 보인다.')+'</p>'+(location.protocol.startsWith("http")?'<p class="pad"><a class="lnk" href="gallery.html" target="_blank" rel="noopener">행장 도감 · 모든 장비 입어 보기</a> <small>(도감에서 입어 본 것은 기록에 남지 않는다)</small></p>':'')+'</div>',el=>{
-      const cv=el.querySelector(".fig canvas"); const draw=()=>portrait(cv,look(),{big:1,bg0:"#1c1d22",bg1:"#0e0f12",rim:"#a39d92",who:"me",pose:"idle"}); draw();
-      el.querySelector("[data-back]").onclick=REGION.render;
-      el.querySelectorAll("[data-id]").forEach(b=>ART.src("item",{id:b.dataset.id}).then(im=>{ if (im){ const i=document.createElement("img"); i.alt=""; i.src=im.src; b.prepend(i); } }));
-      el.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>{ st.set(GROW.equip(st.S,b.dataset.id)); const s=WORLD.ITEMS[b.dataset.id].s; b.parentNode.querySelectorAll("[data-id]").forEach(x=>x.classList.toggle("on",x===b)); draw(); });
-    });
+    const S=st.S, owned=ROBES.list.filter(r=>ROBES.has(S,r.id)), active=ROBES.current(S);
+    const cards=ROBES.list.map(r=>{
+      const ok=ROBES.has(S,r.id);
+      return '<button data-id="'+r.id+'" aria-pressed="'+(active===r.id)+'" '+(ok?'':'disabled')+'><img data-skin="'+r.id+'" alt=""><b>'+r.name+'</b><small>'+(ok?'보유':r.from)+'</small></button>'
+    }).join('')
+    const charm=['b_none','b_sash','b_knot','b_jade'].map(id=>'<button data-belt="'+id+'" '+(S.inv.includes(id)?'':'disabled')+' aria-pressed="'+(S.eq.belt===id)+'">'+WORLD.ITEMS[id].n+'</button>').join('')
+    show("gear",'<div><div class="pad"><button class="back" data-back>나루터 객잔</button></div><div class="fig"><canvas></canvas></div><div class="who"><b data-outfit></b><p>'+WORLD.RANKS[GROW.rankOf(S.ng)].n+' · 내공 '+WORLD.ngTxt(S.ng)+' · '+(S.school?WORLD.SCHOOLS[S.school].n:'문파 없음')+'</p></div></div>'+
+      '<div class="lst"><div class="pad"><h2>행장　<small>'+owned.length+' / '+ROBES.list.length+'</small></h2><p class="sm">보유한 차림을 누르면 바로 갈아입습니다. 옷은 점수에 영향을 주지 않습니다.</p><div class="fits">'+cards+'</div><h3>명패 장식</h3><div class="charms">'+charm+'</div><p class="sm">문파 2단에서 얻습니다. 장식은 이름 옆에 표시됩니다.</p><details><summary>수집한 장비 · '+S.inv.length+'</summary>'+S.inv.map(i=>WORLD.ITEMS[i].n).join(' · ')+'</details></div></div>',el=>{
+      const cv=el.querySelector(".fig canvas")
+      const draw=()=>{
+        const id=ROBES.current(st.S)
+        portrait(cv,look(),{big:1,who:"me",pose:"idle"})
+        el.querySelector('[data-outfit]').innerHTML=ROBES.find(id).name+SKYFX.badge(st.S)
+        el.querySelectorAll('[data-id]').forEach(b=>{const on=id===b.dataset.id;b.setAttribute('aria-pressed',on);if(!b.disabled)b.querySelector('small').textContent=on?'착용 중':'보유'})
+        el.querySelectorAll('[data-belt]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.belt===st.S.eq.belt))
+      }
+      ROBES.load(el);draw()
+      el.querySelector('[data-back]').onclick=REGION.render
+      el.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{st.set(ROBES.wear(st.S,b.dataset.id));draw()})
+      el.querySelectorAll('[data-belt]').forEach(b=>b.onclick=()=>{st.set(GROW.equip(st.S,b.dataset.belt));draw()})
+    })
   }
   return {open,source};
 })();

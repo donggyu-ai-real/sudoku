@@ -75,7 +75,7 @@ const mkLog=(order,secs,wrongAt)=>{ const L=[]; order.forEach((i,k)=>{ L.push({t
       const me=RIVAL.plan(r.puz,{sel,order,tempo:[1,1,1],pace:pl2.pace,seed:5},par); const L=me.ticks.map(t=>({t:t.t,a:"p",i:t.i,d:t.d})); L.push({t:me.end,a:"end"});
       top+=VERDICT.judge("zone",r.puz,r.sol,L,pl2,{strict:true}).win?1:0; } return top; };
   const wt=pr("focus",[0,1,2,3,4,5,6,7,8]), wp=pr("plain");
-  T('구역전: 같은 속도라도 위쪽부터 가는 쪽이 아무 데나 푸는 쪽보다 훨씬 많이 이긴다',wt>=wp+8,wt+' vs '+wp);
+  T('구역전: 같은 속도라도 위쪽부터 가는 쪽이 아무 데나 푸는 쪽보다 훨씬 많이 이긴다 (30판 표본, 두 배 이상·5판 이상 차)',wt>=wp*2&&wt>=wp+5,wt+' vs '+wp);
   const L=mkLog(byTop,pl.end*.7,2); L.push({t:pl.end*.7,a:"sub",bad:[byTop[2]]}); L.push({t:pl.end*.72,a:"p",i:byTop[2],d:r0.sol[byTop[2]]}); L.push({t:pl.end*.72,a:"end"});
   T('구역전 기본: 제출 오답 → 패',VERDICT.judge("zone",r0.puz,r0.sol,L,pl,{strict:true}).cause==="submit");
   const v2=VERDICT.judge("zone",r0.puz,r0.sol,L,pl,{strict:false}); T('구역전 완화: 오답 칸이 있던 구역만 잃는다',v2.boxes[SV.BOX(byTop[2])].mine===false&&v2.boxes[SV.BOX(byTop[2])].lost===true);

@@ -352,3 +352,54 @@ hr.ink{border:0;height:1px;background:linear-gradient(90deg,transparent,var(--ru
 .res .vs.win.on[data-style=jeong] .st:before{border-radius:0;inset:-6px}
 @keyframes printInk{from{opacity:1;scale:.75}to{opacity:0;scale:1.5}}
 @media(prefers-reduced-motion:reduce){.res .vs.win.on .st:before{display:none}.res .vs .st,.cq .seal.big{transition:none}}
+/* 강호록 · 옷과 날씨 */
+.weather{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.weather>*{position:absolute}
+.ember{width:12%;aspect-ratio:1;translate:-50% -50%;background:radial-gradient(#ffac595e,#ff692819 36%,transparent 67%);animation:lamp 3.1s ease-in-out infinite alternate;mix-blend-mode:screen}
+.fog{width:78%;height:13%;left:12%;background:radial-gradient(ellipse at 37% 50%,#f4efdf38,transparent 51%),radial-gradient(ellipse at 60% 48%,#efe6d72b,transparent 50%);animation:drift 19s ease-in-out infinite alternate}
+.ripple{height:1.2px;background:#fff6df;opacity:0;animation:rip 4.4s ease-in-out infinite;border-radius:50%}
+.grass{bottom:-1%;left:-2%;width:17%;opacity:.79;transform-origin:25% bottom;animation:reed 5s ease-in-out infinite alternate}
+@keyframes reed{to{transform:skewX(-8deg)}}
+@keyframes lamp{from{opacity:.25;scale:.8}to{opacity:1;scale:1.14}}
+@keyframes rip{0%,100%{opacity:0;transform:scaleX(.25)}50%{opacity:.62;transform:translateX(55%) scaleX(1.1)}}
+@keyframes drift{from{transform:translateX(-15%)}to{transform:translateX(20%)}}
+.scene.hasart .art:after{display:none}
+.scene.hasart .spot .lb{background:#161415dc;letter-spacing:.03em;padding-inline:11px}
+.reg .scene .me{background:linear-gradient(90deg,transparent,#181515b3 18%);padding:4px 8px 4px 23px}
+.gear .fig{height:clamp(208px,33svh,315px)}
+.gear .lst{padding-bottom:36px}
+.fits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:15px 0 28px}
+.fits button,.charms button{background:linear-gradient(145deg,#242428,#16171a);border:1px solid #3b3939;padding:8px 2px;position:relative}
+.gear .fits button[data-id] img{display:block;width:100%;height:clamp(88px,25vw,147px);object-fit:contain;background:none;border-radius:0;margin:0 auto 4px}
+.fits button[disabled] img{opacity:.5;filter:grayscale(1)}
+.fits b,.fits small{display:block;font:600 13px/1.65 var(--serif);color:var(--ink)}
+.fits small,.charms button{font:12px/1.5 var(--sans);color:#bcb3a8;word-break:keep-all}
+.fits button[aria-pressed=true],.charms button[aria-pressed=true]{border-color:#cc8971;background:radial-gradient(#54332c,#231c1d)}
+.fits [aria-pressed=true] small{color:#f3ad99}
+.charms{display:flex;gap:5px}.charms button{flex:1;min-height:46px}.charms button:disabled{opacity:.55}
+.badge{font:12px var(--serif);padding:2px 5px;margin:0 4px;border:1px solid currentColor;color:#d78770}
+.badge.b_jade{color:#a2b8a6}.badge.b_knot{color:#eee4d5}
+.gift{display:flex;gap:14px;align-items:center;border-left:2px solid #8d3931;background:linear-gradient(90deg,#322220,transparent);padding:10px}
+.gift img{width:30%;max-height:135px;object-fit:contain}
+.gift button{min-height:42px}
+.res .gain:has(.gift){grid-template-columns:1fr}
+.res .gain:has(.gift)>.mk{display:none}
+.prep .vs:after{content:"";position:absolute;left:50%;top:5%;height:90%;width:2px;transform:skewX(-14deg);background:linear-gradient(transparent,#b34f3c,transparent);pointer-events:none}
+.prep .vs canvas{animation:ink-enter .42s ease-out both}
+@keyframes ink-enter{from{opacity:.1;translate:0 6px}to{opacity:1;translate:0}}
+.cq.painted[data-view=intro]{background-position:29% center}
+.cq.painted[data-view=cross]{background-position:56% center}
+.cq .act.main,.prep [data-start],.res .btns .main{clip-path:polygon(0 4%,2% 6%,94% 0,100% 5%,99% 97%,93% 95%,1% 100%)}
+.school h3:before{content:"";width:15px;height:15px;display:inline-block;border:2px solid #b1624d;transform:rotate(45deg)}
+.school[data-s=sim] h3:before{border-radius:100%;box-shadow:inset 0 0 0 3px #171719,inset 0 0 0 4px #b1624d}
+.school[data-s=kwae] h3:before{transform:skew(-28deg);border-width:0 3px;width:9px}
+@media(max-width:380px){.reg .scene .ttl{top:8px}.reg .ttl h1{font-size:24px}.reg .ttl p{margin-top:1px}}
+@media(min-width:1000px){.gear>div:first-child{position:sticky;top:0}.gear .fig{height:62vh}.fits{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.weather>* , .prep .vs canvas{animation:none!important}.weather .fog{display:none}}
+.res .rewards{margin:12px 0 16px}.res .rewards .gain{border:none;padding:0}
+.res .rewards .gift{animation:ink-enter .48s ease-out both}
+.res .rewards .gift b{font:700 20px var(--serif)}
+.res .rewards .gift .lnk{color:#efb5a0;border-bottom:1px solid #88483a}
+.res .rewards .gift img{height:113px;width:80px}
+
+@media(prefers-reduced-motion:reduce){.res .rewards .gift{animation:none}}
