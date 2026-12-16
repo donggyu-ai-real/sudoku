@@ -53,7 +53,7 @@ var PLACE=(function(){
       // 문제는 미리 골라서 기준 시간과 상대 기록을 보여준다
       setTimeout(()=>{
         const pz=PLAY.pickPuzzle(2), par=RULES.parOf(pz.puz,2), pl=RIVAL.plan(pz.puz,f,par);
-        const t=f.mode==="race"?"기준 "+fmt(par)+" · 그는 "+fmt(pl.end)+"에 끝낸다":f.mode==="clean"?"기준 시간 "+fmt(par)+" 안에":"기준 "+fmt(par)+" · 그는 "+fmt(pl.end)+"에 끝낸다";
+        const t=timeLine(f,pl);
         el.querySelector("[data-par]").textContent=t; const b=el.querySelector("[data-start]"); b.disabled=false;
         b.onclick=()=>PLAY.start({mode:f.mode,foe:id,puz:pz.puz,sol:pz.sol,par,plan:pl,opt:{reveal:st.S.opt.reveal,strict:st.S.opt.strict}});
       },30);
@@ -64,5 +64,11 @@ var PLACE=(function(){
     const pz=PLAY.pickPuzzle(2), par=RULES.parOf(pz.puz,2);
     PLAY.start({mode:"solo",foe:null,puz:pz.puz,sol:pz.sol,par,plan:null,opt:{}});
   }
-  return {open,prep,story};
+  /* 시간 문구 하나로 통일 (준비·실전·결과 모두 plan.end 를 쓴다).
+     기준 시간 = 이 판의 채점 기준(par), 상대 기록·제한 = par × pace */
+  function timeLine(f,pl){
+    if (f.mode==="clean") return "제한 "+fmt(pl.end)+" · 이 판 기준 "+fmt(pl.par)+"의 "+f.pace+"배";
+    return "그는 "+fmt(pl.end)+"에 끝낸다 · 이 판 기준 "+fmt(pl.par);
+  }
+  return {open,prep,story,timeLine};
 })();

@@ -27,7 +27,9 @@ if (v41 && fs.existsSync(v41)){
 } else console.log('(v41 원본 경로가 없어 채점 대조는 건너뜀)');
 
 // 2. 상대 기록: 정답과 같은 칸만 놓고, 결정적이며, 총합이 기준 시간 × pace
-const bank=[]; for (let k=0;k<30;k++){ const r=RULES.genLevel(2); bank.push(r); }
+// 회귀 검사는 고정 퍼즐로 (실행할 때마다 같은 결과). 밸런스 분석은 tests/balance.mjs 가 새 퍼즐로 따로 한다.
+const FIX=JSON.parse(fs.readFileSync(path.join(root,'tests/fixtures/puzzles-l2.json'),'utf8')).map(x=>({puz:[...x.puz].map(Number),sol:[...x.sol].map(Number)}));
+const bank=FIX.slice(0,30);
 let allOk=true, det=true, endOk=true, focusOk=0;
 for (const r of bank){
   const par=RULES.parOf(r.puz,2);
@@ -83,20 +85,33 @@ const mkLog=(order,secs,wrongAt)=>{ const L=[]; order.forEach((i,k)=>{ L.push({t
   const L3=mkLog(byTop,pl.end*.5); const i0=byTop[0]; L3.push({t:pl.end*.6,a:"e",i:i0}); L3.push({t:pl.end*.99,a:"p",i:i0,d:r0.sol[i0]}); L3.push({t:pl.end*.99,a:"end"});
   const v3=VERDICT.judge("zone",r0.puz,r0.sol,L3,pl,{strict:true}); T('구역전: 고쳐 쓴 구역은 다시 채운 시각으로 판정',Math.abs(v3.boxes[SV.BOX(i0)].me-pl.end*.99)<1e-6);
 }
-// 4. 구역전 손익 계산 (보고용): 상대 대비 속도 f, 고르는 성향별 승리 판 수
-{ const P={'위쪽부터':{sel:'focus',order:[0,1,2,3,4,5,6,7,8]},'가까운 칸부터':{sel:'sweep'},'아무 데나':{sel:'plain'},'아래부터':{sel:'focus',order:[6,7,8,3,4,5,0,1,2]}};
-  for (const f of [0.9,1.0,1.1]){ const row=[]; for (const k in P){ let w=0; for (const r of bank){ const par=RULES.parOf(r.puz,2), pl=RIVAL.plan(r.puz,WORLD.FOES.ferry,par);
-      const me=RIVAL.plan(r.puz,Object.assign({tempo:[1,1,1],pace:pl.pace*f,seed:5},P[k]),par); const L=me.ticks.map(t=>({t:t.t,a:"p",i:t.i,d:t.d})); L.push({t:me.end,a:"end"});
-      w+=VERDICT.judge("zone",r.puz,r.sol,L,pl,{strict:true}).win?1:0; } row.push(k+' '+w+'/'+bank.length); }
-    console.log('구역전 · 상대 시간의 '+Math.round(f*100)+'%: '+row.join(' · ')); } }
-
-// 5. 수련 장면: 인정되는 수는 모두 정답과 같다, deep 장면엔 박스 숨은 싱글이 없다
-{ let good=true, deepOk=true, cnt=0; for (const r of bank.slice(0,10)){ for (const kind of ['any','deep']){ const sc=TRAIN.scenes(r.puz,r.sol,6,kind);
-    for (const s of sc){ cnt++; const mv=TRAIN.movesOf(s); if(!mv.length||mv.some(m=>r.sol[m.i]!==m.d)) good=false; if(kind==='deep'&&mv.some(m=>m.k==='hb')) deepOk=false;
-      const m=mv[0]; if(!TRAIN.valid(s,m.i,m.d)) good=false; if(TRAIN.valid(s,m.i,(m.d%9)+1)) good=false; } } }
-  T('수련 장면 '+cnt+'개: 확정 수는 정답과 같고 틀린 숫자는 인정 안 함',good);
-  { let nk=0, okk=true; for (const r of bank.slice(0,10)){ const sc=TRAIN.scenes(r.puz,r.sol,3,'naked'); for (const s of sc){ nk++; const mv=TRAIN.movesOf(s); if (!mv.length||mv.some(m=>m.k!=='nk'||r.sol[m.i]!==m.d)) okk=false; } }
-    T('고급 국면 시험 장면('+nk+'개): 숨은 싱글이 하나도 없고 네이키드 싱글만 있다',okk&&nk>=10,nk); } T('읽기 수련 장면엔 박스 숨은 싱글이 없다',deepOk); }
+// 5. 연속 수련 (v51): 놓은 수가 판에 남고, 같은 칸·답 반복으로 통과할 수 없다
+{ let fi=0; const gen=()=>{ const r=FIX[fi++%FIX.length]; return {puz:r.puz.slice(),sol:r.sol.slice()}; };
+  const run=(spec,seed)=>{ const s=TRAIN.start(spec,gen,seed); const seen=new Set(); let ok=true, kindOk=true, guard=0;
+    while(!s.done && guard++<100){ const mv=TRAIN.moves(s.g).filter(m=>spec.kind!=='box'||SV.BOX(m.i)===s.box); if(!mv.length){ok=false;break;}
+      if (!TRAIN.fits(s,TRAIN.moves(s.g))) kindOk=false;
+      const m=mv[0]; if (s.sol[m.i]!==m.d) ok=false; if (seen.has(m.i+':'+m.d+':'+s.puzzles)) ok=false; seen.add(m.i+':'+m.d+':'+s.puzzles);
+      if(!TRAIN.check(s,m.i,m.d)) ok=false; const p=s.puzzles; TRAIN.apply(s,m.i,m.d,gen); if (s.puzzles===p && TRAIN.check(s,m.i,m.d)) ok=false; }
+    return {s,ok,kindOk}; };
+  for (const [kind,count] of [['any',6],['deep',6],['naked',3]]){ let ok=0,kd=0,full=0,distinct=0,N=60;
+    for (let k=0;k<N;k++){ const r=run({kind,count},k+1); ok+=r.ok; kd+=r.kindOk; full+=(r.s.n===count&&!r.s.broken);
+      distinct+=new Set(r.s.steps.map(x=>x.p+':'+x.i)).size===r.s.steps.length; }
+    T('연속 수련('+kind+') 60회: 인정한 수는 모두 정답·같은 칸 재출제 없음',ok===N&&distinct===N,ok+'/'+distinct);
+    T('연속 수련('+kind+') 60회: 매 단계가 요구 국면',kd===N,kd);
+    T('연속 수련('+kind+') 60회: 끝까지 진행됨(필요하면 새 퍼즐로)',full===N,full); }
+  // 악용 재현: 같은 칸·같은 답을 여섯 번 — 첫 번째만 인정
+  { const s=TRAIN.start({kind:'any',count:6},gen,7); const m=TRAIN.moves(s.g)[0]; let acc=0; for (let k=0;k<6;k++){ if (TRAIN.check(s,m.i,m.d)){ acc++; TRAIN.apply(s,m.i,m.d,gen); } }
+    T('같은 칸·같은 답 6번 입력 → 1번만 인정',acc===1&&s.n===1,acc); }
+  // 오답·이미 찬 칸·논리로 확정되지 않는 칸은 인정하지 않는다
+  { const s=TRAIN.start({kind:'any',count:6},gen,9); const m=TRAIN.moves(s.g)[0]; const notyet=[...Array(81).keys()].find(i=>!s.g[i]&&!TRAIN.moves(s.g).some(x=>x.i===i));
+    T('틀린 숫자·채워진 칸·아직 확정되지 않은 칸은 불인정',!TRAIN.check(s,m.i,(m.d%9)+1)&&!TRAIN.check(s,s.g.findIndex(v=>v),1)&&(notyet==null||!TRAIN.check(s,notyet,s.sol[notyet]))); }
+  // 구역 선점 연습: 그 구역만, 끝까지
+  { let ok=0; for (let k=0;k<30;k++){ const r=run({kind:'box',count:9},k+3); const outside=TRAIN.moves(r.s.g).find(m=>SV.BOX(m.i)!==r.s.box);
+      if (r.ok && r.s.done && !r.s.broken && r.s.g.every((v,i)=>SV.BOX(i)!==r.s.box||v)) ok++; }
+    T('구역 선점 연습 30회: 정한 구역을 논리로 끝까지 채움',ok===30,ok); }
+  { const s=TRAIN.start({kind:'box',count:9},gen,5); const out=TRAIN.moves(s.g).find(m=>SV.BOX(m.i)!==s.box); T('구역 연습: 구역 밖의 확정 칸은 불인정',!out||!TRAIN.check(s,out.i,out.d)); }
+  { const s=TRAIN.start({kind:'deep',count:6},gen,11); const m=TRAIN.moves(s.g)[0]; T('풀이 근거 문장',TRAIN.why(s.g,m.i,m.d).length>8); }
+}
 
 // 6. 성장
 { let S=GROW.fresh(); const today='2026-12-16';

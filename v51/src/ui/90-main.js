@@ -33,9 +33,9 @@
         else PLAY.press(P.sol[i]); });
     },
     fixRest(sec){ const P=PLAY.P; if (!P) return; const per=(sec||10)/Math.max(1,P.g.filter(v=>!v).length); for (let i=0;i<81;i++) if(!P.g[i]){ UI.CLK.skew+=per*1000; PLAY.select(i); PLAY.press(P.sol[i]); } },
-    trainSolve(miss){ const T=TRAINUI.T; let m=miss||0; while (T && !T.over && T.n<T.sc.length){ const s=T.sc[T.n], mv=TRAIN.movesOf(s)[0];
-      if (m>0){ const bad=[...Array(81).keys()].find(i=>!s.g[i]&&!TRAIN.movesOf(s).some(x=>x.i===i)); if (bad!=null){ TRAINUI.select(bad); TRAINUI.pick(1); m--; if (T.over) break; continue; } }
-      UI.CLK.skew+=5000; TRAINUI.select(mv.i); TRAINUI.pick(mv.d); } },
+    trainSolve(miss){ const T=TRAINUI.T; let m=miss||0, guard=0; while (T && !T.over && !T.s.done && guard++<200){ const s=T.s, mv=TRAIN.moves(s.g).filter(x=>s.kind!=="box"||SV.BOX(x.i)===s.box)[0];
+      if (m>0){ const bad=[...Array(81).keys()].find(i=>!s.g[i]&&!TRAIN.moves(s.g).some(x=>x.i===i)); if (bad!=null){ TRAINUI.select(bad); TRAINUI.pick(1); m--; if (T.over) break; continue; } }
+      if (!mv) break; UI.CLK.skew+=5000; TRAINUI.select(mv.i); TRAINUI.pick(mv.d); } },
     reset(){ STORE.reset(); st.set(GROW.fresh()); }
   };
   boot();

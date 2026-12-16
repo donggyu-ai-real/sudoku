@@ -41,15 +41,14 @@ var TRAINUI=(function(){
         veil('<h2>'+n.n+'의 길로 바꿀까</h2><p>'+n.about+'</p>',[{t:"바꾼다",main:1,f:()=>{ st.set(GROW.choose(st.S,k).S); menu(); }},{t:"그대로 둔다"}]); });
     });
   }
-  // 수련 장면을 만든다. 장면이 모자라면 문제를 하나 더 쓴다
-  function makeScenes(spec){
-    let out=[], guard=0;
-    while (out.length<spec.count && guard++<12){ const pz=PLAY.pickPuzzle(2); out=out.concat(TRAIN.scenes(pz.puz,pz.sol,spec.count-out.length,spec.kind)); }
-    return out.slice(0,spec.count);
-  }
-  function session(exam){
-    exam=exam===true; const k=st.S.school, spec=exam?WORLD.SCHOOLS[k].goal.exam:WORLD.SCHOOLS[k].train;
-    T={k,spec,exam,sc:makeScenes(spec),n:0,miss:0,sel:-1,ms:0,t0:CLK.now(),run:true,over:false};
+  /* 연속 수련 세션. opts: {exam} | {zone} (구역 선점 연습) */
+  const gen=()=>PLAY.pickPuzzle(2);
+  const ZONE={n:"구역 선점 연습",rule:"사부가 정한 구역 하나를 끝까지 채운다. 그 구역 안의 확정 칸만 인정한다.",kind:"box",count:9,limit:9999,miss:2};
+  function session(opts){
+    opts=opts===true?{exam:true}:(opts||{});
+    const k=st.S.school, spec=opts.zone?ZONE:opts.exam?WORLD.SCHOOLS[k].goal.exam:WORLD.SCHOOLS[k].train;
+    const s=TRAIN.start(spec,gen);
+    T={k,spec,exam:!!opts.exam,zone:!!opts.zone,s,miss:0,sel:-1,ms:0,t0:CLK.now(),run:true,over:false,note:""};
     render();
   }
   const sec=()=>T?(T.ms+(T.run?CLK.now()-T.t0:0))/1000:0;
@@ -57,7 +56,7 @@ var TRAINUI=(function(){
     show("tr scn",'<div class="play" style="min-height:auto"><div class="top"><button class="x" data-x>그만</button><div class="md">'+T.spec.n+'</div><div class="clk" data-clk>00:00</div></div>'+
       '<div class="bd"><div class="ins" data-ins></div><div id="board"></div></div><div class="side"><div class="keys" data-keys>'+[1,2,3,4,5,6,7,8,9].map(d=>'<button data-d="'+d+'">'+d+'</button>').join("")+'</div></div></div>',el=>{
       const b=el.querySelector("#board"); cells=[];
-      for (let i=0;i<81;i++){ const c=document.createElement("div"); c.onpointerdown=e=>{ e.preventDefault(); T.sel=i; draw(); }; b.appendChild(c); cells.push(c); }
+      for (let i=0;i<81;i++){ const c=document.createElement("div"); c.dataset.i=i; c.onpointerdown=e=>{ e.preventDefault(); T.sel=i; draw(); }; b.appendChild(c); cells.push(c); }
       el.querySelectorAll("[data-d]").forEach(x=>x.onclick=()=>pick(+x.dataset.d));
       el.querySelector("[data-x]").onclick=()=>{ T.over=true; menu(); };
       const kd=e=>{ if (/^[1-9]$/.test(e.key)) pick(+e.key); }; addEventListener("keydown",kd);
@@ -67,29 +66,32 @@ var TRAINUI=(function(){
     });
   }
   function draw(){
-    const s=T.sc[T.n]; if (!s) return;
+    const s=T.s; if (!s||!s.g) return;
     for (let i=0;i<81;i++){ const c=cells[i]; let k="c";
       if (COL(i)%3===2&&COL(i)<8) k+=" br"; if (ROW(i)%3===2&&ROW(i)<8) k+=" bb"; if ((((ROW(i)/3)|0)+((COL(i)/3)|0))%2) k+=" alt";
-      if (s.g[i]) k+=" gv"; if (T.sel>=0&&i!==T.sel&&(ROW(i)===ROW(T.sel)||COL(i)===COL(T.sel)||BOX(i)===BOX(T.sel))) k+=" pe"; if (i===T.sel) k+=" sel";
+      if (s.puz[i]) k+=" gv"; else if (s.mine.indexOf(i)>=0) k+=" us"; else if (s.g[i]) k+=" gv"+(s.auto.indexOf(i)>=0?" auto":"");
+      if (s.kind==="box" && BOX(i)===s.box) k+=" zt";
+      if (T.sel>=0&&i!==T.sel&&(ROW(i)===ROW(T.sel)||COL(i)===COL(T.sel)||BOX(i)===BOX(T.sel))) k+=" pe"; if (i===T.sel) k+=" sel";
       c.className=k; const h=s.g[i]?String(s.g[i]):""; if (c.innerHTML!==h) c.innerHTML=h; }
     const ins=document.querySelector("[data-ins]");
-    if (ins) ins.innerHTML='<b>'+(T.n+1)+' / '+T.sc.length+'</b> 지금 확정되는 칸 하나를 골라 숫자를 놓는다. 답은 여러 개일 수 있다. · 틀림 '+T.miss+(T.spec.miss<9?' (허용 '+T.spec.miss+')':'')+(T.spec.limit<200?' · 목표 '+fmt(T.spec.limit):'')+(T.exam?' · 이 장면엔 숨은 싱글이 없다':'');
+    const head=s.kind==="box"?'<b>'+(s.box+1)+'번 구역 · 남은 칸 '+(s.count-s.n)+'</b> 이 구역의 확정 칸을 찾는다.':'<b>'+(s.n+1)+' / '+s.count+'</b> 지금 확정되는 칸 하나. 답은 여럿일 수 있다.';
+    if (ins) ins.innerHTML=head+' · 틀림 '+T.miss+(T.spec.miss<9?'/'+T.spec.miss:'')+(T.spec.limit<200?' · 목표 '+fmt(T.spec.limit):'')+(s.auto.length&&!s.fresh?'<br><small>사부가 쉬운 칸 '+s.auto.length+'개를 채웠다.</small>':'')+(T.note?'<br><small>'+T.note+'</small>':'');
   }
   function pick(d){
-    if (!T||T.over||T.sel<0) return; const s=T.sc[T.n]; if (s.g[T.sel]) return;
-    if (TRAIN.valid(s,T.sel,d)){ T.n++; T.sel=-1; if (T.n>=T.sc.length) return end(true); draw(); return; }
-    T.miss++;
-    if (T.spec.miss===0){ toast("아직 확정할 근거가 없는 수다. 처음 장면부터 다시."); T.n=0; T.sel=-1; draw(); return; }
+    if (!T||T.over||T.sel<0) return; const s=T.s; if (s.g[T.sel]) return;
+    if (TRAIN.check(s,T.sel,d)){ T.note=TRAIN.why(s.g,T.sel,d); TRAIN.apply(s,T.sel,d,gen); T.sel=-1; if (s.done) return end(!s.broken); draw(); return; }
+    T.miss++; T.note="";
+    if (T.spec.miss===0){ toast("아직 확정할 근거가 없는 수다. 새 판으로 처음부터."); T.s=TRAIN.start(T.spec,gen); T.sel=-1; draw(); return; }
     toast("아직 확정할 근거가 없는 수다."); draw();
     if (T.miss>T.spec.miss && T.spec.miss<9) return end(false);
   }
   function end(done){
     T.ms+=CLK.now()-T.t0; T.run=false; T.over=true;
     const t=T.ms/1000, pass=TRAIN.pass(T.spec,t,T.miss,done);
-    const r=GROW.training(st.S,{school:T.k,pass,sec:t,miss:T.miss,exam:T.exam}); st.set(r.S);
+    const r=GROW.training(st.S,{school:T.zone?null:T.k,pass,sec:t,miss:T.miss,exam:T.exam}); st.set(r.S);
     const evs=r.ev.map(e=>e.k==="ng"?"내공 +"+e.n+"년":e.k==="trPass"?"수련 통과 기록":e.k==="examPass"?"고급 국면 시험 통과 "+e.n+"번째":e.k==="dan"?WORLD.SCHOOLS[e.school].n+" "+e.dan+"단":e.k==="item"?(ROBES.find(e.id)?ROBES.find(e.id).name+" 차림 · 행장에서 착용":WORLD.ITEMS[e.id].n+" · 명패 장식"):e.k==="bossOpen"?"나루의 주인이 상대해 준다":e.k==="rank"?WORLD.RANKS[e.r].n+"의 경지":"").filter(Boolean);
     const why=pass?"통과":(!done?"틀린 수가 허용을 넘었다":t>T.spec.limit?"시간 "+fmt(t)+" · 목표 "+fmt(T.spec.limit)+"을 넘겼다":"허용보다 많이 틀렸다");
-    veil('<h2>'+(pass?(T.exam?"시험 통과":"수련 통과"):"이번엔 통과하지 못했다")+'</h2><p>'+fmt(t)+" · 틀림 "+T.miss+" · "+why+'</p><p>'+evs.join(" · ")+'</p>',[{t:"한 번 더",main:!pass,f:()=>session(T.exam)},{t:"사부에게 돌아간다",main:pass,f:menu}]);
+    veil('<h2>'+(pass?(T.exam?"시험 통과":T.zone?"구역을 지켰다":"수련 통과"):"이번엔 통과하지 못했다")+'</h2><p>'+fmt(t)+" · 틀림 "+T.miss+" · "+why+'</p><p>'+evs.join(" · ")+'</p>',[{t:"한 번 더",main:!pass,f:()=>session({exam:T.exam,zone:T.zone})},{t:"사부에게 돌아간다",main:pass,f:menu}]);
   }
-  return {open,menu,session,get T(){return T;},pick,select(i){ if(T) T.sel=i; }};
+  return {zone:()=>session({zone:true}),open,menu,session,get T(){return T;},pick,select(i){ if(T) T.sel=i; }};
 })();

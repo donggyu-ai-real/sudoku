@@ -53,6 +53,18 @@ var RESULT=(function(){
     }
     return out.map(x=>'<div class="gain"><span class="mk">'+x[0].slice(0,2)+'</span><div>'+x[1]+'</div></div>').join("");
   }
+  /* 현재 문파 목표 한 줄: 비무 승패·점수와 따로 보여준다 */
+  function schoolGoal(R){
+    const S=st.S; if (!S.school) return "";
+    const sc=WORLD.SCHOOLS[S.school], my=S.sch[S.school], need=WORLD.DAN[my.dan+1];
+    if (!need) return "";
+    if (sc.goal.exam) return '<div class="sgoal"><b>'+sc.n+' 목표</b><span>사부의 고급 국면 시험 '+Math.min(my.goal,need.goal)+'/'+need.goal+'</span><small>실전 판은 심검 단 조건에 들어가지 않는다</small></div>';
+    const hit=R.ev.some(e=>e.k==="goal");
+    let why;
+    if (S.school==="kwae") why="이번 판 시간 점수 "+R.sc.time+"/40"+(hit?"":" · 35 이상이어야 한다");
+    else why=hit?"한 번도 고치지 않고 끝냈다":(R.subs?"제출 오답 "+R.subs+"회":"직접 고친 오답 "+R.slips+"회");
+    return '<div class="sgoal'+(hit?' hit':'')+'"><b>'+sc.n+' 실전 목표 · '+sc.goal.n+'</b><span>'+why+'</span><small>'+(hit?'달성 · ':'')+'다음 단까지 '+Math.min(my.goal,need.goal)+'/'+need.goal+'</small></div>';
+  }
   function show_(R){
     const f=R.foe?WORLD.FOES[R.foe]:null, v=R.v, w=f?v.win:null, W=why(R), sc=R.sc;
     const conq=R.ev.some(e=>e.k==="conq");
@@ -65,7 +77,7 @@ var RESULT=(function(){
       '<div class="score"><div class="tot"><b>'+sc.total+'</b><span>'+sc.grade+'</span>'+off+'</div><div class="parts"><span>시간 <b>'+sc.time+'</b>/40</span><span>정확도 <b>'+sc.acc+'</b>/30</span><span>혼자 힘 <b>'+sc.ind+'</b>/30</span></div>'+
       '<small>'+(R.P.rev?"제출 때 찾아낸 오답 "+R.P.rev+"개 −"+R.P.rev*8+". ":"")+(R.slips&&R.P.rev<R.slips?"스스로 고친 숫자 "+(R.slips-R.P.rev)+"개는 감점 없음. ":"")+'시간 40점 · 정확도 30점 · 혼자 힘 30점 기준.</small></div>'+
       (f?PLACE.story(R.foe):"")+
-      '<div class="gains">'+gainsHtml(R)+'</div></div></div>'+
+      schoolGoal(R)+'<div class="gains">'+gainsHtml(R)+'</div></div></div>'+
       '<div class="btns">'+nextBtn+'<button class="act" data-home>나루터 객잔으로</button></div>',el=>{
       const vs=el.querySelector(".vs"); vs.dataset.style=st.S.school||"jeong";
       portrait(el.querySelector("canvas.l"),look(),{full:1,bg0:w===false?"#16171b":"#22232a",bg1:"#0e0f12",rim:w===false?"#5d5a54":"#b8ad98",who:"me",pose:w===false?"lose":"win"});
