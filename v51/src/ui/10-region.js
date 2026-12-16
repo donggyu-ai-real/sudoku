@@ -11,22 +11,32 @@ var REGION=(function(){
     const lock=f.boss&&!GROW.bossOpen(S);
     return '<span>'+(fs&&fs.wins?seal("승"):"")+f.n+' <i>'+f.kind+(lock?' · 아직 상대해 주지 않음':fs&&fs.tries?' · '+fs.tries+'번 겨룸':'')+'</i></span>';
   }
+  const ACT={meet:"사부에게",school:"사부에게",train:"수련을 시작한다",zone:"연습을 시작한다",review:"복기를 시작한다",foe:"겨루러 간다",boss:"겨루러 간다",cross:"강을 건넌다",dan:"사부에게"};
+  function goAct(g){
+    if (g.k==="train") return TRAINUI.session();
+    if (g.k==="zone") return TRAINUI.zone();
+    if (g.k==="review") return TRAINUI.review((st.S.reviews||[]).find(x=>x.id===g.id));
+    if (g.k==="foe") return PLACE.prep(g.foe);
+    if (g.k==="boss") return PLACE.prep("ferry");
+    if (g.k==="cross") return CONQ.fork();
+    if (g.k==="meet"||g.k==="school"||g.k==="dan") return TRAINUI.open();
+  }
+  function status(S){
+    const rk=GROW.rankOf(S.ng), sc=S.school?WORLD.SCHOOLS[S.school]:null;
+    return '<b>'+WORLD.RANKS[rk].n+'</b>'+SKYFX.badge(S)+'<span>내공 '+WORLD.ngTxt(S.ng)+'</span>'+(sc?'<span>'+sc.n+' '+sc.titles[S.sch[S.school].dan]+'</span>':'');
+  }
   function render(){
     const S=st.S, R=WORLD.REGIONS.naru, g=GROW.goal(S), rk=GROW.rankOf(S.ng);
-    const school=S.school?WORLD.SCHOOLS[S.school].n+" "+S.sch[S.school].dan+"단":"";
-    const order=["bank","hall","back","pier"].map(id=>R.places.find(p=>p.id===id));
+    const order=["hall","back","bank","pier"].map(id=>R.places.find(p=>p.id===id));
     const nodes=order.map(p=>{
       const foes=p.who.filter(w=>WORLD.FOES[w]), done=foes.length&&foes.every(w=>GROW.beaten(S,w));
-      const lock=p.id==="pier"&&!GROW.bossOpen(S)&&!S.conq;
-      return '<button class="node'+(g.k!=="cross"&&g.place===p.id?" rec":"")+(done?" done":"")+(lock?" lock":"")+'" data-p="'+p.id+'"><h3>'+p.n+(g.k!=="cross"&&g.place===p.id?'<span class="tag">지금 갈 곳</span>':'')+'</h3><p>'+esc(p.desc)+'</p><div class="who">'+p.who.map(whoLine).join("")+'</div>'+(lock?'<p class="faint">나루의 주인은 객잔에서 이름이 난 사람만 상대한다. 외팔 검객 격파 · 검은 삿갓 격파 · 어느 문파든 2단 중 둘을 채우면 문이 열리고, 한 번 열리면 닫히지 않는다. (지금 '+GROW.seals(S).filter(Boolean).length+'/2)</p>':'')+'</button>';
-    }).join("");
-    const fork=S.conq
-      ? '<button class="node rec" data-p="fork"><h3>갈림길'+(S.next?'':'<span class="tag">지금 갈 곳</span>')+'</h3><p>'+(S.next?"지난번엔 "+WORLD.REGIONS[S.next].n+"으로 갔다. 다른 길도 열려 있다.":"강 건너편. 대나무 숲과 산길로 길이 나뉜다.")+'</p></button>'
-      : '<div class="node lock"><h3>강 건너 · 갈림길</h3><p>나루의 주인에게 인정받으면 배가 뜬다. 대나무 숲(새 초식)과 산길(새 상대) 중 하나를 고른다.</p></div>';
+      const lock=p.id==="pier"&&!GROW.bossOpen(S)&&!S.conq, rec=g.k!=="cross"&&g.place===p.id;
+      return '<button class="node'+(rec?" rec":"")+(done?" done":"")+(lock?" lock":"")+'" data-p="'+p.id+'"><h3>'+p.n+(rec?'<span class="tag">지금</span>':'')+(lock?'<span class="tag lk">닫힘</span>':'')+'</h3><div class="who">'+p.who.map(whoLine).join("")+'</div></button>';
+    }).join("")+(S.conq?'<button class="node'+(g.k==="cross"?" rec":"")+'" data-p="fork"><h3>강 건너 · 갈림길'+(g.k==="cross"?'<span class="tag">지금</span>':'')+'</h3></button>':'');
     const html='<div class="scene"><canvas></canvas><div class="ttl"><h1>'+R.n+'</h1><p>난이도 '+R.lvN+'<span class="in"> · '+esc(R.intro)+'</span></p></div>'+
-      '<div class="me"><b>'+WORLD.RANKS[rk].n+'</b>'+SKYFX.badge(S)+'내공 '+WORLD.ngTxt(S.ng)+(school?' · '+school:'')+'</div></div>'+
-      '<div class="side"><div class="goal"><div class="k">지금</div><h2>'+esc(g.t)+'</h2><p>'+esc(g.s)+'</p>'+(g.place?'<button class="act main" data-go="'+g.place+'">'+(g.k==="cross"?"선착장으로":"이곳으로 이동")+'</button>':'')+'</div>'+
-      '<div class="route">'+nodes+fork+'</div>'+
+      '<div class="me">'+status(S)+'</div></div>'+
+      '<div class="side"><div class="goal"><div class="k">지금</div><h2>'+esc(g.t)+'</h2><p>'+esc(g.s)+'</p>'+(ACT[g.k]?'<button class="act main" data-go>'+ACT[g.k]+'</button>':'')+'</div>'+
+      '<details class="places"><summary>장소 '+(order.length+(S.conq?1:0))+'곳</summary><div class="route">'+nodes+'</div></details>'+
       '<div class="bar"><button data-b="gear"><b>행장</b></button><button data-b="rec">기록</button><button data-b="set">설정</button></div></div>';
     show("reg",html,el=>{
       const cv=el.querySelector("canvas");
@@ -36,8 +46,9 @@ var REGION=(function(){
       const rs=()=>SC&&SC.redraw(); addEventListener("resize",rs);
       onLeave(()=>{ SC&&SC.stop(); SC=null; removeEventListener("pointermove",mv); removeEventListener("resize",rs); removeEventListener("resize",respot); });
       spots(el,g); addEventListener("resize",respot);
-      el.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>go(b.dataset.p));
-      const gb=el.querySelector("[data-go]"); if (gb) gb.onclick=()=>go(g.k==="cross"?"fork":gb.dataset.go);
+      el.querySelectorAll(".route [data-p]").forEach(b=>b.onclick=()=>go(b.dataset.p));
+      const gb=el.querySelector("[data-go]"); if (gb) gb.onclick=()=>goAct(g);
+      if (matchMedia("(min-width:1000px)").matches) el.querySelector("details.places").open=true;
       el.querySelector('[data-b="gear"]').onclick=()=>GEAR.open();
       el.querySelector('[data-b="rec"]').onclick=()=>MISC.records();
       el.querySelector('[data-b="set"]').onclick=()=>MISC.settings();
@@ -81,6 +92,23 @@ var REGION=(function(){
     });
     setTimeout(()=>{ if (!sc.classList.contains("hasart") && !lay.children.length) fallback(); },60);
   }
-  function go(id){ if (id==="fork") return CONQ.fork(); PLACE.open(id); }
-  return {render};
+  function go(id){ if (id==="fork") return CONQ.fork(); sheet(id); }
+  /* 장소를 누르면 아래에서 올라오는 짧은 정보창 */
+  function sheet(pid){
+    const S=st.S, p=WORLD.REGIONS.naru.places.find(x=>x.id===pid);
+    const row=w=>{
+      if (w==="table") return '<div class="prow"><canvas data-av="me"></canvas><div><b>혼자 풀기</b><small>'+(S.solo.n?'최고 '+S.solo.best+'점':'공식 기록')+'</small></div><button class="act" data-solo>혼자 푼다</button></div>';
+      if (w==="master") return '<div class="prow"><canvas data-av="master"></canvas><div><b>객잔의 사부</b><small>'+(S.school?WORLD.SCHOOLS[S.school].n+' '+S.sch[S.school].dan+'단':'문파 선택')+'</small></div><button class="act" data-tr>사부에게</button></div>';
+      const f=WORLD.FOES[w], fs=S.foes[w], lock=f.boss&&!GROW.bossOpen(S);
+      return '<div class="prow'+(lock?' lock':'')+'"><canvas data-av="'+w+'"></canvas><div><b>'+f.n+'</b><small>'+f.kind+(fs&&fs.wins?' · 격파':fs&&fs.tries?' · '+fs.tries+'번 겨룸':'')+'</small></div>'+(lock?'<small class="why">외팔 검객 · 검은 삿갓 격파, 문파 2단 중 둘 ('+GROW.seals(S).filter(Boolean).length+'/2)</small>':'<button class="act main" data-foe="'+w+'">겨룬다</button>')+'</div>';
+    };
+    UI.sheet('<h2>'+p.n+'</h2><p class="sm">'+esc(p.desc)+'</p>'+p.who.map(row).join("")+'<button class="lnk" data-detail>장소 자세히</button>',el=>{
+      el.querySelectorAll("canvas[data-av]").forEach(cv=>ART.avatar(cv,cv.dataset.av));
+      el.querySelectorAll("[data-foe]").forEach(b=>b.onclick=()=>{ UI.sheetOff(); PLACE.prep(b.dataset.foe); });
+      const so=el.querySelector("[data-solo]"); if (so) so.onclick=()=>{ UI.sheetOff(); PLACE.solo(); };
+      const tr=el.querySelector("[data-tr]"); if (tr) tr.onclick=()=>{ UI.sheetOff(); TRAINUI.open(); };
+      el.querySelector("[data-detail]").onclick=()=>{ UI.sheetOff(); PLACE.open(pid); };
+    });
+  }
+  return {render,sheet,goAct};
 })();

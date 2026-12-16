@@ -108,7 +108,7 @@ var PLAY=(function(){
     const strict=f.mode!=="zone"||P.opt.strict!==false;
     if (strict){
       if (!P.lost) P.lost="submit";
-      veil('<h2>이 비무는 졌다</h2><p>제출한 답에 틀린 칸이 '+bad.length+'개 있었다. 붉게 표시한 칸을 비웠다.</p><p>판은 끝까지 풀 수 있고, 점수는 v41과 같이 매긴다(한 칸에 −8).</p>',[{t:"끝까지 푼다",main:1},{t:"그만둔다",f:()=>quit(true)}]);
+      veil('<h2>이 비무는 졌다</h2><p>제출한 답에 틀린 칸이 '+bad.length+'개 있었다. 붉게 표시한 칸을 비웠다.</p><p>판은 끝까지 풀 수 있고, 점수는 그대로 매긴다(틀린 칸 하나에 −8).</p>',[{t:"끝까지 푼다",main:1},{t:"그만둔다",f:()=>quit(true)}]);
     } else {
       const zs=[...new Set(bad.map(BOX))];
       veil('<h2>구역 '+zs.length+'곳을 잃었다</h2><p>제출한 답에 틀린 칸이 '+bad.length+'개 있었다. 그 칸이 있던 구역은 나루의 주인 몫이 된다. 칸은 비웠다.</p>',[{t:"이어서 푼다",main:1}]);
