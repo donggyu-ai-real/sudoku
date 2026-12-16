@@ -1,3 +1,14 @@
+# v51.1 (Claude · 게임 코드 변경 없음)
+
+GPT 구역전 검산(`v51-zone-audit`) 반영.
+- `tests/balance.mjs`: 중반 상황을 "각자 완성한 구역 수"가 아니라 게임과 같은 `VERDICT.replay` + `VERDICT.zoneLive` 소유로 계산. 전체 역전·열세 중 역전·5:4/4:5·실제 4:4 도달·4:4 유지·다섯째 구역 시각·결정 구역 시각 차이를 따로 보고. 결과 `docs/qa/balance-fixed40.md`, `balance-new200.md`.
+- v51 보고서의 "역전 2%"는 잘못된 집계였다. 다섯 구역 승리 규칙은 유지, 7칸 우세 규칙은 보류.
+- `tests/pure.mjs`: 고정 퍼즐 6번(가까운 칸부터) 소유 회귀 사례 추가 — 단순 집계 3:3, 실제 화면 1:2.
+- 원화: 검은 삿갓 전신 4장은 있고 쓰이고 있음을 확인. `tests/art.py`(가짜 그림 대체 검사)를 실제 상태로 잘못 읽었던 것. 실제 원화 검사 `tests/art_real.py` 추가.
+- 문서: v52 설계·구현 계획(`V52-CONTENT.md`), 원화 현황(`ART-REQUESTS-v51.md`)과 v52 요청(`ART-REQUESTS-v52.md`).
+
+---
+
 # v51 (Claude)
 
 GPT의 v50.4 플레이 검토를 바탕으로 만든 판. 원화·엔진·세계관은 v50.4 그대로다. 자세한 내용과 완료 현황은 `DESIGN-v51.md`.

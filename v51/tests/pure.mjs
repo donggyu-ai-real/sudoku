@@ -205,4 +205,15 @@ const mkLog=(order,secs,wrongAt)=>{ const L=[]; order.forEach((i,k)=>{ L.push({t
   let B=pre('jeong'); B.sch.jeong.goal=1; N=GROW.nextAfter(B,G('oneArm',true),[]); T('B1 수련만 남음 → 사부에게',N.main.k==='train');
   let C=GROW.fresh(); N=GROW.nextAfter(C,G('oneArm',true),[]); T('B1 재대결 승리 → 기록 경신',N.main.k==='again'&&N.main.t==='기록 경신 도전');
 }
+
+// 구역 소유 회귀 사례 (GPT 검산): 고정 퍼즐 6번, 가까운 칸부터 모형, 그의 절반 시점
+// 각자 완성한 구역 수로 세면 3:3이지만, 먼저 완성한 쪽이 갖는 실제 화면은 1:2다.
+{ const r=FIX[5], par=RULES.parOf(r.puz,2), pl=RIVAL.plan(r.puz,WORLD.FOES.ferry,par);
+  const me=RIVAL.plan(r.puz,{tempo:[1,1,1],pace:pl.pace,seed:5,sel:'sweep'},par);
+  const L=me.ticks.map(x=>({t:x.t,a:'p',i:x.i,d:x.d})), t=pl.end/2;
+  const at=VERDICT.replay(r.puz,null,L.filter(e=>e.t<=t)).at, z=VERDICT.zoneLive(at,pl,t,[]);
+  const a=at.filter(x=>x!==null&&x<=t).length, b=pl.boxAt.filter(x=>x<=t).length;
+  T('구역 소유: 단순 완성 수는 3:3',a===3&&b===3,a+':'+b);
+  T('구역 소유: 실제 화면은 1:2 (먼저 끝낸 쪽 소유)',z.filter(x=>x===1).length===1&&z.filter(x=>x===-1).length===2,JSON.stringify(z));
+}
 console.log(`\n통과 ${ok} · 실패 ${bad}`); process.exit(bad?1:0);
