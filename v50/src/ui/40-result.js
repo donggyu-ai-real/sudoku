@@ -63,7 +63,7 @@ var RESULT=(function(){
       (f?PLACE.story(R.foe):"")+
       '<div class="gains">'+gainsHtml(R)+'</div></div></div>'+
       '<div class="btns">'+nextBtn+'<button class="act" data-home>나루터 객잔으로</button></div>',el=>{
-      const vs=el.querySelector(".vs");
+      const vs=el.querySelector(".vs"); vs.dataset.style=st.S.school||"jeong";
       portrait(el.querySelector("canvas.l"),look(),{full:1,bg0:w===false?"#16171b":"#22232a",bg1:"#0e0f12",rim:w===false?"#5d5a54":"#b8ad98",who:"me",pose:w===false?"lose":"win"});
       if (f) portrait(el.querySelector("canvas.r"),f.look,{full:1,flip:1,stage:2,bg0:w?"#1a1416":"#2a1a1b",bg1:"#0e0f12",rim:w?"#4e4643":"#9a5d52",who:R.foe,pose:w?"lose":"win"});
       setTimeout(()=>vs.classList.add("on"),350);

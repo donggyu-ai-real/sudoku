@@ -6,7 +6,7 @@ var TRAINUI=(function(){
   let T=null, cells=[], tick=0;
   function schoolHtml(k,cur){
     const s=WORLD.SCHOOLS[k], my=st.S.sch[k], I=WORLD.ITEMS, F=WORLD.FOES[s.foe];
-    return '<button class="school'+(cur?" cur":"")+'" data-s="'+k+'"><h3>'+s.n+'<span>'+s.line+'</span></h3><p>'+s.about+'</p><ul>'+
+    return '<button class="school'+(cur?" cur":"")+'" data-s="'+k+'"><img data-schoolart="'+k+'" alt=""><h3>'+s.n+'<span>'+s.line+'</span></h3><p>'+s.about+'</p><ul>'+
       '<li><i>수련</i><span>'+s.train.n+' — '+s.train.rule+'</span></li><li><i>'+(s.goal.exam?"시험":"실전 목표")+'</i><span>'+(s.goal.exam?s.goal.exam.rule:s.goal.n)+'</span></li><li><i>권하는 상대</i><span>'+F.n+' ('+F.kind+')</span></li>'+
       '<li><i>단 보상</i><span>2단 '+I[s.items[2]].n+' · 3단 '+I[s.items[3]].n+'</span></li></ul>'+
       (my.dan?'<div class="dan">'+[1,2,3].map(d=>'<i class="'+(my.dan>=d?"on":"")+'"></i>').join("")+'</div>':'')+'</button>';
@@ -17,7 +17,7 @@ var TRAINUI=(function(){
       show("tr",'<div class="pad"><button class="back" data-back>객잔 뒷방</button><h1>문파를 정한다</h1><p class="sf" style="color:var(--pale)">'+esc(M.meet)+'</p><p class="say sf" style="border-left:2px solid var(--red);padding-left:14px">“세 가지 길이 있다. 어느 길도 판을 쉽게 만들어 주지는 않는다. 무엇을 먼저 기를지만 다르다. 나중에 다른 길도 배울 수 있다.”</p>'+
         Object.keys(WORLD.SCHOOLS).map(k=>schoolHtml(k,false)).join("")+'</div>',el=>{
         el.querySelector("[data-back]").onclick=()=>PLACE.open("back");
-        el.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{ const s=WORLD.SCHOOLS[b.dataset.s];
+        el.querySelectorAll("[data-schoolart]").forEach(i=>ART.img("school/"+i.dataset.schoolart+".webp").then(im=>{if(im)i.src=im.src}));el.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{ const s=WORLD.SCHOOLS[b.dataset.s];
           veil('<h2>'+s.n+'의 길</h2><p>'+s.about+'</p><p>1단 칭호와 함께 수련이 시작된다. 2단에 '+WORLD.ITEMS[s.items[2]].n+', 3단에 '+WORLD.ITEMS[s.items[3]].n+'.</p>',[{t:jo(s.n,"으로","로")+" 정한다",main:1,f:()=>{ const r=GROW.choose(st.S,b.dataset.s); st.set(r.S); toast(s.n+" 1단. 사부가 첫 수련을 준비한다."); menu(); }},{t:"다시 본다"}]); });
       });
       return;
@@ -37,7 +37,7 @@ var TRAINUI=(function(){
       el.querySelector("[data-back]").onclick=()=>PLACE.open("back");
       el.querySelector("[data-go]").onclick=()=>session();
       const ex=el.querySelector("[data-exam]"); if (ex) ex.onclick=()=>session(true);
-      el.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{ const k=b.dataset.s, n=WORLD.SCHOOLS[k];
+      el.querySelectorAll("[data-schoolart]").forEach(i=>ART.img("school/"+i.dataset.schoolart+".webp").then(im=>{if(im)i.src=im.src}));el.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{ const k=b.dataset.s, n=WORLD.SCHOOLS[k];
         veil('<h2>'+n.n+'의 길로 바꿀까</h2><p>'+n.about+'</p>',[{t:"바꾼다",main:1,f:()=>{ st.set(GROW.choose(st.S,k).S); menu(); }},{t:"그대로 둔다"}]); });
     });
   }

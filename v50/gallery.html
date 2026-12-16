@@ -1,0 +1,34 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>강호록 · 행장 도감</title>
+<style>
+*{box-sizing:border-box}body{background:#101013;color:#e3d9c7;margin:0 auto;width:min(100%,1040px);padding:20px;font:15px/1.6 Pretendard,sans-serif}h1,h2,strong{font-family:"Noto Serif KR",serif;margin:.25em 0}small,p{color:#bbb3a8}small{letter-spacing:.14em;color:#dd9685}section{display:grid;grid-template-columns:42% 1fr;gap:28px;margin-bottom:28px}#figure{position:relative;min-height:400px;background:radial-gradient(ellipse at center,#6b5e51,#252326 66%,#17171a);overflow:hidden}#figure img{height:94%;width:100%;object-fit:contain;position:absolute;top:3%}#figure b{position:absolute;left:16px;bottom:12px;color:#f4ebda;text-shadow:0 2px 4px #000}button{font:inherit;color:inherit;background:#201f21;border:1px solid #474144;cursor:pointer;min-height:43px;padding:5px 9px}button[aria-pressed=true]{background:#492825;border-color:#d58c79}button img{display:block;margin:auto;width:46px;background:#afa18f;border-radius:50%}.group{display:flex;gap:4px;flex-wrap:wrap;margin:5px 0 10px}.group button{flex:auto;font-size:13px}.pics{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));margin-bottom:25px}.pics img{display:block;width:100%;aspect-ratio:2/3;object-fit:contain;background:#282629}.pics span{font:18px serif}.scenes img{aspect-ratio:3/2;object-fit:cover}.scenes{grid-template-columns:1fr 1fr}a{color:#d79484} @media(max-width:690px){section{grid-template-columns:1fr;gap:8px}#figure{min-height:36svh;position:sticky;top:0}.group button{padding:5px;font-size:12px}button img{width:30px}}
+</style>
+<small>강호록　 /　 원화 도감</small><h1>검객의 행장</h1>
+<p>장비 네 곳을 직접 고르거나 문파와 경지별 예시를 눌러 보세요. 도감에서는 모든 장비를 입어 볼 수 있습니다. 실제 기록과 보상은 바뀌지 않습니다.</p><p style="font-size:13px">겹쳐 입히는 장비 그림은 아직 평면 시안입니다. 칠한 그림이 준비되기 전까지 게임 안의 인물에는 입히지 않습니다.</p>
+<section><div id="figure"></div><div id="options"></div></section>
+<h2>나루에서 만나는 사람들</h2><div class="pics" id="people"></div>
+<h2>세 문파</h2><div class="pics" id="schools"></div>
+<h2>여정</h2><div class="pics scenes" id="scenes"></div>
+<script src="src/world/data.js"></script><script>
+const $=id=>document.getElementById(id),W=WORLD,slots=['robe','belt','sword','hat']
+let eq={...W.START},pick='삼류'
+function im(key){return '<img alt="" src="assets/'+key+'">'}
+function group(t,rows,fn){
+ const div=document.createElement('div');div.className='group'
+ $('options').append(t,div)
+ for(const [k,name,on] of rows){const b=document.createElement('button');b.innerHTML=name;b.setAttribute('aria-pressed',on);b.onclick=()=>{fn(k);draw()};div.appendChild(b)}
+}
+function draw(){
+ $('figure').innerHTML=im('fig/me-idle.webp')+slots.map(k=>eq[k]===W.START[k]?'':im('wear/'+k+'-'+eq[k]+'-idle.svg')).join('')+'<b>'+pick+'</b>'
+ $('options').innerHTML=''
+ const styles={'쾌검':'h_torn r_short s_twin b_sash','정검':'h_black r_layer s_long b_knot','심검':'h_bamboo r_long s_dark b_jade','삼류':'h_torn r_short s_iron b_none','이류':'h_torn r_short s_long b_sash','일류':'h_black r_long s_long b_none','절정':'h_black r_red s_long b_sash','초절정':'h_veil r_layer s_twin b_sash','화경':'h_bamboo r_long s_dark b_jade','현경':'h_torn r_long s_iron b_knot'}
+ const use=k=>{pick=k;const [hat,robe,sword,belt]=styles[k].split(' ');eq={hat,robe,sword,belt}}
+ group('문파별 착장 예시',Object.keys(styles).slice(0,3).map(k=>[k,k,k===pick]),use)
+ group('경지별 착장 예시',Object.keys(styles).slice(3).map(k=>[k,k,k===pick]),use)
+ for(const [slot,n] of W.SLOTS)group(n,Object.keys(W.ITEMS).filter(k=>W.ITEMS[k].s===slot).map(k=>[k,im('item/'+k+'.svg')+W.ITEMS[k].n,k===eq[slot]]),k=>{eq[slot]=k;pick='직접 고른 행장'})
+}
+draw()
+function gallery(id,rows){$(id).innerHTML=Object.entries(rows).map(([n,k])=>'<span>'+im(k+'.webp')+n+'</span>').join('')}
+gallery('people',{'외팔 검객':'fig/oneArm-idle','검은 삿갓':'fig/blackHat-idle','나루의 주인':'fig/ferry-idle','객잔의 사부':'fig/master-idle'})
+gallery('schools',{'쾌검':'school/kwae','정검':'school/jeong','심검':'school/sim'})
+gallery('scenes',{'나루로 가는 길':'scene/intro','객잔 마루':'place/hall','객잔 뒷방':'place/back','강둑':'place/bank','선착장':'place/pier','강을 건너다':'scene/cross','대나무 숲':'fork/bamboo','산길':'fork/mount'})
+</script></html>

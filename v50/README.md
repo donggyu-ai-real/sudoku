@@ -26,3 +26,9 @@
  day:"YYYY-MM-DD", seen:{intro}, opt:{reveal:0|1|2, strict:bool}}
 ```
 풀던 판(sdk3-naru-game)은 문제·정답·기록(log)·메모·경과 시간을 그대로 담는다.
+
+## v50.3 (원화 통합)
+- `gallery.html`: 행장 도감(피팅룸). 모든 장비를 입어 볼 수 있고, 저장소를 쓰지 않아 실제 기록·보상과 무관하다.
+- `python3 offline.py`: 원화를 넣은 독립 HTML 두 개(`naru-complete.html`, `naru-gallery.html`)를 만든다. 전달용이라 저장소에는 올리지 않는다.
+- 검사: `tests/pure.mjs`, `tests/play.py`, `tests/art.py`, `tests/nav.py`(뒤로 가기), `tests/layout.py`·`tests/gallery.py`·`tests/local.py`(GPT 작성, 독립 HTML 기준).
+- 변경과 다음 작업 목록: `docs/CHANGES.md`. 원화 방향: `docs/ART-DIRECTION.md`.

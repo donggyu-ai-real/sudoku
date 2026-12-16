@@ -16,7 +16,7 @@ var GEAR=(function(){
       return '<div class="slot"><h3>'+n+'</h3><div class="it">'+all.map(id=>S.inv.indexOf(id)>=0?'<button data-id="'+id+'" class="'+(S.eq[s]===id?"on":"")+'">'+WORLD.ITEMS[id].n+'</button>':'<button class="lk" disabled>'+WORLD.ITEMS[id].n+' · '+source(id)+'</button>').join("")+'</div></div>';
     }).join("");
     show("gear",'<div><div class="pad"><button class="back" data-back>나루터 객잔</button></div><div class="fig"><canvas></canvas></div><div class="who"><b>'+WORLD.RANKS[rk].n+'</b><p>내공 '+WORLD.ngTxt(S.ng)+(sc?' · '+sc.n+' '+S.sch[S.school].dan+'단 · '+sc.line:' · 문파 없음')+'</p></div></div>'+
-      '<div class="lst">'+slots+'<p class="sm pad" style="margin-top:14px">장비는 모습만 바꾼다. 점수와 판에는 아무 영향이 없다.</p></div>',el=>{
+      '<div class="lst">'+slots+'<p class="sm pad" style="margin-top:14px">장비는 점수와 판에 아무 영향이 없다.'+(ART.wearOn?'':' 장비를 입은 모습의 원화는 아직 그리는 중이라 지금은 기본 차림으로 보인다.')+'</p>'+(location.protocol.startsWith("http")?'<p class="pad"><a class="lnk" href="gallery.html" target="_blank" rel="noopener">행장 도감 · 모든 장비 입어 보기</a> <small>(도감에서 입어 본 것은 기록에 남지 않는다)</small></p>':'')+'</div>',el=>{
       const cv=el.querySelector(".fig canvas"); const draw=()=>portrait(cv,look(),{big:1,bg0:"#1c1d22",bg1:"#0e0f12",rim:"#a39d92",who:"me",pose:"idle"}); draw();
       el.querySelector("[data-back]").onclick=REGION.render;
       el.querySelectorAll("[data-id]").forEach(b=>ART.src("item",{id:b.dataset.id}).then(im=>{ if (im){ const i=document.createElement("img"); i.alt=""; i.src=im.src; b.prepend(i); } }));
@@ -26,13 +26,16 @@ var GEAR=(function(){
   return {open,source};
 })();
 
+function setBackdrop(el,key,sc){
+ ART.img(key+".webp").then(im=>{if(!im||!el.isConnected)return;sc.stop();el.querySelector(".bgc").style.visibility="hidden";el.style.backgroundImage="url("+im.src+")";el.classList.add("painted");el.dataset.view=key.split("/").pop()})
+}
 var CONQ=(function(){
   "use strict";
   const {show,st,esc,onLeave}=UI;
   function scene(el,region,done){ const cv=el.querySelector("canvas.bgc"); const sc=INK.mrScene(cv,"hub"); sc.set({region,rank:GROW.rankOf(st.S.ng),me:UI.look(),foe:null}); sc.start(); onLeave(()=>sc.stop()); return sc; }
   function conquer(){
     show("cq",'<canvas class="bgc"></canvas><div class="ov"><span class="seal big">정복</span><h1>나루터 객잔</h1><div class="lines"><p>“건너가라. 배는 내가 몬다.”</p><p>나루의 주인이 말뚝에서 밧줄을 푼다. 객잔의 등불이 등 뒤로 멀어진다.</p></div><button class="act main" data-next style="margin-top:14px">갈림길로</button></div>',el=>{
-      scene(el,2); setTimeout(()=>el.firstChild.parentNode.classList.add("on"),200);
+      setBackdrop(el,"scene/cross",scene(el,2)); setTimeout(()=>el.firstChild.parentNode.classList.add("on"),200);
       el.querySelectorAll(".lines p").forEach((p,k)=>setTimeout(()=>p.classList.add("on"),900+k*900));
       el.querySelector("[data-next]").onclick=fork;
     });
@@ -43,7 +46,7 @@ var CONQ=(function(){
     show("cq",'<canvas class="bgc"></canvas><div class="ov"><h1>갈림길</h1><p>강 건너편에서 길이 둘로 갈린다. 하나를 먼저 가고, 다른 하나는 나중에 돌아와 갈 수 있다.</p><div class="way">'+
       R.naru.next.map(k=>'<button data-w="'+k+'"><canvas data-bg="'+(k==="bamboo"?"bamboo":"snow")+'"></canvas><div><b>'+R[k].n+'</b><p>'+R[k].offer+'</p><p>'+R[k].diff+' · '+R[k].gain+'</p>'+(S.next===k?'<p>지난번에 간 길</p>':'')+'</div></button>').join("")+
       '</div><button class="lnk" data-back>나루터 객잔에 남는다</button></div>',el=>{
-      scene(el,2);
+      setBackdrop(el,"scene/cross",scene(el,2));
       el.querySelectorAll("canvas[data-bg]").forEach(cv=>{ requestAnimationFrame(()=>INK.regionThumb(cv,cv.dataset.bg,"open"));
         ART.src("fork",{id:cv.closest("[data-w]").dataset.w}).then(im=>{ if (!im) return; const i=document.createElement("img"); i.alt=""; i.src=im.src; cv.classList.add("hide"); cv.after(i); }); });
       el.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>travel(b.dataset.w));
@@ -55,7 +58,7 @@ var CONQ=(function(){
     const R=WORLD.REGIONS[k];
     const lines=k==="bamboo"?["배에서 내려 강을 따라 걷는다.","바람이 바뀐다. 대나무가 서로 부딪히는 소리가 난다.","숲 입구에 낡은 사당이 보인다."]:["배에서 내려 비탈을 오른다.","길이 좁아지고 발밑에 서리가 밟힌다.","고갯마루에 누군가 먼저 지나간 발자국이 있다."];
     show("cq",'<canvas class="bgc"></canvas><div class="ov"><div class="lines">'+lines.map(t=>'<p>'+t+'</p>').join("")+'</div><h1 style="opacity:0;transition:opacity 1s" data-h>'+R.n+'</h1><button class="act main" data-next style="opacity:0;transition:opacity .6s">도착</button></div>',el=>{
-      scene(el,R.sc);
+      setBackdrop(el,"fork/"+k,scene(el,R.sc));
       el.querySelectorAll(".lines p").forEach((p,i)=>setTimeout(()=>p.classList.add("on"),300+i*1000));
       setTimeout(()=>{ el.querySelector("[data-h]").style.opacity=1; el.querySelector("[data-next]").style.opacity=1; },300+lines.length*1000);
       el.querySelector("[data-next]").onclick=()=>arrive(k);
@@ -84,7 +87,7 @@ var MISC=(function(){
     });
   }
   function settings(){
-    show("rec",'<div class="pad"><button class="back" data-back>나루터 객잔</button><h1>설정</h1><p class="sm">이 실험판은 브라우저 저장소의 sdk3- 키만 쓴다. 본편(v41)의 기록·로그인·동기화에는 손대지 않는다.</p><button class="act" data-reset style="margin-top:20px">실험판 진행을 처음부터</button><p class="sm" style="margin-top:20px">v50 실험판 · 나루터 객잔</p></div>',el=>{
+    show("rec",'<div class="pad"><button class="back" data-back>나루터 객잔</button><h1>설정</h1><p class="sm">이 실험판은 브라우저 저장소의 sdk3- 키만 쓴다. 본편(v41)의 기록·로그인·동기화에는 손대지 않는다.</p><button class="act" data-reset style="margin-top:20px">실험판 진행을 처음부터</button><p class="sm" style="margin-top:20px">첫 번째 여정 · 나루터 객잔</p></div>',el=>{
       el.querySelector("[data-back]").onclick=REGION.render;
       el.querySelector("[data-reset]").onclick=()=>veil('<h2>처음부터 다시</h2><p>실험판의 내공·장비·문파·기록이 모두 지워진다. 되돌릴 수 없다. 본편 기록은 그대로다.</p>',[{t:"지운다",main:1,f:()=>{ STORE.reset(); st.set(GROW.fresh()); toast("처음으로 돌아갔다."); INTRO.show(); }},{t:"그대로 둔다"}]);
     });
@@ -96,8 +99,8 @@ var INTRO=(function(){
   "use strict";
   const {show,st,onLeave}=UI;
   function show_(){
-    show("cq",'<canvas class="bgc"></canvas><div class="ov"><p class="sm" style="letter-spacing:.2em">v50 실험판</p><h1>나루터 객잔</h1><div class="lines"><p>강을 건너는 배는 하루 한 번 뜬다.</p><p>뱃사공은 나루의 주인에게 인정받은 사람만 태운다.</p><p>객잔에는 사부가 있고, 손님들이 판을 편다.</p></div><button class="act main" data-go style="margin-top:14px">객잔으로 들어간다</button></div>',el=>{
-      const sc=INK.mrScene(el.querySelector("canvas.bgc"),"hub"); sc.set({region:2,rank:0,me:UI.look(),foe:null}); sc.start(); onLeave(()=>sc.stop());
+    show("cq",'<canvas class="bgc"></canvas><div class="ov"><p class="sm" style="letter-spacing:.2em">첫 번째 여정</p><h1>나루터 객잔</h1><div class="lines"><p>강을 건너는 배는 하루 한 번 뜬다.</p><p>뱃사공은 나루의 주인에게 인정받은 사람만 태운다.</p><p>객잔에는 사부가 있고, 손님들이 판을 편다.</p></div><button class="act main" data-go style="margin-top:14px">객잔으로 들어간다</button></div>',el=>{
+      const sc=INK.mrScene(el.querySelector("canvas.bgc"),"hub"); sc.set({region:2,rank:0,me:UI.look(),foe:null}); sc.start(); onLeave(()=>sc.stop());setBackdrop(el,"scene/intro",sc);
       el.querySelectorAll(".lines p").forEach((p,k)=>setTimeout(()=>p.classList.add("on"),300+k*700));
       el.querySelector("[data-go]").onclick=()=>{ const S=JSON.parse(JSON.stringify(st.S)); S.seen.intro=1; st.set(S); REGION.render(); };
     });

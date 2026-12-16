@@ -159,5 +159,5 @@ var PLAY=(function(){
     const res=GROW.game(st.S,g); const before=st.S; st.set(res.S);
     RESULT.show(Object.assign({P,before,ev:res.ev},g));
   }
-  return {start,resume,pickPuzzle,sec,get P(){return P;},set forced(x){forced=x;},press,erase,undo,select(i){P.sel=i;},draw};
+  return {quit,start,resume,pickPuzzle,sec,get P(){return P;},set forced(x){forced=x;},press,erase,undo,select(i){P.sel=i;},draw};
 })();

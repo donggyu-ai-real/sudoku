@@ -331,11 +331,39 @@ hr.ink{border:0;height:1px;background:linear-gradient(90deg,transparent,var(--ru
   .reg .bar{background:rgba(14,15,18,.96)}
 }
 
-@media (max-width:999px){ .scene.hasart .ttl .in{display:none} }
+.scene.hasart .ttl .in{display:none}
 
 /* 원화 위: 추천 장소를 더 또렷이, 경지 글은 주인공 그림과 겹치지 않게 오른쪽으로 */
 .scene.hasart .spot.rec .lb{background:rgba(110,40,34,.86);border-bottom-color:#d07a68}
 @media (max-width:999px){ .scene.hasart .me{left:auto;right:22px;text-align:right} }
+/* Art edition */
+.cq.painted{background-position:center 20%;background-size:cover}
+.cq.painted[data-view=intro]{background-position:24% 35%}
+.cq.painted .ov{background:linear-gradient(180deg,#0e0f1200 27%,#0e0f1299 54%,#0e0f12f7 84%)}
+.cq.painted h1{font-size:clamp(35px,6vw,68px);letter-spacing:.12em;text-shadow:0 2px 12px #171213}
+.cq.painted .lines{max-width:490px}
+.school img:not([src]){display:none}
+.school img[src]{float:right;width:26%;max-width:136px;margin-left:12px;mask-image:linear-gradient(90deg,transparent,#000 24%)}
+.school{display:flow-root}
+.gear button[data-id] img{width:42px;height:42px;vertical-align:middle;background:#bdb09d;margin:3px 8px 3px 0;border-radius:50%}
+.art .who:not(.who-me) img{transform:scaleX(-1)}
+.art .who img{filter:drop-shadow(1px 2px 1px #100d0b55)}
+.scene.hasart .spot .lb{clip-path:polygon(2% 7%,100% 0,98% 89%,4% 100%,0 28%);text-shadow:0 1px 2px black}
+.scene.hasart .art:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 11% 7% at 31% 46%,#ffad601f,transparent),radial-gradient(ellipse 9% 6% at 20% 26%,#ffe6ac25,transparent);animation:embers 4s ease-in-out infinite alternate}
+@keyframes embers{from{opacity:.18}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.scene.hasart .art:after{animation:none}}
+@media(min-width:1000px){.cq.painted .ov{padding-left:9vw}.cq.painted .ov>.act{max-width:400px}.cq.painted .ov{background:linear-gradient(15deg,#0e0f12 4%,#0e0f1266 49%,transparent 70%)}}
+.cq[data-view=intro] .sm{display:flex;gap:10px;align-items:center;color:#f0dcc2}
+.cq[data-view=intro] .sm:before{content:"강 호 록";display:grid;align-items:center;text-align:center;width:27px;height:61px;padding:3px 0;writing-mode:vertical-rl;background:#872f25;color:#e6d2b6;letter-spacing:.16em;border:1px solid #c97f69;box-shadow:inset 0 0 0 2px #622119;transform:rotate(-5deg)}
+.cq[data-view=intro] .act.main,.goal .act.main{background:linear-gradient(94deg,#431d1ae6,#732e28 44%,#451e1a);border:1px solid #98584d;letter-spacing:.09em}
+.reg .side .node.lock p.faint,.gear .slot .it button.lk{color:#aaa49b}
+.art .who-me{filter:drop-shadow(0 1px 2px #ede3ce42)}
+.prep .vs .nm{text-shadow:0 2px 6px #000,0 0 12px #000}
+.res .vs.win.on .st:before{content:"";position:absolute;inset:-13px;border:2px solid #bf7661;border-radius:50%;animation:printInk 700ms ease-out both;pointer-events:none}
+.res .vs.win.on[data-style=kwae] .st:before{border-radius:0;inset:45% -80%;background:#ae4a39;transform:rotate(-32deg);clip-path:polygon(0 48%,65% 0,100% 41%,24% 97%)}
+.res .vs.win.on[data-style=jeong] .st:before{border-radius:0;inset:-6px}
+@keyframes printInk{from{opacity:1;scale:.75}to{opacity:0;scale:1.5}}
+@media(prefers-reduced-motion:reduce){.res .vs.win.on .st:before{display:none}.res .vs .st,.cq .seal.big{transition:none}}
 
 </style>
 </head>
@@ -1579,23 +1607,23 @@ var ART_MANIFEST={
       // PC 가로 16:9 (2560×1440). 오른쪽 34%는 정보 패널이 덮는다. 장소와 인물은 왼쪽 66% 안에.
       w:{size:[2560,1440], layers:["sky","ridge","inn","inn-glow","river","pier","front"], file:"region/naru/w-{layer}.webp", panel:.34,
         spots:{
-          back:{rect:[.07,.24,.20,.38], label:[.135,.24]},
-          hall:{rect:[.12,.36,.36,.60], label:[.24,.36]},
+          back:{rect:[.093,.16,.244,.298], label:[.16,.147]},
+          hall:{rect:[.12,.36,.36,.60], label:[.245,.354]},
           bank:{rect:[.40,.48,.58,.66], label:[.49,.48]},
-          pier:{rect:[.28,.72,.58,.95], label:[.43,.72]},
-          fork:{rect:[.46,.18,.64,.34], label:[.55,.18]}
+          pier:{rect:[.295,.738,.57,.922], label:[.405,.655]},
+          fork:{rect:[.46,.18,.64,.34], label:[.56,.216]}
         },
-        cast:{ master:{at:"back",foot:[.15,.40],h:.09}, oneArm:{at:"hall",foot:[.31,.62],h:.14},
-               blackHat:{at:"bank",foot:[.50,.66],h:.13}, ferry:{at:"pier",foot:[.45,.91],h:.17}, me:{foot:[.09,.97],h:.26} }}
+        cast:{ master:{at:"back",foot:[.175,.268],h:.09}, oneArm:{at:"hall",foot:[.31,.633],h:.14},
+               blackHat:{at:"bank",foot:[.53,.69],h:.13}, ferry:{at:"pier",foot:[.412,.832],h:.17}, me:{foot:[.15,.966],h:.26} }}
     }
   },
   // 인물 전신: 1024×1536 투명 PNG, 발끝이 (512,1480). 오른쪽을 보게 그린다(상대는 좌우 반전해서 쓴다).
-  fig:{file:"fig/{who}-{pose}.png", size:[1024,1536], foot:[.5,.964], poses:["idle","face","win","lose"],
+  fig:{file:"fig/{who}-{pose}.webp", size:[1024,1536], foot:[.5,.964], poses:["idle","face","win","lose"],
        who:["me","oneArm","blackHat","ferry","master"]},
   // 주인공 옷: fig/me-{pose}.png 와 같은 캔버스·같은 기준점. 없으면 맨몸 위에 그 부위만 빠진다.
-  wear:{file:"wear/{slot}-{id}-{pose}.png", order:["robe","belt","sword","hat"]},
+  wear:{on:false, file:"wear/{slot}-{id}-{pose}.svg", order:["robe","belt","sword","hat"]},
   place:{file:"place/{id}.webp", size:[1080,720]},
-  item:{file:"item/{id}.png", size:[256,256]},
+  item:{file:"item/{id}.svg", size:[256,256]},
   fork:{file:"fork/{id}.webp", size:[1200,800]}
 };
 
@@ -1608,6 +1636,9 @@ var ART=(function(){
   "use strict";
   const M=ART_MANIFEST, cache=new Map();
   const off=/[?&]art=0\b/.test(location.search);
+  /* 옷 겹침 그림(wear): GPT 1차분은 평면 벡터라 칠한 인물 위에서 화풍이 어긋난다. 칠한 레이어가 올 때까지 게임에서는 끈다.
+     manifest 의 wear.on 을 true 로 바꾸거나 주소에 ?wear=1 을 붙이면 켜진다(비교용). */
+  const wearOn=!!M.wear.on || /[?&]wear=1\b/.test(location.search);
   let idx=null, idxP=null;
   const fill=(t,o)=>t.replace(/\{(\w+)\}/g,(m,k)=>o[k]);
   function index(){
@@ -1631,8 +1662,8 @@ var ART=(function(){
     INK.portrait(cv,look,o); cv.dataset.art="";
     if (!o.who) return;
     const tok=cv._tok=++tokN, pose=o.pose||"idle";
-    const base=img(fill(M.fig.file,{who:o.who,pose}));
-    const wear=o.who==="me"&&UI.st?M.wear.order.map(slot=>{ const id=UI.st.S.eq[slot==="sword"?"sword":slot]; return img(fill(M.wear.file,{slot,id,pose})); }):[];
+    const base=img(fill(M.fig.file,{who:o.who,pose})).then(pic=>pic||img(fill(M.fig.file,{who:o.who,pose:"idle"})));cv.dataset.pose=pose;
+    const wear=o.who==="me"&&wearOn&&UI.st?M.wear.order.map(slot=>{ const id=UI.st.S.eq[slot==="sword"?"sword":slot]; return img(fill(M.wear.file,{slot,id,pose:"idle"})); }):[];
     Promise.all([base,...wear]).then(([b,...ws])=>{
       if (!b || cv._tok!==tok) return;
       const r=cv.getBoundingClientRect(), D=Math.min(2,devicePixelRatio||1), W=r.width||64, H=r.height||72;
@@ -1640,8 +1671,8 @@ var ART=(function(){
       const gr=g.createRadialGradient(W*.5,H*.7,2,W*.5,H*.5,W*.9); gr.addColorStop(0,o.bg0||"#2a2326"); gr.addColorStop(1,o.bg1||"#141519");
       g.fillStyle=gr; if (!o.clear) g.fillRect(0,0,W,H); else g.clearRect(0,0,W,H);
       const s=Math.min(W/b.naturalWidth, H*.98/(b.naturalHeight*M.fig.foot[1])), w=b.naturalWidth*s, h=b.naturalHeight*s;
-      const fx=W*(o.flip?.5:.5), fy=H*.985;
-      g.save(); g.translate(fx,fy); if (o.flip) g.scale(-1,1);
+      const fx=W*.5, fy=H*.958;
+      g.save(); g.translate(fx,fy); if (o.flip) g.scale(-1,1); if(pose==="lose"){g.rotate(.065);g.filter="grayscale(80%) brightness(.73)"} if(pose==="win")g.filter="brightness(1.15)";
       [b,...ws].forEach(im=>{ if (im) g.drawImage(im,-w*M.fig.foot[0],-h*M.fig.foot[1],w,h); });
       g.restore(); cv.dataset.art="1"; used.add(o.who+"-"+pose);
     });
@@ -1650,15 +1681,23 @@ var ART=(function(){
   function regionLayers(el,rid,cast){
     const R=M.region[rid]; if (!R) return Promise.resolve(null);
     // 모바일/PC 는 화면 배치(1000px 기준)로 정한다. 장면 칸 비율로 정하면 모바일이 PC 그림을 찾는 경우가 생긴다
-    let r=el.getBoundingClientRect(); const kind=matchMedia("(min-width:1000px)").matches?"w":"m", spec=R[kind];
+    const pc=matchMedia("(min-width:1000px)").matches;
+    if(pc){el.style.height="";el.style.maxHeight=""}
+    let r=el.getBoundingClientRect();
+    const usable=pc?r.width-430:r.width;
+    const vertical=pc&&usable/r.height<.91;
+    const kind=pc&&!vertical?"w":"m", spec=R[kind];
     return Promise.all(spec.layers.map(l=>img(fill(spec.file,{layer:l})))).then(ims=>{
       if (!ims[0]) return null; // 하늘(맨 아래 레이어)이 없으면 그림을 쓰지 않는다
       const [iw,ih]=spec.size;
       // 모바일: 장면 칸 높이를 그림 비율(4:5)에 맞춰 그림 전체가 보이게 한다
-      if (kind==="m"){ el.style.height=Math.round(r.width*ih/iw)+"px"; el.style.maxHeight="none"; r=el.getBoundingClientRect(); }
-      const s=Math.max(r.width/iw,r.height/ih), w=iw*s, h=ih*s;
-      const left=(r.width-w)/2, top=r.height-h;
+      if (!pc){ el.style.height=Math.round(r.width*ih/iw)+"px"; el.style.maxHeight="none"; r=el.getBoundingClientRect(); }
+      const s=vertical?Math.min(usable/iw,r.height/ih):pc?Math.min(usable/(iw*.652),r.height/ih):r.width/iw, w=iw*s, h=ih*s;
+      const left=pc&&!vertical?Math.max(0,(usable-w*.66)/2):(usable-w)/2, top=pc?(r.height-h)/2:r.height-h;
       const box=document.createElement("div"); box.className="art"; box.style.cssText="left:"+left+"px;top:"+top+"px;width:"+w+"px;height:"+h+"px";
+      if(pc && (top>1||left>1)){
+        const mist=document.createElement("img");mist.src=ims[0].src;mist.alt="";mist.style.cssText="position:absolute;object-fit:cover;filter:blur(25px) brightness(.38);left:"+(-left)+"px;top:"+(-top)+"px;width:"+r.width+"px;height:"+r.height+"px";box.appendChild(mist)
+      }
       spec.layers.forEach((l,k)=>{ if (!ims[k]) return; const im=document.createElement("img"); im.src=ims[k].src; im.alt=""; im.className="ly ly-"+l; box.appendChild(im); used.add("region-"+kind+"-"+l); });
       // 인물: 원화가 있는 사람만 그 자리에 세운다
       Object.keys(spec.cast).forEach(who=>{ const c=spec.cast[who]; if (cast && cast.indexOf(who)<0 && who!=="me") return;
@@ -1671,7 +1710,7 @@ var ART=(function(){
             requestAnimationFrame(()=>INK.portrait(cv,lk,{clear:true,big:true,flip:who!=="me"})); used.add("cast-ink-"+who); return; }
           const lay=[b.src];
           const add=src=>{ const i=document.createElement("img"); i.src=src; i.alt=""; d.appendChild(i); };
-          if (who==="me"&&UI.st) Promise.all(M.wear.order.map(slot=>img(fill(M.wear.file,{slot,id:UI.st.S.eq[slot],pose:"idle"})))).then(ws=>{ add(b.src); ws.forEach(x=>x&&add(x.src)); });
+          if (who==="me"&&wearOn&&UI.st) Promise.all(M.wear.order.map(slot=>img(fill(M.wear.file,{slot,id:UI.st.S.eq[slot],pose:"idle"})))).then(ws=>{ add(b.src); ws.forEach(x=>x&&add(x.src)); });
           else add(b.src);
           used.add("cast-"+who); });
         box.appendChild(d); });
@@ -1679,7 +1718,7 @@ var ART=(function(){
     });
   }
   function src(kind,o){ const t=M[kind]; return t?img(fill(t.file,o)):Promise.resolve(null); }
-  return {img,portrait,regionLayers,src,used,get off(){return off;},manifest:M};
+  return {wearOn,img,portrait,regionLayers,src,used,get off(){return off;},manifest:M};
 })();
 
 /* 화면 공통: 상태 · 화면 전환 · 알림 · 시계 */
@@ -1703,10 +1742,20 @@ var UI=(function(){
   function show(name,html,after){
     if (leave){ try{ leave(); }catch(e){} leave=null; }
     cur=name; const a=app(); a.className=""; a.innerHTML='<section class="scr '+name+'">'+html+'</section>'; window.scrollTo(0,0);
-    document.body.dataset.scr=name; pcbg(name);
+    document.body.dataset.scr=name; pcbg(name); nav(name);
     if (after) after(a.firstChild);
   }
   const onLeave=f=>{ leave=f; };
+  /* 휴대폰 뒤로 가기: 지역 화면 위에 한 칸만 쌓는다. 뒤로 가면 지역 화면, 판 중이면 그만둘지 묻는다(90-main). */
+  let skipPop=false;
+  function nav(name){
+    try{
+      const sub=history.state&&history.state.v50==="sub";
+      if (name!=="reg" && name!=="cq-intro" && !sub) history.pushState({v50:"sub"},"");
+      if (name==="reg" && sub){ skipPop=true; history.back(); }
+    }catch(e){}
+  }
+  const popSkip=()=>{ if (skipPop){ skipPop=false; return true; } return false; };
   function veil(html,btns){
     const v=document.getElementById("veil"); v.innerHTML='<div class="bx">'+html+'<div class="vb">'+btns.map((b,k)=>'<button class="act '+(b.main?"main":"")+'" data-k="'+k+'">'+b.t+'</button>').join("")+'</div></div>'; v.hidden=false;
     v.querySelectorAll("[data-k]").forEach(e=>e.onclick=()=>{ v.hidden=true; const b=btns[+e.dataset.k]; b.f&&b.f(); });
@@ -1725,7 +1774,7 @@ var UI=(function(){
   // 원화가 있으면 원화, 없거나 못 읽으면 코드 그림 (ART.portrait)
   function portrait(cv,lk,o){ requestAnimationFrame(()=>ART.portrait(cv,lk,o||{})); }
   const seal=(t,c)=>'<span class="seal '+(c||"")+'">'+t+'</span>';
-  return {$,$$,esc,fmt,jo,today,CLK,st,look:lookOf,syncLook,show,onLeave,veil,toast,portrait,seal,get cur(){return cur;}};
+  return {popSkip,$,$$,esc,fmt,jo,today,CLK,st,look:lookOf,syncLook,show,onLeave,veil,toast,portrait,seal,get cur(){return cur;}};
 })();
 
 /* 지역 화면: 지금 있는 곳 + 다음에 할 일 하나 + 행선지 */
@@ -1748,7 +1797,7 @@ var REGION=(function(){
     const nodes=order.map(p=>{
       const foes=p.who.filter(w=>WORLD.FOES[w]), done=foes.length&&foes.every(w=>GROW.beaten(S,w));
       const lock=p.id==="pier"&&!GROW.bossOpen(S)&&!S.conq;
-      return '<button class="node'+(g.place===p.id?" rec":"")+(done?" done":"")+(lock?" lock":"")+'" data-p="'+p.id+'"><h3>'+p.n+(g.place===p.id?'<span class="tag">지금 갈 곳</span>':'')+'</h3><p>'+esc(p.desc)+'</p><div class="who">'+p.who.map(whoLine).join("")+'</div>'+(lock?'<p class="faint">나루의 주인은 객잔에서 이름이 난 사람만 상대한다. 외팔 검객 격파 · 검은 삿갓 격파 · 어느 문파든 2단 중 둘을 채우면 문이 열리고, 한 번 열리면 닫히지 않는다. (지금 '+GROW.seals(S).filter(Boolean).length+'/2)</p>':'')+'</button>';
+      return '<button class="node'+(g.k!=="cross"&&g.place===p.id?" rec":"")+(done?" done":"")+(lock?" lock":"")+'" data-p="'+p.id+'"><h3>'+p.n+(g.k!=="cross"&&g.place===p.id?'<span class="tag">지금 갈 곳</span>':'')+'</h3><p>'+esc(p.desc)+'</p><div class="who">'+p.who.map(whoLine).join("")+'</div>'+(lock?'<p class="faint">나루의 주인은 객잔에서 이름이 난 사람만 상대한다. 외팔 검객 격파 · 검은 삿갓 격파 · 어느 문파든 2단 중 둘을 채우면 문이 열리고, 한 번 열리면 닫히지 않는다. (지금 '+GROW.seals(S).filter(Boolean).length+'/2)</p>':'')+'</button>';
     }).join("");
     const fork=S.conq
       ? '<button class="node rec" data-p="fork"><h3>갈림길'+(S.next?'':'<span class="tag">지금 갈 곳</span>')+'</h3><p>'+(S.next?"지난번엔 "+WORLD.REGIONS[S.next].n+"으로 갔다. 다른 길도 열려 있다.":"강 건너편. 대나무 숲과 산길로 길이 나뉜다.")+'</p></button>'
@@ -2045,7 +2094,7 @@ var PLAY=(function(){
     const res=GROW.game(st.S,g); const before=st.S; st.set(res.S);
     RESULT.show(Object.assign({P,before,ev:res.ev},g));
   }
-  return {start,resume,pickPuzzle,sec,get P(){return P;},set forced(x){forced=x;},press,erase,undo,select(i){P.sel=i;},draw};
+  return {quit,start,resume,pickPuzzle,sec,get P(){return P;},set forced(x){forced=x;},press,erase,undo,select(i){P.sel=i;},draw};
 })();
 
 /* 결과: 승패 → 왜 → 점수 → 얻은 것 → 다음 */
@@ -2113,7 +2162,7 @@ var RESULT=(function(){
       (f?PLACE.story(R.foe):"")+
       '<div class="gains">'+gainsHtml(R)+'</div></div></div>'+
       '<div class="btns">'+nextBtn+'<button class="act" data-home>나루터 객잔으로</button></div>',el=>{
-      const vs=el.querySelector(".vs");
+      const vs=el.querySelector(".vs"); vs.dataset.style=st.S.school||"jeong";
       portrait(el.querySelector("canvas.l"),look(),{full:1,bg0:w===false?"#16171b":"#22232a",bg1:"#0e0f12",rim:w===false?"#5d5a54":"#b8ad98",who:"me",pose:w===false?"lose":"win"});
       if (f) portrait(el.querySelector("canvas.r"),f.look,{full:1,flip:1,stage:2,bg0:w?"#1a1416":"#2a1a1b",bg1:"#0e0f12",rim:w?"#4e4643":"#9a5d52",who:R.foe,pose:w?"lose":"win"});
       setTimeout(()=>vs.classList.add("on"),350);
@@ -2134,7 +2183,7 @@ var TRAINUI=(function(){
   let T=null, cells=[], tick=0;
   function schoolHtml(k,cur){
     const s=WORLD.SCHOOLS[k], my=st.S.sch[k], I=WORLD.ITEMS, F=WORLD.FOES[s.foe];
-    return '<button class="school'+(cur?" cur":"")+'" data-s="'+k+'"><h3>'+s.n+'<span>'+s.line+'</span></h3><p>'+s.about+'</p><ul>'+
+    return '<button class="school'+(cur?" cur":"")+'" data-s="'+k+'"><img data-schoolart="'+k+'" alt=""><h3>'+s.n+'<span>'+s.line+'</span></h3><p>'+s.about+'</p><ul>'+
       '<li><i>수련</i><span>'+s.train.n+' — '+s.train.rule+'</span></li><li><i>'+(s.goal.exam?"시험":"실전 목표")+'</i><span>'+(s.goal.exam?s.goal.exam.rule:s.goal.n)+'</span></li><li><i>권하는 상대</i><span>'+F.n+' ('+F.kind+')</span></li>'+
       '<li><i>단 보상</i><span>2단 '+I[s.items[2]].n+' · 3단 '+I[s.items[3]].n+'</span></li></ul>'+
       (my.dan?'<div class="dan">'+[1,2,3].map(d=>'<i class="'+(my.dan>=d?"on":"")+'"></i>').join("")+'</div>':'')+'</button>';
@@ -2145,7 +2194,7 @@ var TRAINUI=(function(){
       show("tr",'<div class="pad"><button class="back" data-back>객잔 뒷방</button><h1>문파를 정한다</h1><p class="sf" style="color:var(--pale)">'+esc(M.meet)+'</p><p class="say sf" style="border-left:2px solid var(--red);padding-left:14px">“세 가지 길이 있다. 어느 길도 판을 쉽게 만들어 주지는 않는다. 무엇을 먼저 기를지만 다르다. 나중에 다른 길도 배울 수 있다.”</p>'+
         Object.keys(WORLD.SCHOOLS).map(k=>schoolHtml(k,false)).join("")+'</div>',el=>{
         el.querySelector("[data-back]").onclick=()=>PLACE.open("back");
-        el.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{ const s=WORLD.SCHOOLS[b.dataset.s];
+        el.querySelectorAll("[data-schoolart]").forEach(i=>ART.img("school/"+i.dataset.schoolart+".webp").then(im=>{if(im)i.src=im.src}));el.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{ const s=WORLD.SCHOOLS[b.dataset.s];
           veil('<h2>'+s.n+'의 길</h2><p>'+s.about+'</p><p>1단 칭호와 함께 수련이 시작된다. 2단에 '+WORLD.ITEMS[s.items[2]].n+', 3단에 '+WORLD.ITEMS[s.items[3]].n+'.</p>',[{t:jo(s.n,"으로","로")+" 정한다",main:1,f:()=>{ const r=GROW.choose(st.S,b.dataset.s); st.set(r.S); toast(s.n+" 1단. 사부가 첫 수련을 준비한다."); menu(); }},{t:"다시 본다"}]); });
       });
       return;
@@ -2165,7 +2214,7 @@ var TRAINUI=(function(){
       el.querySelector("[data-back]").onclick=()=>PLACE.open("back");
       el.querySelector("[data-go]").onclick=()=>session();
       const ex=el.querySelector("[data-exam]"); if (ex) ex.onclick=()=>session(true);
-      el.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{ const k=b.dataset.s, n=WORLD.SCHOOLS[k];
+      el.querySelectorAll("[data-schoolart]").forEach(i=>ART.img("school/"+i.dataset.schoolart+".webp").then(im=>{if(im)i.src=im.src}));el.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{ const k=b.dataset.s, n=WORLD.SCHOOLS[k];
         veil('<h2>'+n.n+'의 길로 바꿀까</h2><p>'+n.about+'</p>',[{t:"바꾼다",main:1,f:()=>{ st.set(GROW.choose(st.S,k).S); menu(); }},{t:"그대로 둔다"}]); });
     });
   }
@@ -2240,7 +2289,7 @@ var GEAR=(function(){
       return '<div class="slot"><h3>'+n+'</h3><div class="it">'+all.map(id=>S.inv.indexOf(id)>=0?'<button data-id="'+id+'" class="'+(S.eq[s]===id?"on":"")+'">'+WORLD.ITEMS[id].n+'</button>':'<button class="lk" disabled>'+WORLD.ITEMS[id].n+' · '+source(id)+'</button>').join("")+'</div></div>';
     }).join("");
     show("gear",'<div><div class="pad"><button class="back" data-back>나루터 객잔</button></div><div class="fig"><canvas></canvas></div><div class="who"><b>'+WORLD.RANKS[rk].n+'</b><p>내공 '+WORLD.ngTxt(S.ng)+(sc?' · '+sc.n+' '+S.sch[S.school].dan+'단 · '+sc.line:' · 문파 없음')+'</p></div></div>'+
-      '<div class="lst">'+slots+'<p class="sm pad" style="margin-top:14px">장비는 모습만 바꾼다. 점수와 판에는 아무 영향이 없다.</p></div>',el=>{
+      '<div class="lst">'+slots+'<p class="sm pad" style="margin-top:14px">장비는 점수와 판에 아무 영향이 없다.'+(ART.wearOn?'':' 장비를 입은 모습의 원화는 아직 그리는 중이라 지금은 기본 차림으로 보인다.')+'</p>'+(location.protocol.startsWith("http")?'<p class="pad"><a class="lnk" href="gallery.html" target="_blank" rel="noopener">행장 도감 · 모든 장비 입어 보기</a> <small>(도감에서 입어 본 것은 기록에 남지 않는다)</small></p>':'')+'</div>',el=>{
       const cv=el.querySelector(".fig canvas"); const draw=()=>portrait(cv,look(),{big:1,bg0:"#1c1d22",bg1:"#0e0f12",rim:"#a39d92",who:"me",pose:"idle"}); draw();
       el.querySelector("[data-back]").onclick=REGION.render;
       el.querySelectorAll("[data-id]").forEach(b=>ART.src("item",{id:b.dataset.id}).then(im=>{ if (im){ const i=document.createElement("img"); i.alt=""; i.src=im.src; b.prepend(i); } }));
@@ -2250,13 +2299,16 @@ var GEAR=(function(){
   return {open,source};
 })();
 
+function setBackdrop(el,key,sc){
+ ART.img(key+".webp").then(im=>{if(!im||!el.isConnected)return;sc.stop();el.querySelector(".bgc").style.visibility="hidden";el.style.backgroundImage="url("+im.src+")";el.classList.add("painted");el.dataset.view=key.split("/").pop()})
+}
 var CONQ=(function(){
   "use strict";
   const {show,st,esc,onLeave}=UI;
   function scene(el,region,done){ const cv=el.querySelector("canvas.bgc"); const sc=INK.mrScene(cv,"hub"); sc.set({region,rank:GROW.rankOf(st.S.ng),me:UI.look(),foe:null}); sc.start(); onLeave(()=>sc.stop()); return sc; }
   function conquer(){
     show("cq",'<canvas class="bgc"></canvas><div class="ov"><span class="seal big">정복</span><h1>나루터 객잔</h1><div class="lines"><p>“건너가라. 배는 내가 몬다.”</p><p>나루의 주인이 말뚝에서 밧줄을 푼다. 객잔의 등불이 등 뒤로 멀어진다.</p></div><button class="act main" data-next style="margin-top:14px">갈림길로</button></div>',el=>{
-      scene(el,2); setTimeout(()=>el.firstChild.parentNode.classList.add("on"),200);
+      setBackdrop(el,"scene/cross",scene(el,2)); setTimeout(()=>el.firstChild.parentNode.classList.add("on"),200);
       el.querySelectorAll(".lines p").forEach((p,k)=>setTimeout(()=>p.classList.add("on"),900+k*900));
       el.querySelector("[data-next]").onclick=fork;
     });
@@ -2267,7 +2319,7 @@ var CONQ=(function(){
     show("cq",'<canvas class="bgc"></canvas><div class="ov"><h1>갈림길</h1><p>강 건너편에서 길이 둘로 갈린다. 하나를 먼저 가고, 다른 하나는 나중에 돌아와 갈 수 있다.</p><div class="way">'+
       R.naru.next.map(k=>'<button data-w="'+k+'"><canvas data-bg="'+(k==="bamboo"?"bamboo":"snow")+'"></canvas><div><b>'+R[k].n+'</b><p>'+R[k].offer+'</p><p>'+R[k].diff+' · '+R[k].gain+'</p>'+(S.next===k?'<p>지난번에 간 길</p>':'')+'</div></button>').join("")+
       '</div><button class="lnk" data-back>나루터 객잔에 남는다</button></div>',el=>{
-      scene(el,2);
+      setBackdrop(el,"scene/cross",scene(el,2));
       el.querySelectorAll("canvas[data-bg]").forEach(cv=>{ requestAnimationFrame(()=>INK.regionThumb(cv,cv.dataset.bg,"open"));
         ART.src("fork",{id:cv.closest("[data-w]").dataset.w}).then(im=>{ if (!im) return; const i=document.createElement("img"); i.alt=""; i.src=im.src; cv.classList.add("hide"); cv.after(i); }); });
       el.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>travel(b.dataset.w));
@@ -2279,7 +2331,7 @@ var CONQ=(function(){
     const R=WORLD.REGIONS[k];
     const lines=k==="bamboo"?["배에서 내려 강을 따라 걷는다.","바람이 바뀐다. 대나무가 서로 부딪히는 소리가 난다.","숲 입구에 낡은 사당이 보인다."]:["배에서 내려 비탈을 오른다.","길이 좁아지고 발밑에 서리가 밟힌다.","고갯마루에 누군가 먼저 지나간 발자국이 있다."];
     show("cq",'<canvas class="bgc"></canvas><div class="ov"><div class="lines">'+lines.map(t=>'<p>'+t+'</p>').join("")+'</div><h1 style="opacity:0;transition:opacity 1s" data-h>'+R.n+'</h1><button class="act main" data-next style="opacity:0;transition:opacity .6s">도착</button></div>',el=>{
-      scene(el,R.sc);
+      setBackdrop(el,"fork/"+k,scene(el,R.sc));
       el.querySelectorAll(".lines p").forEach((p,i)=>setTimeout(()=>p.classList.add("on"),300+i*1000));
       setTimeout(()=>{ el.querySelector("[data-h]").style.opacity=1; el.querySelector("[data-next]").style.opacity=1; },300+lines.length*1000);
       el.querySelector("[data-next]").onclick=()=>arrive(k);
@@ -2308,7 +2360,7 @@ var MISC=(function(){
     });
   }
   function settings(){
-    show("rec",'<div class="pad"><button class="back" data-back>나루터 객잔</button><h1>설정</h1><p class="sm">이 실험판은 브라우저 저장소의 sdk3- 키만 쓴다. 본편(v41)의 기록·로그인·동기화에는 손대지 않는다.</p><button class="act" data-reset style="margin-top:20px">실험판 진행을 처음부터</button><p class="sm" style="margin-top:20px">v50 실험판 · 나루터 객잔</p></div>',el=>{
+    show("rec",'<div class="pad"><button class="back" data-back>나루터 객잔</button><h1>설정</h1><p class="sm">이 실험판은 브라우저 저장소의 sdk3- 키만 쓴다. 본편(v41)의 기록·로그인·동기화에는 손대지 않는다.</p><button class="act" data-reset style="margin-top:20px">실험판 진행을 처음부터</button><p class="sm" style="margin-top:20px">첫 번째 여정 · 나루터 객잔</p></div>',el=>{
       el.querySelector("[data-back]").onclick=REGION.render;
       el.querySelector("[data-reset]").onclick=()=>veil('<h2>처음부터 다시</h2><p>실험판의 내공·장비·문파·기록이 모두 지워진다. 되돌릴 수 없다. 본편 기록은 그대로다.</p>',[{t:"지운다",main:1,f:()=>{ STORE.reset(); st.set(GROW.fresh()); toast("처음으로 돌아갔다."); INTRO.show(); }},{t:"그대로 둔다"}]);
     });
@@ -2320,8 +2372,8 @@ var INTRO=(function(){
   "use strict";
   const {show,st,onLeave}=UI;
   function show_(){
-    show("cq",'<canvas class="bgc"></canvas><div class="ov"><p class="sm" style="letter-spacing:.2em">v50 실험판</p><h1>나루터 객잔</h1><div class="lines"><p>강을 건너는 배는 하루 한 번 뜬다.</p><p>뱃사공은 나루의 주인에게 인정받은 사람만 태운다.</p><p>객잔에는 사부가 있고, 손님들이 판을 편다.</p></div><button class="act main" data-go style="margin-top:14px">객잔으로 들어간다</button></div>',el=>{
-      const sc=INK.mrScene(el.querySelector("canvas.bgc"),"hub"); sc.set({region:2,rank:0,me:UI.look(),foe:null}); sc.start(); onLeave(()=>sc.stop());
+    show("cq",'<canvas class="bgc"></canvas><div class="ov"><p class="sm" style="letter-spacing:.2em">첫 번째 여정</p><h1>나루터 객잔</h1><div class="lines"><p>강을 건너는 배는 하루 한 번 뜬다.</p><p>뱃사공은 나루의 주인에게 인정받은 사람만 태운다.</p><p>객잔에는 사부가 있고, 손님들이 판을 편다.</p></div><button class="act main" data-go style="margin-top:14px">객잔으로 들어간다</button></div>',el=>{
+      const sc=INK.mrScene(el.querySelector("canvas.bgc"),"hub"); sc.set({region:2,rank:0,me:UI.look(),foe:null}); sc.start(); onLeave(()=>sc.stop());setBackdrop(el,"scene/intro",sc);
       el.querySelectorAll(".lines p").forEach((p,k)=>setTimeout(()=>p.classList.add("on"),300+k*700));
       el.querySelector("[data-go]").onclick=()=>{ const S=JSON.parse(JSON.stringify(st.S)); S.seen.intro=1; st.set(S); REGION.render(); };
     });
@@ -2342,6 +2394,12 @@ var INTRO=(function(){
     }
     if (!st.S.seen.intro) INTRO.show(); else REGION.render();
   }
+  addEventListener("popstate",()=>{
+    if (UI.popSkip()) return;
+    const v=document.getElementById("veil");
+    if (PLAY.P && !PLAY.P.over && UI.cur==="play"){ try{ history.pushState({v50:"sub"},""); }catch(e){} if (v.hidden) PLAY.quit(); return; }
+    v.hidden=true; REGION.render();
+  });
   // 자동 검증용. 화면 버튼은 실제로 누르고, 숫자 입력만 이 훅으로 빠르게 넣는다.
   window.__v50={
     get S(){ return st.S; }, get P(){ return PLAY.P; }, get T(){ return TRAINUI.T; },

@@ -19,10 +19,20 @@ var UI=(function(){
   function show(name,html,after){
     if (leave){ try{ leave(); }catch(e){} leave=null; }
     cur=name; const a=app(); a.className=""; a.innerHTML='<section class="scr '+name+'">'+html+'</section>'; window.scrollTo(0,0);
-    document.body.dataset.scr=name; pcbg(name);
+    document.body.dataset.scr=name; pcbg(name); nav(name);
     if (after) after(a.firstChild);
   }
   const onLeave=f=>{ leave=f; };
+  /* 휴대폰 뒤로 가기: 지역 화면 위에 한 칸만 쌓는다. 뒤로 가면 지역 화면, 판 중이면 그만둘지 묻는다(90-main). */
+  let skipPop=false;
+  function nav(name){
+    try{
+      const sub=history.state&&history.state.v50==="sub";
+      if (name!=="reg" && name!=="cq-intro" && !sub) history.pushState({v50:"sub"},"");
+      if (name==="reg" && sub){ skipPop=true; history.back(); }
+    }catch(e){}
+  }
+  const popSkip=()=>{ if (skipPop){ skipPop=false; return true; } return false; };
   function veil(html,btns){
     const v=document.getElementById("veil"); v.innerHTML='<div class="bx">'+html+'<div class="vb">'+btns.map((b,k)=>'<button class="act '+(b.main?"main":"")+'" data-k="'+k+'">'+b.t+'</button>').join("")+'</div></div>'; v.hidden=false;
     v.querySelectorAll("[data-k]").forEach(e=>e.onclick=()=>{ v.hidden=true; const b=btns[+e.dataset.k]; b.f&&b.f(); });
@@ -41,5 +51,5 @@ var UI=(function(){
   // 원화가 있으면 원화, 없거나 못 읽으면 코드 그림 (ART.portrait)
   function portrait(cv,lk,o){ requestAnimationFrame(()=>ART.portrait(cv,lk,o||{})); }
   const seal=(t,c)=>'<span class="seal '+(c||"")+'">'+t+'</span>';
-  return {$,$$,esc,fmt,jo,today,CLK,st,look:lookOf,syncLook,show,onLeave,veil,toast,portrait,seal,get cur(){return cur;}};
+  return {popSkip,$,$$,esc,fmt,jo,today,CLK,st,look:lookOf,syncLook,show,onLeave,veil,toast,portrait,seal,get cur(){return cur;}};
 })();

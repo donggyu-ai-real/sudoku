@@ -18,7 +18,7 @@ var REGION=(function(){
     const nodes=order.map(p=>{
       const foes=p.who.filter(w=>WORLD.FOES[w]), done=foes.length&&foes.every(w=>GROW.beaten(S,w));
       const lock=p.id==="pier"&&!GROW.bossOpen(S)&&!S.conq;
-      return '<button class="node'+(g.place===p.id?" rec":"")+(done?" done":"")+(lock?" lock":"")+'" data-p="'+p.id+'"><h3>'+p.n+(g.place===p.id?'<span class="tag">지금 갈 곳</span>':'')+'</h3><p>'+esc(p.desc)+'</p><div class="who">'+p.who.map(whoLine).join("")+'</div>'+(lock?'<p class="faint">나루의 주인은 객잔에서 이름이 난 사람만 상대한다. 외팔 검객 격파 · 검은 삿갓 격파 · 어느 문파든 2단 중 둘을 채우면 문이 열리고, 한 번 열리면 닫히지 않는다. (지금 '+GROW.seals(S).filter(Boolean).length+'/2)</p>':'')+'</button>';
+      return '<button class="node'+(g.k!=="cross"&&g.place===p.id?" rec":"")+(done?" done":"")+(lock?" lock":"")+'" data-p="'+p.id+'"><h3>'+p.n+(g.k!=="cross"&&g.place===p.id?'<span class="tag">지금 갈 곳</span>':'')+'</h3><p>'+esc(p.desc)+'</p><div class="who">'+p.who.map(whoLine).join("")+'</div>'+(lock?'<p class="faint">나루의 주인은 객잔에서 이름이 난 사람만 상대한다. 외팔 검객 격파 · 검은 삿갓 격파 · 어느 문파든 2단 중 둘을 채우면 문이 열리고, 한 번 열리면 닫히지 않는다. (지금 '+GROW.seals(S).filter(Boolean).length+'/2)</p>':'')+'</button>';
     }).join("");
     const fork=S.conq
       ? '<button class="node rec" data-p="fork"><h3>갈림길'+(S.next?'':'<span class="tag">지금 갈 곳</span>')+'</h3><p>'+(S.next?"지난번엔 "+WORLD.REGIONS[S.next].n+"으로 갔다. 다른 길도 열려 있다.":"강 건너편. 대나무 숲과 산길로 길이 나뉜다.")+'</p></button>'

@@ -11,6 +11,12 @@
     }
     if (!st.S.seen.intro) INTRO.show(); else REGION.render();
   }
+  addEventListener("popstate",()=>{
+    if (UI.popSkip()) return;
+    const v=document.getElementById("veil");
+    if (PLAY.P && !PLAY.P.over && UI.cur==="play"){ try{ history.pushState({v50:"sub"},""); }catch(e){} if (v.hidden) PLAY.quit(); return; }
+    v.hidden=true; REGION.render();
+  });
   // 자동 검증용. 화면 버튼은 실제로 누르고, 숫자 입력만 이 훅으로 빠르게 넣는다.
   window.__v50={
     get S(){ return st.S; }, get P(){ return PLAY.P; }, get T(){ return TRAINUI.T; },

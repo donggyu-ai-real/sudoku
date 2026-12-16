@@ -23,22 +23,22 @@ var ART_MANIFEST={
       // PC 가로 16:9 (2560×1440). 오른쪽 34%는 정보 패널이 덮는다. 장소와 인물은 왼쪽 66% 안에.
       w:{size:[2560,1440], layers:["sky","ridge","inn","inn-glow","river","pier","front"], file:"region/naru/w-{layer}.webp", panel:.34,
         spots:{
-          back:{rect:[.07,.24,.20,.38], label:[.135,.24]},
-          hall:{rect:[.12,.36,.36,.60], label:[.24,.36]},
+          back:{rect:[.093,.16,.244,.298], label:[.16,.147]},
+          hall:{rect:[.12,.36,.36,.60], label:[.245,.354]},
           bank:{rect:[.40,.48,.58,.66], label:[.49,.48]},
-          pier:{rect:[.28,.72,.58,.95], label:[.43,.72]},
-          fork:{rect:[.46,.18,.64,.34], label:[.55,.18]}
+          pier:{rect:[.295,.738,.57,.922], label:[.405,.655]},
+          fork:{rect:[.46,.18,.64,.34], label:[.56,.216]}
         },
-        cast:{ master:{at:"back",foot:[.15,.40],h:.09}, oneArm:{at:"hall",foot:[.31,.62],h:.14},
-               blackHat:{at:"bank",foot:[.50,.66],h:.13}, ferry:{at:"pier",foot:[.45,.91],h:.17}, me:{foot:[.09,.97],h:.26} }}
+        cast:{ master:{at:"back",foot:[.175,.268],h:.09}, oneArm:{at:"hall",foot:[.31,.633],h:.14},
+               blackHat:{at:"bank",foot:[.53,.69],h:.13}, ferry:{at:"pier",foot:[.412,.832],h:.17}, me:{foot:[.15,.966],h:.26} }}
     }
   },
   // 인물 전신: 1024×1536 투명 PNG, 발끝이 (512,1480). 오른쪽을 보게 그린다(상대는 좌우 반전해서 쓴다).
-  fig:{file:"fig/{who}-{pose}.png", size:[1024,1536], foot:[.5,.964], poses:["idle","face","win","lose"],
+  fig:{file:"fig/{who}-{pose}.webp", size:[1024,1536], foot:[.5,.964], poses:["idle","face","win","lose"],
        who:["me","oneArm","blackHat","ferry","master"]},
   // 주인공 옷: fig/me-{pose}.png 와 같은 캔버스·같은 기준점. 없으면 맨몸 위에 그 부위만 빠진다.
-  wear:{file:"wear/{slot}-{id}-{pose}.png", order:["robe","belt","sword","hat"]},
+  wear:{on:false, file:"wear/{slot}-{id}-{pose}.svg", order:["robe","belt","sword","hat"]},
   place:{file:"place/{id}.webp", size:[1080,720]},
-  item:{file:"item/{id}.png", size:[256,256]},
+  item:{file:"item/{id}.svg", size:[256,256]},
   fork:{file:"fork/{id}.webp", size:[1200,800]}
 };

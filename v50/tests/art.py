@@ -27,12 +27,12 @@ for kind in ['m','w']:
     p=A/sp['file'].replace('{layer}','front'); p.parent.mkdir(parents=True,exist_ok=True); p.write_bytes(b'not an image')
 def fig(who,pose,col):
     im=Image.new('RGBA',(1024,1536),(0,0,0,0)); d=ImageDraw.Draw(im)
-    d.ellipse([420,120,604,300],fill=col); d.rectangle([380,300,644,1480],fill=col); save(f'fig/{who}-{pose}.png',im)
+    d.ellipse([420,120,604,300],fill=col); d.rectangle([380,300,644,1480],fill=col); save(f'fig/{who}-{pose}.webp',im)
 for pose in ['idle','face','win','lose']:
     fig('me',pose,(150,150,160,255)); fig('oneArm',pose,(120,60,55,255))
-    w=Image.new('RGBA',(1024,1536),(0,0,0,0)); ImageDraw.Draw(w).rectangle([340,380,684,1100],fill=(140,40,36,230)); save(f'wear/robe-r_short-{pose}.png',w)
+p_=A/f'wear/robe-r_short-idle.svg'; p_.parent.mkdir(parents=True,exist_ok=True); p_.write_text('<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1536"><rect x="340" y="380" width="344" height="720" fill="#8c2824"/></svg>')
 save('place/hall.webp',Image.new('RGB',(1080,720),(60,50,40)))
-save('item/s_iron.png',Image.new('RGBA',(256,256),(200,200,200,255)))
+(A/'item').mkdir(parents=True,exist_ok=True); (A/'item/s_iron.svg').write_text('<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"><circle cx="128" cy="128" r="100" fill="#ccc"/></svg>')
 files=[str(p.relative_to(A)).replace('\\','/') for p in A.rglob('*') if p.is_file()]
 (A/'index.json').write_text(json.dumps({'files':sorted(files)}))
 ok=bad=0
@@ -65,7 +65,7 @@ try:
         T(f'{w} 장소 영역이 화면 안',inside)
         if w>=1000: T(f'{w} PC: 장소가 오른쪽 정보 패널에 가리지 않음',e('[...document.querySelectorAll(".scene .spot")].every(b=>b.getBoundingClientRect().right<=innerWidth-430+2)'))
         T(f'{w} 원화가 있는 인물(외팔 검객)만 세움',e('document.querySelectorAll(".scene .art .who-oneArm img").length')==1 and e('document.querySelectorAll(".scene .art .who-blackHat img").length')==0)
-        T(f'{w} 주인공은 몸 + 입은 옷 겹쳐서',e('document.querySelectorAll(".scene .art .who-me img").length')==2)
+        T(f'{w} 주인공: 옷 겹침은 기본으로 꺼짐(몸만)',e('document.querySelectorAll(".scene .art .who-me img").length')==1)
         p.screenshot(path=str(OUT/f'art-{w}-region.png'))
         p.locator('.scene .spot[data-p="hall"]').click(force=True); p.wait_for_timeout(800)
         T(f'{w} 장소 머리 그림',p.locator('.place img.hero').count()==1)
@@ -76,6 +76,8 @@ try:
         p.goto('http://127.0.0.1:8765/index.html'); p.wait_for_timeout(600)
         p.locator('[data-p="bank"]').first.click(force=True); p.wait_for_timeout(700)
         T(f'{w} 원화 없는 검은 삿갓은 코드 그림',e('document.querySelector(\'canvas[data-lk="blackHat"]\').dataset.art')=='')
+        p.goto('http://127.0.0.1:8765/index.html?wear=1'); p.wait_for_timeout(1200)
+        T(f'{w} ?wear=1 이면 옷 겹침 켜짐(몸 + 옷)',e('document.querySelectorAll(".scene .art .who-me img").length')==2)
         p.goto('http://127.0.0.1:8765/index.html?art=0'); p.wait_for_timeout(1000)
         T(f'{w} ?art=0 이면 코드 그림만',not e('document.querySelector(".scene").classList.contains("hasart")') and p.locator('.scene .spot').count()==4)
         T(f'{w} 페이지 오류 없음',not err,err[:2])

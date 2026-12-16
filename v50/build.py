@@ -17,6 +17,6 @@ import json
 A=os.path.join(here,'assets'); files=[]
 for root,_,fs in os.walk(A):
     for f in fs:
-        if f.lower().endswith(('.png','.webp','.jpg','.jpeg')): files.append(os.path.relpath(os.path.join(root,f),A).replace(os.sep,'/'))
+        if f.lower().endswith(('.png','.webp','.jpg','.jpeg','.svg')): files.append(os.path.relpath(os.path.join(root,f),A).replace(os.sep,'/'))
 json.dump({"files":sorted(files)},open(os.path.join(A,'index.json'),'w'),ensure_ascii=False)
 print('assets/index.json',len(files),'files')
