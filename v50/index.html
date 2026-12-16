@@ -1649,7 +1649,8 @@ var ART=(function(){
   /* 지역 배경. el: 장면 칸(.scene). 그림이 있으면 레이어·인물·터치 영역을 얹고 true. */
   function regionLayers(el,rid,cast){
     const R=M.region[rid]; if (!R) return Promise.resolve(null);
-    let r=el.getBoundingClientRect(); const kind=r.width/r.height>1.2?"w":"m", spec=R[kind];
+    // 모바일/PC 는 화면 배치(1000px 기준)로 정한다. 장면 칸 비율로 정하면 모바일이 PC 그림을 찾는 경우가 생긴다
+    let r=el.getBoundingClientRect(); const kind=matchMedia("(min-width:1000px)").matches?"w":"m", spec=R[kind];
     return Promise.all(spec.layers.map(l=>img(fill(spec.file,{layer:l})))).then(ims=>{
       if (!ims[0]) return null; // 하늘(맨 아래 레이어)이 없으면 그림을 쓰지 않는다
       const [iw,ih]=spec.size;

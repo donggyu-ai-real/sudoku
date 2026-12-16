@@ -47,6 +47,11 @@ try:
   import time; time.sleep(.8)
   with sync_playwright() as pw:
     b=pw.chromium.launch(args=['--no-sandbox'])
+    # 회귀: 폭 500px 모바일(장면 칸이 가로로 약간 넓음)에서도 모바일 그림을 써야 한다
+    p=b.new_page(viewport=dict(width=500,height=900)); p.route(re.compile(r'^https?://(?!127\.0\.0\.1)'),lambda r:r.abort())
+    p.goto('http://127.0.0.1:8765/index.html'); p.wait_for_timeout(300)
+    p.evaluate("localStorage.clear();localStorage.setItem('sdk3-naru',JSON.stringify(Object.assign(GROW.fresh(),{seen:{intro:1}})))"); p.reload(); p.wait_for_timeout(1200)
+    T('500 폭 모바일도 모바일 원화 사용',p.evaluate('document.querySelector(".scene").classList.contains("hasart")')); p.close()
     for w,h in [(390,844),(1280,800)]:
         p=b.new_page(viewport=dict(width=w,height=h)); err=[]; p.on('pageerror',lambda x:err.append(str(x)))
         p.route(re.compile(r'^https?://(?!127\.0\.0\.1)'),lambda r:r.abort())
