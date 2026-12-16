@@ -13,8 +13,9 @@ with sync_playwright() as pw:
   p.reload()
   p.wait_for_selector('.who-me[data-skin-id=s_long] img')
   p.locator('[data-b=gear]').click()
-  assert p.locator('[data-id]:enabled').count()==3
-  assert p.locator('[data-id=r_red]').is_disabled()
+  assert p.locator('.fits [data-id]:not(.lk)').count()==3
+  p.click('[data-id=r_red]');assert 'r_red'!=p.evaluate("JSON.parse(localStorage['sdk3-naru-preview54']).outfit")
+  assert '나루의 주인' in p.inner_text('[data-sub]') and not p.locator('.fig .pv').is_hidden()
   p.click('[data-id=rank2]');p.click('[data-belt=b_knot]')
   p.reload()
   p.wait_for_selector('.who-me[data-skin-id=rank2] img')
@@ -22,7 +23,7 @@ with sync_playwright() as pw:
   assert p.evaluate("Object.keys(localStorage).every(k=>k.startsWith('sdk3-naru-preview54'))")
   p.evaluate("""()=>{const s=JSON.parse(localStorage['sdk3-naru-preview54']);s.ng=300;s.inv=Object.keys(WORLD.ITEMS);localStorage['sdk3-naru-preview54']=JSON.stringify(s)}""")
   p.reload();p.click('[data-b=gear]')
-  assert p.locator('[data-id]:enabled').count()==13
+  assert p.locator('.fits [data-id]:not(.lk)').count()==13
   for k in p.locator('[data-id]').evaluate_all('(ns)=>ns.map(x=>x.dataset.id)'):
    p.locator('[data-id='+k+']').evaluate('n=>n.click()')
    p.wait_for_selector('.fig canvas[data-skin-id='+k+'][data-art="1"]')

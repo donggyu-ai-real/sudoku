@@ -9,30 +9,52 @@ var GEAR=(function(){
     if (id==="h_black") return "객잔 마루 혼자 풀기 첫 S";
     return null;
   }
+  /* 잠긴 차림을 얻는 곳 (바로 갈 수 있으면 함수) */
+  function where(id){
+    const S=st.S;
+    for (const k in WORLD.FOES) if (WORLD.FOES[k].reward===id){ const f=WORLD.FOES[k];
+      if (f.boss&&!GROW.bossOpen(S)) return {t:f.n+" 첫 승리 · 선착장은 아직 닫혀 있다 ("+GROW.seals(S).filter(Boolean).length+"/2)"};
+      return {t:f.n+" 첫 승리",go:"비무하러 가기",f:()=>PLACE.prep(k)}; }
+    for (const k in WORLD.SCHOOLS){ const s=WORLD.SCHOOLS[k]; if (s.items[3]===id) return {t:s.n+" 3단 · 객잔 뒷방의 사부",go:"사부에게",f:()=>TRAINUI.open()}; }
+    if (id==="h_black") return {t:"객잔 마루에서 혼자 풀기 첫 S",go:"혼자 풀러 가기",f:()=>PLACE.solo()};
+    if (id.startsWith("rank")){ const r=WORLD.RANKS[+id.slice(4)]; return {t:r.n+" 경지 · 내공 "+WORLD.ngTxt(r.ng)+" (지금 "+WORLD.ngTxt(S.ng)+")"}; }
+    return {t:""};
+  }
   function open(){
     const S=st.S, owned=ROBES.list.filter(r=>ROBES.has(S,r.id)), active=ROBES.current(S);
     const cards=ROBES.list.map(r=>{
       const ok=ROBES.has(S,r.id);
-      return '<button data-id="'+r.id+'" aria-pressed="'+(active===r.id)+'" '+(ok?'':'disabled')+'><img data-skin="'+r.id+'" alt=""><b>'+r.name+'</b><small>'+(ok?'보유':r.from)+'</small></button>'
-    }).join('')
-    const charm=['b_none','b_sash','b_knot','b_jade'].map(id=>'<button data-belt="'+id+'" '+(S.inv.includes(id)?'':'disabled')+' aria-pressed="'+(S.eq.belt===id)+'">'+WORLD.ITEMS[id].n+'</button>').join('')
-    show("gear",'<div><div class="pad"><button class="back" data-back>나루터 객잔</button></div><div class="fig"><canvas></canvas></div><div class="who"><b data-outfit></b><p>'+WORLD.RANKS[GROW.rankOf(S.ng)].n+' · 내공 '+WORLD.ngTxt(S.ng)+' · '+(S.school?WORLD.SCHOOLS[S.school].n:'문파 없음')+'</p></div></div>'+
-      '<div class="lst"><div class="pad"><h2>행장　<small>'+owned.length+' / '+ROBES.list.length+'</small></h2><p class="sm">보유한 차림을 누르면 바로 갈아입습니다. 옷은 점수에 영향을 주지 않습니다.</p><div class="fits">'+cards+'</div><h3>명패 장식</h3><div class="charms">'+charm+'</div><p class="sm">문파 2단에서 얻습니다. 장식은 이름 옆에 표시됩니다.</p><details><summary>수집한 장비 · '+S.inv.length+'</summary>'+S.inv.map(i=>WORLD.ITEMS[i].n).join(' · ')+'</details></div></div>',el=>{
-      const cv=el.querySelector(".fig canvas")
+      return '<button data-id="'+r.id+'" class="'+(ok?'':'lk')+'" aria-pressed="'+(active===r.id)+'"><img data-skin="'+r.id+'" alt=""><b>'+r.name+'</b><small>'+(ok?'보유':'미획득')+'</small></button>';
+    }).join('');
+    const charm=['b_none','b_sash','b_knot','b_jade'].map(id=>'<button data-belt="'+id+'" '+(S.inv.includes(id)?'':'disabled')+' aria-pressed="'+(S.eq.belt===id)+'">'+WORLD.ITEMS[id].n+'</button>').join('');
+    show("gear",'<div><div class="pad"><button class="back" data-back>나루터 객잔</button></div><div class="fig"><canvas></canvas><img class="pv" alt="" hidden></div><div class="who"><b data-outfit></b><p data-sub></p><button class="act main" data-getit hidden></button></div></div>'+
+      '<div class="lst"><div class="pad"><h2>행장　<small>'+owned.length+' / '+ROBES.list.length+'</small></h2><div class="fits">'+cards+'</div><h3>명패 장식</h3><div class="charms">'+charm+'</div><p class="sm">장식은 문파 2단에서 얻는다. 옷과 장식은 점수에 영향이 없다.</p>'+(location.protocol.startsWith("http")?'<a class="lnk" href="gallery.html" target="_blank" rel="noopener">차림 도감</a>':'')+'</div></div>',el=>{
+      const cv=el.querySelector(".fig canvas"), pv=el.querySelector(".fig .pv"), sub=el.querySelector("[data-sub]"), get=el.querySelector("[data-getit]");
+      const base=WORLD.RANKS[GROW.rankOf(st.S.ng)].n+' · 내공 '+WORLD.ngTxt(st.S.ng)+' · '+(st.S.school?WORLD.SCHOOLS[st.S.school].n:'문파 없음');
       const draw=()=>{
-        const id=ROBES.current(st.S)
-        portrait(cv,look(),{big:1,who:"me",pose:"idle"})
-        el.querySelector('[data-outfit]').innerHTML=ROBES.find(id).name+SKYFX.badge(st.S)
-        el.querySelectorAll('[data-id]').forEach(b=>{const on=id===b.dataset.id;b.setAttribute('aria-pressed',on);if(!b.disabled)b.querySelector('small').textContent=on?'착용 중':'보유'})
-        el.querySelectorAll('[data-belt]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.belt===st.S.eq.belt))
-      }
-      ROBES.load(el);draw()
-      el.querySelector('[data-back]').onclick=REGION.render
-      el.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{st.set(ROBES.wear(st.S,b.dataset.id));draw()})
-      el.querySelectorAll('[data-belt]').forEach(b=>b.onclick=()=>{st.set(GROW.equip(st.S,b.dataset.belt));draw()})
-    })
+        const id=ROBES.current(st.S);
+        pv.hidden=true; el.querySelector(".fig").classList.remove("preview"); get.hidden=true;
+        portrait(cv,look(),{big:1,who:"me",pose:"idle"});
+        el.querySelector('[data-outfit]').innerHTML=ROBES.find(id).name+SKYFX.badge(st.S); sub.textContent=base;
+        el.querySelectorAll('[data-id]').forEach(b=>{ const on=id===b.dataset.id; b.setAttribute('aria-pressed',on); if(!b.classList.contains('lk')) b.querySelector('small').textContent=on?'착용 중':'보유'; });
+        el.querySelectorAll('[data-belt]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.belt===st.S.eq.belt));
+      };
+      // 잠긴 차림: 입지 않고 미리 보기 + 얻는 곳
+      const preview=id=>{
+        const r=ROBES.find(id), w=where(id);
+        el.querySelectorAll('[data-id]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id));
+        ART.img(r.file).then(im=>{ if (im){ pv.src=im.src; pv.hidden=false; } });
+        el.querySelector(".fig").classList.add("preview");
+        el.querySelector('[data-outfit]').innerHTML=r.name+' <span class="lkt">미획득</span>'; sub.textContent=w.t;
+        get.hidden=!w.f; if (w.f){ get.textContent=w.go; get.onclick=w.f; }
+      };
+      ROBES.load(el); draw();
+      el.querySelector('[data-back]').onclick=REGION.render;
+      el.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{ if (b.classList.contains('lk')) return preview(b.dataset.id); st.set(ROBES.wear(st.S,b.dataset.id)); draw(); });
+      el.querySelectorAll('[data-belt]').forEach(b=>b.onclick=()=>{ st.set(GROW.equip(st.S,b.dataset.belt)); draw(); });
+    });
   }
-  return {open,source};
+  return {open,source,where};
 })();
 
 function setBackdrop(el,key,sc){
@@ -76,8 +98,8 @@ var CONQ=(function(){
   function arrive(k){
     const R=WORLD.REGIONS[k];
     show("arr",'<div class="pad"><button class="back" data-back>나루터 객잔으로 돌아간다</button><h1 class="sf" style="font-size:30px;margin:8px 0 4px">'+R.n+'</h1><p>'+R.offer+'</p><p class="sm">'+R.diff+' · '+R.gain+'</p>'+
-      '<div class="places">'+R.places.map(p=>'<div>'+p.n+' <small>· 다음 실험판에서 열린다</small></div>').join("")+'</div>'+
-      '<p class="sm" style="margin-top:18px">이번 실험판은 나루터 객잔까지만 플레이할 수 있다. 이 지역은 장소 구조만 들어 있다. 고른 길은 저장된다.</p></div>',el=>{
+      '<div class="places">'+R.places.map(p=>'<div>'+p.n+' <small>· 아직 길이 닫혀 있다</small></div>').join("")+'</div>'+
+      '<p class="sm" style="margin-top:18px">이 길은 아직 이어지지 않았다. 고른 길은 기억해 둔다.</p></div>',el=>{
       el.querySelector("[data-back]").onclick=REGION.render;
     });
   }
@@ -90,15 +112,15 @@ var MISC=(function(){
   const MN={solo:"혼자 풀기",race:"추월전",clean:"정확성 비무",zone:"구역전"};
   function records(){
     const G=st.S.games.slice().reverse();
-    show("rec",'<div class="pad"><button class="back" data-back>나루터 객잔</button><h1>기록</h1><p class="sm">혼자 풀기 · 추월전 · 정확성 비무는 공식 기록. 구역전은 미리 보는 정보가 있어 참고 점수로만 남긴다.</p>'+
-      (G.length?G.map(g=>'<div class="gl"><b>'+(g.foe?WORLD.FOES[g.foe].n+" · ":"")+MN[g.mode]+(g.win===true?" · 승":g.win===false?" · 패":"")+'</b><span class="r">'+g.score+' '+g.grade+'</span><span class="s">'+new Date(g.t).toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"})+' · '+fmt(g.sec)+' · 시간 '+g.time+' 정확도 '+g.acc+' 혼자 힘 '+g.ind+(g.official?'':' · 참고')+'</span></div>').join(""):'<p class="sm" style="margin-top:20px">아직 기록이 없다.</p>')+'</div>',el=>{
+    show("rec",'<div class="pad"><button class="back" data-back>나루터 객잔</button><h1>기록</h1><p class="sm">구역전은 구역 정보를 미리 볼 수 있어 연습 기록으로만 남는다.</p>'+
+      (G.length?G.map(g=>'<div class="gl"><b>'+(g.foe?WORLD.FOES[g.foe].n+" · ":"")+MN[g.mode]+(g.win===true?" · 승":g.win===false?" · 패":"")+'</b><span class="r">'+g.score+' '+g.grade+'</span><span class="s">'+new Date(g.t).toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"})+' · '+fmt(g.sec)+' · 시간 '+g.time+' 정확도 '+g.acc+' 혼자 힘 '+g.ind+(g.official?'':' · 연습')+'</span></div>').join(""):'<p class="sm" style="margin-top:20px">아직 기록이 없다.</p>')+'</div>',el=>{
       el.querySelector("[data-back]").onclick=REGION.render;
     });
   }
   function settings(){
-    show("rec",'<div class="pad"><button class="back" data-back>나루터 객잔</button><h1>설정</h1><p class="sm">이 실험판은 브라우저 저장소의 sdk3- 키만 쓴다. 본편(v41)의 기록·로그인·동기화에는 손대지 않는다.</p><button class="act" data-reset style="margin-top:20px">실험판 진행을 처음부터</button><p class="sm" style="margin-top:20px">첫 번째 여정 · 나루터 객잔</p></div>',el=>{
+    show("rec",'<div class="pad"><button class="back" data-back>나루터 객잔</button><h1>설정</h1><p class="sm">진행은 이 기기의 브라우저에 저장된다.</p><button class="act" data-reset style="margin-top:20px">실험판 진행을 처음부터</button><p class="sm" style="margin-top:20px">첫 번째 여정 · 나루터 객잔</p></div>',el=>{
       el.querySelector("[data-back]").onclick=REGION.render;
-      el.querySelector("[data-reset]").onclick=()=>veil('<h2>처음부터 다시</h2><p>실험판의 내공·장비·문파·기록이 모두 지워진다. 되돌릴 수 없다. 본편 기록은 그대로다.</p>',[{t:"지운다",main:1,f:()=>{ STORE.reset(); st.set(GROW.fresh()); toast("처음으로 돌아갔다."); INTRO.show(); }},{t:"그대로 둔다"}]);
+      el.querySelector("[data-reset]").onclick=()=>veil('<h2>처음부터 다시</h2><p>내공·장비·문파·기록이 모두 지워진다. 되돌릴 수 없다.</p>',[{t:"지운다",main:1,f:()=>{ STORE.reset(); st.set(GROW.fresh()); toast("처음으로 돌아갔다."); INTRO.show(); }},{t:"그대로 둔다"}]);
     });
   }
   return {records,settings};

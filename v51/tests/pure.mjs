@@ -179,4 +179,30 @@ const mkLog=(order,secs,wrongAt)=>{ const L=[]; order.forEach((i,k)=>{ L.push({t
   T('v1 → v2 이관: 조건이 찬 보스는 해금으로 저장',m.unlock.ferry===1&&GROW.bossOpen(m));
   T('v1 → v2 이관: 진행 값은 그대로',m.ng===20&&m.eq.sword==='s_long'&&m.sch.jeong.dan===2);
 }
+
+// v51 C1 · B1: 문파별 첫 경험과 결과 화면의 다음 행동
+{ const pre=k=>{ let S=GROW.fresh(); S=GROW.choose(S,k).S; return S; };
+  for (const [k,foe] of [['kwae','oneArm'],['jeong','blackHat']]){ let S=pre(k);
+    T(`C1 ${k}: 첫 목표는 문파 수련`,GROW.goal(S).k==='train');
+    S=GROW.training(S,{school:k,pass:true}).S; const g=GROW.goal(S);
+    T(`C1 ${k}: 수련 뒤 대표 상대 ${foe}`,g.k==='foe'&&g.foe===foe,JSON.stringify(g)); }
+  let S=pre('sim'); S=GROW.training(S,{school:'sim',pass:true}).S;
+  T('C1 sim: 복기할 판이 없으면 구역 선점 연습',GROW.goal(S).k==='zone');
+  S=GROW.training(S,{school:'sim',pass:true,zone:true}).S; T('C1 sim: 구역 연습 통과 뒤 상대로',GROW.goal(S).k==='foe');
+  let S2=pre('sim'); S2=GROW.training(S2,{school:'sim',pass:true}).S; S2.reviews=[{id:'q',tries:0,cleared:0}];
+  T('C1 sim: 복기할 판이 있으면 복기 비무',GROW.goal(S2).k==='review'&&GROW.goal(S2).id==='q');
+  // 문파를 바꿔도 단·보상·해금 유지
+  let A=pre('jeong'); A.sch.jeong.dan=2; A.inv.push('b_knot'); A.unlock.ferry=1; A=GROW.choose(A,'kwae').S;
+  T('문파 전환: 이전 단·보상·보스 해금 유지',A.sch.jeong.dan===2&&A.inv.includes('b_knot')&&GROW.bossOpen(A)&&A.school==='kwae');
+  A=GROW.choose(A,'jeong').S; T('문파 복귀: 단 그대로',A.sch.jeong.dan===2);
+  // 다음 행동
+  const G=(foe,win,o)=>Object.assign({foe,v:{win}},o||{});
+  let N=GROW.nextAfter(GROW.fresh(),G('ferry',true),[{k:'conq'}]); T('B1 정복 → 강을 건넌다',N.main.k==='cross');
+  N=GROW.nextAfter(GROW.fresh(),G('blackHat',true),[{k:'bossOpen'},{k:'firstWin'}]); T('B1 보스 열림 → 선착장',N.main.k==='foe'&&N.main.foe==='ferry');
+  N=GROW.nextAfter(GROW.fresh(),G('oneArm',true),[{k:'firstWin'}]); T('B1 첫 승리 → 다음 상대',N.main.k==='foe'&&N.main.foe==='blackHat'&&N.sub.k==='again');
+  N=GROW.nextAfter(GROW.fresh(),G('oneArm',false,{review:{id:'r'}}),[]); T('B1 복기 거리가 있는 패배 → 놓친 한 수',N.main.k==='review'&&N.sub.k==='again');
+  N=GROW.nextAfter(GROW.fresh(),G('oneArm',false),[]); T('B1 그냥 패배 → 다시 겨룬다',N.main.k==='again'&&N.main.t==='다시 겨룬다');
+  let B=pre('jeong'); B.sch.jeong.goal=1; N=GROW.nextAfter(B,G('oneArm',true),[]); T('B1 수련만 남음 → 사부에게',N.main.k==='train');
+  let C=GROW.fresh(); N=GROW.nextAfter(C,G('oneArm',true),[]); T('B1 재대결 승리 → 기록 경신',N.main.k==='again'&&N.main.t==='기록 경신 도전');
+}
 console.log(`\n통과 ${ok} · 실패 ${bad}`); process.exit(bad?1:0);

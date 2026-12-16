@@ -18,7 +18,7 @@ var UI=(function(){
   let cur=null, leave=null;
   function show(name,html,after){
     if (leave){ try{ leave(); }catch(e){} leave=null; }
-    toastOff(); cur=name; const a=app(); a.className=""; a.innerHTML='<section class="scr '+name+'">'+html+'</section>'; window.scrollTo(0,0);
+    toastOff(); sheetOff(); cur=name; const a=app(); a.className=""; a.innerHTML='<section class="scr '+name+'">'+html+'</section>'; window.scrollTo(0,0);
     document.body.dataset.scr=name; pcbg(name); nav(name);
     if (after) after(a.firstChild);
   }
@@ -40,6 +40,13 @@ var UI=(function(){
   }
   let tT=0;
   /* 알림: 입력을 막지 않는다(pointer-events:none, 화면 위쪽). 같은 글은 겹쳐 띄우지 않고 시간만 늘린다. 화면이 바뀌면 지운다 */
+  /* 아래에서 올라오는 정보창. 바깥을 누르거나 화면이 바뀌면 닫힌다 */
+  function sheet(html,after){
+    sheetOff(); const w=document.createElement("div"); w.id="sheet"; w.innerHTML='<div class="sb" data-off></div><div class="sp" role="dialog"><button class="sx" data-off aria-label="닫기">닫기</button>'+html+'</div>';
+    document.body.appendChild(w); w.querySelectorAll("[data-off]").forEach(x=>x.onclick=sheetOff); requestAnimationFrame(()=>w.classList.add("on"));
+    if (after) after(w.querySelector(".sp"));
+  }
+  function sheetOff(){ const w=document.getElementById("sheet"); if (w) w.remove(); }
   let tLast="";
   function toast(t,ms){ const e=document.getElementById("toast"); if (!(t===tLast&&!e.hidden)){ e.innerHTML=t; tLast=t; } e.hidden=false; clearTimeout(tT); tT=setTimeout(()=>{ e.hidden=true; tLast=""; },ms||2400); }
   function toastOff(){ const e=document.getElementById("toast"); if (e){ e.hidden=true; tLast=""; clearTimeout(tT); } }
@@ -54,5 +61,5 @@ var UI=(function(){
   // 원화가 있으면 원화, 없거나 못 읽으면 코드 그림 (ART.portrait)
   function portrait(cv,lk,o){ requestAnimationFrame(()=>ART.portrait(cv,lk,o||{})); }
   const seal=(t,c)=>'<span class="seal '+(c||"")+'">'+t+'</span>';
-  return {popSkip,$,$$,esc,fmt,jo,today,CLK,st,look:lookOf,syncLook,show,onLeave,veil,toast,portrait,seal,get cur(){return cur;}};
+  return {sheet,sheetOff,popSkip,$,$$,esc,fmt,jo,today,CLK,st,look:lookOf,syncLook,show,onLeave,veil,toast,portrait,seal,get cur(){return cur;}};
 })();

@@ -4,21 +4,37 @@ var TRAINUI=(function(){
   const {BOX,ROW,COL}=SV;
   const {esc,fmt,show,st,veil,toast,CLK,onLeave,portrait,look,jo}=UI;
   let T=null, cells=[], tick=0;
-  function schoolHtml(k,cur){
-    const s=WORLD.SCHOOLS[k], my=st.S.sch[k], I=WORLD.ITEMS, F=WORLD.FOES[s.foe];
-    return '<button class="school'+(cur?" cur":"")+'" data-s="'+k+'"><img data-schoolart="'+k+'" alt=""><h3>'+s.n+'<span>'+s.line+'</span></h3><p>'+s.about+'</p><ul>'+
-      '<li><i>수련</i><span>'+s.train.n+' — '+s.train.rule+'</span></li><li><i>'+(s.goal.exam?"시험":"실전 목표")+'</i><span>'+(s.goal.exam?s.goal.exam.rule:s.goal.n)+'</span></li><li><i>권하는 상대</i><span>'+F.n+' ('+F.kind+')</span></li>'+
-      '<li><i>단 보상</i><span>2단 '+I[s.items[2]].n+' · 3단 '+I[s.items[3]].n+'</span></li></ul>'+
-      (my.dan?'<div class="dan">'+[1,2,3].map(d=>'<i class="'+(my.dan>=d?"on":"")+'"></i>').join("")+'</div>':'')+'</button>';
+  const artOf=(root)=>root.querySelectorAll("[data-schoolart]").forEach(i=>ART.img("school/"+i.dataset.schoolart+".webp").then(im=>{ if(im) i.src=im.src; }));
+  function card(k){
+    const s=WORLD.SCHOOLS[k], my=st.S.sch[k];
+    return '<button class="scard'+(st.S.school===k?' cur':'')+'" data-s="'+k+'"><img data-schoolart="'+k+'" alt=""><div><span class="stag">'+s.tag+'</span><b>'+s.n+'</b><p>'+s.line+'</p>'+(my.dan?'<small>'+my.dan+'단</small>':'')+'</div></button>';
+  }
+  /* 문파 한 곳을 자세히: 그림 · 한 줄 · 수련 · 대표 상대 · 끝에 얻는 것 */
+  function detail(k,first){
+    const s=WORLD.SCHOOLS[k], F=WORLD.FOES[s.foe], fin=ROBES.find(s.items[3]);
+    UI.sheet('<div class="sdet"><img data-schoolart="'+k+'" alt=""><div><span class="stag">'+s.tag+'</span><h2>'+s.n+'</h2><p>'+s.about+'</p></div></div>'+
+      '<ul class="sinfo"><li><i>수련</i>'+s.train.n+'</li><li><i>대표 상대</i>'+F.n+' · '+F.kind+'</li><li><i>3단에</i>'+(fin?fin.name+' 차림':WORLD.ITEMS[s.items[3]].n)+'</li></ul>'+
+      '<button class="act main" data-pick>'+(first?jo(s.n,"으로","로")+' 들어선다':jo(s.n,"으로","로")+' 바꾼다')+'</button>'+(first?'':'<p class="sm">바꿔도 지금까지의 단계와 보상은 그대로 남는다.</p>'),el=>{
+      artOf(el);
+      el.querySelector("[data-pick]").onclick=()=>{ UI.sheetOff(); const r=GROW.choose(st.S,k); st.set(r.S); if (first) initiate(k); else { toast(s.n+"의 길로 바꿨다"); menu(); } };
+    });
+  }
+  /* 문파 입문: 처음 한 번만 */
+  function initiate(k){
+    const s=WORLD.SCHOOLS[k];
+    show("init",'<div class="ibg"><img data-schoolart="'+k+'" alt=""></div><div class="ov"><span class="vseal">'+s.n+'</span><p class="ik">첫 칭호</p><h1>'+s.n+' '+s.titles[1]+'</h1><p class="il">'+s.line+'</p><p class="id">'+s.first+'</p><button class="act main" data-go>첫 수련 시작</button><button class="lnk" data-later>나중에</button></div>',el=>{
+      artOf(el); requestAnimationFrame(()=>el.classList.add("on"));
+      el.querySelector("[data-go]").onclick=()=>session();
+      el.querySelector("[data-later]").onclick=REGION.render;
+    });
   }
   function open(){
     const S=st.S, M=WORLD.MASTER;
     if (!S.school){
-      show("tr",'<div class="pad"><button class="back" data-back>객잔 뒷방</button><h1>문파를 정한다</h1><p class="sf" style="color:var(--pale)">'+esc(M.meet)+'</p><p class="say sf" style="border-left:2px solid var(--red);padding-left:14px">“세 가지 길이 있다. 어느 길도 판을 쉽게 만들어 주지는 않는다. 무엇을 먼저 기를지만 다르다. 나중에 다른 길도 배울 수 있다.”</p>'+
-        Object.keys(WORLD.SCHOOLS).map(k=>schoolHtml(k,false)).join("")+'</div>',el=>{
-        el.querySelector("[data-back]").onclick=()=>PLACE.open("back");
-        el.querySelectorAll("[data-schoolart]").forEach(i=>ART.img("school/"+i.dataset.schoolart+".webp").then(im=>{if(im)i.src=im.src}));el.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{ const s=WORLD.SCHOOLS[b.dataset.s];
-          veil('<h2>'+s.n+'의 길</h2><p>'+s.about+'</p><p>1단 칭호와 함께 수련이 시작된다. 2단에 '+WORLD.ITEMS[s.items[2]].n+', 3단에 '+WORLD.ITEMS[s.items[3]].n+'.</p>',[{t:jo(s.n,"으로","로")+" 정한다",main:1,f:()=>{ const r=GROW.choose(st.S,b.dataset.s); st.set(r.S); toast(s.n+" 1단. 사부가 첫 수련을 준비한다."); menu(); }},{t:"다시 본다"}]); });
+      show("tr",'<div class="pad"><button class="back" data-back>나루터 객잔</button><h1>세 갈래 길</h1><p class="sm">무엇을 먼저 기를지 고른다. 어느 길도 판을 쉽게 만들어 주지는 않는다.</p><div class="sch3">'+
+        Object.keys(WORLD.SCHOOLS).map(card).join("")+'</div></div>',el=>{
+        el.querySelector("[data-back]").onclick=REGION.render; artOf(el);
+        el.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>detail(b.dataset.s,true));
       });
       return;
     }
@@ -26,22 +42,19 @@ var TRAINUI=(function(){
   }
   function menu(){
     const S=st.S, s=WORLD.SCHOOLS[S.school], my=S.sch[S.school], need=WORLD.DAN[my.dan+1];
-    const gl=s.goal.exam?"고급 국면 시험":"실전 목표";
-    const prog=need?'다음 단('+(my.dan+1)+'단)까지: 수련 통과 '+Math.min(my.tr,need.tr)+'/'+need.tr+' · '+gl+' '+Math.min(my.goal,need.goal)+'/'+need.goal+(s.goal.exam?'':' <small>('+s.goal.n+')</small>'):'이 길의 끝(3단)에 닿았다.';
-    const others=Object.keys(WORLD.SCHOOLS).filter(k=>k!==S.school);
-    show("tr",'<div class="pad"><button class="back" data-back>객잔 뒷방</button><h1>'+s.n+' '+my.dan+'단</h1><p class="sf" style="color:var(--pale)">“'+esc(WORLD.MASTER.line1)+'”</p>'+
-      '<div class="school cur" style="border-top:0"><h3>'+s.train.n+'</h3><p>'+s.train.rule+'</p><p>'+prog+'</p></div>'+
-      '<button class="act main" data-go>수련을 시작한다</button>'+
-      (s.goal.exam?'<div class="school cur" style="border-top:0;margin-top:14px"><h3 style="font-size:17px">'+s.goal.exam.n+'</h3><p>'+s.goal.exam.rule+'</p></div><button class="act" data-exam>시험을 청한다</button>':'')+
-      '<button class="act" data-zone style="margin-top:10px">구역 선점 연습</button>'+reviewList()+
-      '<hr class="ink"><p class="sm">다른 길도 배울 수 있다. 바꾸면 지금 길의 단계는 그대로 남는다.</p>'+others.map(k=>schoolHtml(k,false)).join("")+'</div>',el=>{
-      el.querySelector("[data-back]").onclick=()=>PLACE.open("back");
+    const gl=s.goal.exam?"시험":"실전";
+    const prog=need?'<div class="dprog"><span>'+(my.dan+1)+'단까지</span><b>수련 '+Math.min(my.tr,need.tr)+'/'+need.tr+'</b><b>'+gl+' '+Math.min(my.goal,need.goal)+'/'+need.goal+'</b></div>'+(s.goal.exam?'':'<small class="sm">실전: '+s.goal.n+'</small>'):'<div class="dprog"><span>이 길의 끝(3단)</span></div>';
+    show("tr",'<div class="pad"><button class="back" data-back>나루터 객잔</button></div><div class="shead"><img data-schoolart="'+S.school+'" alt=""><div><span class="stag">'+s.tag+'</span><h1>'+s.n+' '+my.dan+'단</h1><p>'+s.titles[my.dan]+'</p></div></div><div class="pad">'+prog+
+      '<button class="act main" data-go>'+s.train.n+'</button><p class="sm">'+s.train.rule+'</p>'+
+      (s.goal.exam?'<button class="act" data-exam>'+s.goal.exam.n+'</button><p class="sm">'+s.goal.exam.rule+'</p>':'')+
+      '<button class="act" data-zone>구역 선점 연습</button>'+reviewList()+
+      '<details class="more"><summary>다른 길</summary><div class="sch3">'+Object.keys(WORLD.SCHOOLS).filter(k=>k!==S.school).map(card).join("")+'</div></details></div>',el=>{
+      el.querySelector("[data-back]").onclick=REGION.render; artOf(el);
       el.querySelector("[data-go]").onclick=()=>session();
       const ex=el.querySelector("[data-exam]"); if (ex) ex.onclick=()=>session(true);
       el.querySelector("[data-zone]").onclick=()=>session({zone:true});
       el.querySelectorAll("[data-rv]").forEach(b=>b.onclick=()=>review((st.S.reviews||[]).find(x=>x.id===b.dataset.rv)));
-      el.querySelectorAll("[data-schoolart]").forEach(i=>ART.img("school/"+i.dataset.schoolart+".webp").then(im=>{if(im)i.src=im.src}));el.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{ const k=b.dataset.s, n=WORLD.SCHOOLS[k];
-        veil('<h2>'+n.n+'의 길로 바꿀까</h2><p>'+n.about+'</p>',[{t:"바꾼다",main:1,f:()=>{ st.set(GROW.choose(st.S,k).S); menu(); }},{t:"그대로 둔다"}]); });
+      el.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>detail(b.dataset.s,false));
     });
   }
   /* 연속 수련 세션. opts: {exam} | {zone} (구역 선점 연습) */
@@ -147,10 +160,10 @@ var TRAINUI=(function(){
   function end(done){
     T.ms+=CLK.now()-T.t0; T.run=false; T.over=true;
     const t=T.ms/1000, pass=TRAIN.pass(T.spec,t,T.miss,done);
-    const r=GROW.training(st.S,{school:T.zone?null:T.k,pass,sec:t,miss:T.miss,exam:T.exam}); st.set(r.S);
+    const r=GROW.training(st.S,{school:T.zone?null:T.k,pass,sec:t,miss:T.miss,exam:T.exam,zone:T.zone}); st.set(r.S); if (window.MOMENT) MOMENT.events(r.ev);
     const evs=r.ev.map(e=>e.k==="ng"?"내공 +"+e.n+"년":e.k==="trPass"?"수련 통과 기록":e.k==="examPass"?"고급 국면 시험 통과 "+e.n+"번째":e.k==="dan"?WORLD.SCHOOLS[e.school].n+" "+e.dan+"단":e.k==="item"?(ROBES.find(e.id)?ROBES.find(e.id).name+" 차림 · 행장에서 착용":WORLD.ITEMS[e.id].n+" · 명패 장식"):e.k==="bossOpen"?"나루의 주인이 상대해 준다":e.k==="rank"?WORLD.RANKS[e.r].n+"의 경지":"").filter(Boolean);
     const why=pass?"통과":(!done?"틀린 수가 허용을 넘었다":t>T.spec.limit?"시간 "+fmt(t)+" · 목표 "+fmt(T.spec.limit)+"을 넘겼다":"허용보다 많이 틀렸다");
     veil('<h2>'+(pass?(T.exam?"시험 통과":T.zone?"구역을 지켰다":"수련 통과"):"이번엔 통과하지 못했다")+'</h2><p>'+fmt(t)+" · 틀림 "+T.miss+" · "+why+'</p><p>'+evs.join(" · ")+'</p>',[{t:"한 번 더",main:!pass,f:()=>session({exam:T.exam,zone:T.zone})},{t:"사부에게 돌아간다",main:pass,f:menu}]);
   }
-  return {review,reviewList,get R(){return R;},rpick,rselect(i){ if(R) R.sel=i; },zone:()=>session({zone:true}),open,menu,session,get T(){return T;},pick,select(i){ if(T) T.sel=i; }};
+  return {detail,initiate,review,reviewList,get R(){return R;},rpick,rselect(i){ if(R) R.sel=i; },zone:()=>session({zone:true}),open,menu,session,get T(){return T;},pick,select(i){ if(T) T.sel=i; }};
 })();

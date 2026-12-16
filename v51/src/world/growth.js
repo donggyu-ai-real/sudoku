@@ -91,6 +91,7 @@ var GROW=(function(){
     const open0=bossOpen(S);
     if (t.school && t.pass && t.exam){ S.sch[t.school].goal++; ev.push({k:"examPass",school:t.school,n:S.sch[t.school].goal}); }
     else if (t.school && t.pass){ S.sch[t.school].tr++; ev.push({k:"trPass",school:t.school}); }
+    if (t.zone && t.pass){ S.prac=S.prac||{}; S.prac.zone=(S.prac.zone||0)+1; }
     danCheck(S,ev); if (!open0&&bossOpen(S)) ev.push({k:"bossOpen"}); lockIn(S);
     return {S,ev};
   }
@@ -132,6 +133,14 @@ var GROW=(function(){
     if (!S.master.met) return {k:"meet",t:"객잔 뒷방의 사부를 만난다",s:"수련 방식을 정하는 곳이다.",place:"back"};
     if (!S.school) return {k:"school",t:"사부에게 문파를 정한다",s:"쾌검 · 정검 · 심검 중 하나.",place:"back"};
     if (bossOpen(S)) return {k:"boss",t:"선착장의 나루의 주인에게 도전한다",s:"구역 다섯을 가져가면 강을 건넌다.",place:"pier"};
+    // v51: 문파를 고른 직후의 첫 경험이 문파마다 다르다 (수련 → 대표 상대 / 심검은 수련 → 복기 또는 구역 연습)
+    const my=S.sch[S.school];
+    if (!my.tr) return {k:"train",t:W.SCHOOLS[S.school].train.n,s:W.SCHOOLS[S.school].first,place:"back"};
+    if (S.school==="sim"){
+      const rv=(S.reviews||[]).find(x=>!x.cleared);
+      if (rv) return {k:"review",id:rv.id,t:"복기 비무",s:"지난 판에서 막혔던 국면을 다시 푼다.",place:"back"};
+      if (!(S.prac&&S.prac.zone)) return {k:"zone",t:"구역 선점 연습",s:"사부가 정한 구역 하나를 끝까지 채운다.",place:"back"};
+    }
     const pref=W.SCHOOLS[S.school].foe, order=[pref,"oneArm","blackHat"].filter((x,i,a)=>a.indexOf(x)===i&&x!=="ferry");
     for (const id of order) if (!beaten(S,id)){ const f=W.FOES[id]; return {k:"foe",foe:id,t:W.REGIONS.naru.places.find(p=>p.id===f.place).n+"의 "+f.n+"에게 "+jo(f.kind,"을","를")+" 청한다",s:f.fact.split(".")[0]+".",place:f.place}; }
     return {k:"dan",t:W.SCHOOLS[S.school].n+" 2단에 오른다",s:"객잔 뒷방에서 남은 단 조건을 확인한다.",place:"back"};

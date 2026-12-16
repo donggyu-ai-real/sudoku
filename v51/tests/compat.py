@@ -39,12 +39,13 @@ try:
     T('저장본을 고쳐 얻지 않은 차림을 넣어도 표시 안 됨',p.evaluate("ROBES.current(UI.st.S)")!='rank6')
     # 행장에서 실제로 갈아입기
     p.locator('[data-b="gear"]').click(); p.wait_for_timeout(800)
-    T('행장: 잠긴 차림 버튼은 눌리지 않음',p.locator('.fits [data-id="r_red"]').is_disabled())
+    p.locator('.fits [data-id="r_red"]').click(); p.wait_for_timeout(300)
+    T('행장: 잠긴 차림은 입지 않고 얻는 곳만 보여 줌',p.evaluate('ROBES.current(UI.st.S)')!='r_red' and '나루의 주인' in p.inner_text('[data-sub]'))
     p.locator('.fits [data-id="s_long"]').click(); p.wait_for_timeout(500)
     T('행장에서 나루의 검객 착용',p.evaluate("JSON.parse(localStorage.getItem('sdk3-naru')).outfit")=='s_long')
     p.reload(); p.wait_for_timeout(1200)
     T('새로고침 뒤 착용 유지',p.evaluate("document.querySelector('.who-me').dataset.skinId")=='s_long')
-    p.locator('.route [data-p="hall"]').click(); p.locator('[data-foe="oneArm"]').click(); p.wait_for_selector('[data-start]:not([disabled])'); p.wait_for_timeout(900)
+    p.locator('.scene .spot[data-p="hall"]').click(force=True); p.locator('#sheet [data-foe="oneArm"]').click(); p.wait_for_selector('[data-start]:not([disabled])'); p.wait_for_timeout(900)
     T('대치 화면도 같은 차림',p.evaluate("document.querySelector('.prep canvas.l').dataset.skinId")=='s_long')
     # 이전 판으로 되돌아가도 열림
     p.goto(O); p.wait_for_timeout(1500)
