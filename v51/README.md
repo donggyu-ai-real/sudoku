@@ -1,0 +1,40 @@
+# 강호록 · 나루터 객잔 / v51
+
+v50.4(두 번째 원화판)를 바탕으로 한 v51. 설계와 완료 현황은 docs/DESIGN-v51.md, 다음 콘텐츠 설계는 docs/V52-CONTENT.md, 원화 요청은 docs/ART-REQUESTS-v51.md.
+
+- 게임은 naru-complete.html, 도감은 naru-gallery.html을 브라우저에서 연다. 두 파일은 인터넷 없이 각각 실행할 수 있다. 도감은 소유 여부와 상관없이 복장과 자세를 보며 저장 데이터에 접근하지 않는다.
+- Claude용 요청문은 CLAUDE-INSTRUCTIONS.md에 있다. 본편에 적용하기 전에는 별도 실험 브랜치에서만 확인한다.
+- 빌드에는 Python 3, 검사에는 Playwright Chromium과 Node가 필요하다. CHROME 환경 변수로 Chromium 경로를 지정할 수 있다.
+
+```sh
+python3 build.py
+python3 offline.py
+python3 -m http.server 8050 --bind 127.0.0.1
+```
+
+웹판은 루트 index.html, gallery.html을 사용한다. 도감은 src/world/wardrobe.js도 읽는다. 웹판은 이미지와 글꼴을 별도로 읽는다. dist 안의 HTML은 독립판이 아니다.
+
+다음 검사는 로컬 복사본에서 실행한다. qa.html은 테스트가 끝나면 배포 대상에서 제외한다.
+
+```sh
+python3 qa.py
+python3 tests/local.py
+python3 tests/review.py
+python3 tests/touch.py
+python3 tests/nav.py
+python3 tests/art.py
+python3 tests/compat.py ../v50 .
+python3 tests/firstwin.py
+python3 tests/wardrobe.py
+python3 tests/layout.py
+python3 tests/gallery.py
+node tests/pure.mjs /path/to/v41/src/parts/js/01-play.js
+node tests/balance.mjs   # 밸런스 보고서(회귀 검사 아님)
+```
+
+v41 파일을 지정하지 않으면 점수 대조만 생략한다. 테스트는 자동 입력과 가상 시간으로 실행하므로 사람의 플레이 기록으로 해석하지 않는다.
+
+## Claude 통합 메모 (v51)
+- 저장소 `v51` 브랜치에서는 `v51/` 폴더가 미리보기로 공개된다. `qa.html`, `naru-complete.html`, `naru-gallery.html`은 저장소에 넣지 않는다(전달 ZIP에만 있다).
+- 추가 검사: `python3 tests/compat.py 이전판폴더 이번판폴더`(저장본 왕복), `python3 tests/art.py`(원화 연결), `python3 tests/nav.py`(뒤로 가기).
+- 변경 내역: `docs/CHANGES.md` 맨 위.
