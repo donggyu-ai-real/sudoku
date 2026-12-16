@@ -410,3 +410,45 @@ hr.ink{border:0;height:1px;background:linear-gradient(90deg,transparent,var(--ru
 .sgoal{display:grid;gap:2px;margin-top:16px;padding:10px 12px;border-left:2px solid #5a564f;background:#15161a;font-size:13.5px}
 .sgoal b{font:600 14px var(--serif)}.sgoal span{color:var(--ink)}.sgoal small{color:var(--faint)}
 .sgoal.hit{border-left-color:var(--gold)}
+.rvh{margin:20px 0 6px;font:600 15px var(--serif)}
+.rv{display:block;width:100%;text-align:left;padding:10px 0;border-top:1px solid var(--rule);font-size:14px;color:var(--ink)}
+.rv b{font:600 15px var(--serif);margin-right:6px}.rv.done{color:var(--faint)}
+.rvhead{color:var(--pale)}
+/* v51 결과 */
+.res .rtop{position:absolute;z-index:3;top:0;left:0}
+.res .rtop .back{color:#d8cfc0;text-shadow:0 1px 6px #000}
+.verdict{display:flex;align-items:center;gap:10px;margin-top:4px}
+.verdict .vtag{font:700 13px var(--serif);letter-spacing:.3em;padding:3px 10px 3px 12px;color:#f0ddd5;background:var(--red)}
+.verdict.lose .vtag{background:#3a3b42;color:#bdb6aa}
+.verdict.solo .vtag{background:#3b3426;color:#e0cfa8}
+.verdict .vsc{font:600 14px var(--serif);color:var(--soft)}
+.res .vs.lose{filter:saturate(.6)}
+.glines{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--soft)}
+.glines b{color:var(--ink);font-family:var(--serif)}
+.glines .lnk{padding:0 0 0 4px;font-size:13px}
+details.more{margin-top:16px;border-top:1px solid var(--rule)}
+details.more summary{cursor:pointer;padding:12px 0;font-size:14px;color:var(--soft);list-style:none}
+details.more summary::-webkit-details-marker{display:none}
+details.more summary:after{content:" 펼치기";color:var(--faint);font-size:12px}
+details.more[open] summary:after{content:" 접기"}
+.res .btns{grid-template-columns:1fr 1fr}
+.res .btns .act{min-height:50px}
+/* v51 실전 머리줄: 나와 상대의 초상. 판 위에는 아무것도 겹치지 않는다 */
+.duel{display:grid;grid-template-columns:40px 1fr 40px;align-items:center;gap:8px;padding:4px 12px 6px;min-height:74px}
+.duel .hb{padding:0;min-height:0}
+.duel .av{width:40px;height:40px;border-radius:50%;background:#1b1c21;box-shadow:0 0 0 1px #3a3b42;transition:box-shadow .25s}
+.duel.fx-me .av.me{animation:avIn .9s ease-out}
+.duel.fx-him .av.him{animation:avOut .9s ease-out}
+.duel.fx-key .av.me{animation:avKey 1.2s ease-out}
+.duel.tense .av{box-shadow:0 0 0 1px var(--red2)}
+.duel.tense .trk .ln{background:#2a1d1d}
+@keyframes avIn{0%{box-shadow:0 0 0 1px #3a3b42}30%{box-shadow:0 0 0 3px var(--gold)}100%{box-shadow:0 0 0 1px #3a3b42}}
+@keyframes avOut{0%{box-shadow:0 0 0 1px #3a3b42}30%{box-shadow:0 0 0 3px var(--red2)}100%{box-shadow:0 0 0 1px #3a3b42}}
+@keyframes avKey{0%{transform:scale(1)}30%{transform:scale(1.12);box-shadow:0 0 0 3px var(--gold)}100%{transform:scale(1)}}
+.zmap .g span.claim{animation:claim 1.1s ease-out}
+@keyframes claim{0%{outline:2px solid var(--gold);outline-offset:3px}100%{outline:2px solid transparent;outline-offset:0}}
+.zmap em{font-style:normal;font:600 13px var(--serif);color:var(--gold);margin-left:4px}
+.zmap .fxm{color:var(--ink);font:600 13px var(--serif)}
+.duel.pc{display:none}
+@media (min-width:1000px){ .play .bd .duel{display:none} .duel.pc{display:grid;margin-bottom:22px} }
+@media (prefers-reduced-motion:reduce){.duel .av,.zmap .g span.claim{animation:none!important}}

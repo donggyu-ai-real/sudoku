@@ -40,6 +40,16 @@ var RIVAL=(function(){
       const cur=open[0];
       return pick(opts,o=>(BOX(o.i)===cur?0:10+rank(BOX(o.i))*3)+(o.k==="hb"?0:1),salt);
     },
+    /* v51: 목표 구역을 정하고, 그 구역 안의 확정 칸을 먼저, 없으면 그 구역의 빈칸 후보를 지워 주는 수를 먼저 놓는다.
+       고르는 대상은 언제나 지금 확정되는 칸뿐이다(정답표를 보지 않음). */
+    target(opts,st,salt,g){
+      const open=st.order.filter(b=>g.some((v,i)=>!v&&BOX(i)===b)), cur=open[0];
+      if (cur===undefined) return pick(opts,()=>0,salt);
+      const c=basicCands(g), empt=[]; for (let i=0;i<81;i++) if (!g[i]&&BOX(i)===cur) empt.push(i);
+      const help=o=>empt.reduce((n,j)=>n+((ROW(j)===ROW(o.i)||COL(j)===COL(o.i))&&(c[j]&(1<<o.d))?1:0),0);
+      const rank=b=>{ const r=st.order.indexOf(b); return r<0?9:r; };
+      return pick(opts,o=>BOX(o.i)===cur?(o.k==="hb"?0:1):(help(o)>0?4-Math.min(2,help(o)):12+rank(BOX(o.i))*2),salt);
+    },
     plain(opts,st,salt){ return pick(opts,()=>0,salt); }
   };
   function pick(opts,cost,salt){
@@ -70,10 +80,17 @@ var RIVAL=(function(){
     puz.forEach((v,i)=>{ if(!v) left[BOX(i)]++; });
     for (const r of raw){ t+=r.cost*k; if (r.i<0) continue; const tt=Math.round(t*1000)/1000; ticks.push({t:tt,i:r.i,d:r.d,k:r.k}); const b=BOX(r.i); if(--left[b]===0) boxAt[b]=tt; }
     left.forEach((n,b)=>{ if(n===0&&boxAt[b]===null) boxAt[b]=0; }); // 처음부터 찬 구역
-    return {ok, ticks, boxAt, end:Math.round(end*1000)/1000, pace:foe.pace, par};
+    return {ok, ticks, boxAt, end:Math.round(end*1000)/1000, pace:foe.pace, par, k};
   }
   // sec 초에 상대가 몇 칸을 채웠나 / 어떤 구역을 끝냈나
+  /* 복기용: 이 국면에서 상대가 다음 확정 칸을 찾는 데 드는 가상 시간(초). 같은 비용 모형, 가장 쉬운 수 기준 */
+  function stepSec(g,foe,pl,empties){
+    const opts=singles(g,basicCands(g)); if (!opts.length||!pl||!pl.k) return null;
+    const left=g.filter(v=>!v).length, f=empties?1-left/empties:.5, tm=tempoAt(foe.tempo||[1,1,1],f);
+    const cost=Math.min(...opts.map(o=>KCOST[o.k]))+(opts.length<=2?.9:0);
+    return Math.max(1,Math.round(cost*tm*pl.k));
+  }
   function at(pl,sec){ let n=0; while(n<pl.ticks.length && pl.ticks[n].t<=sec) n++; return n; }
   function boxesDone(pl,sec){ return pl.boxAt.map(t=>t!==null&&t<=sec); }
-  return {plan,at,boxesDone,singles,h32,tempoAt};
+  return {plan,at,boxesDone,singles,h32,tempoAt,stepSec};
 })();

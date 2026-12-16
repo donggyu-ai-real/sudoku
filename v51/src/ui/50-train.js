@@ -33,10 +33,13 @@ var TRAINUI=(function(){
       '<div class="school cur" style="border-top:0"><h3>'+s.train.n+'</h3><p>'+s.train.rule+'</p><p>'+prog+'</p></div>'+
       '<button class="act main" data-go>수련을 시작한다</button>'+
       (s.goal.exam?'<div class="school cur" style="border-top:0;margin-top:14px"><h3 style="font-size:17px">'+s.goal.exam.n+'</h3><p>'+s.goal.exam.rule+'</p></div><button class="act" data-exam>시험을 청한다</button>':'')+
+      '<button class="act" data-zone style="margin-top:10px">구역 선점 연습</button>'+reviewList()+
       '<hr class="ink"><p class="sm">다른 길도 배울 수 있다. 바꾸면 지금 길의 단계는 그대로 남는다.</p>'+others.map(k=>schoolHtml(k,false)).join("")+'</div>',el=>{
       el.querySelector("[data-back]").onclick=()=>PLACE.open("back");
       el.querySelector("[data-go]").onclick=()=>session();
       const ex=el.querySelector("[data-exam]"); if (ex) ex.onclick=()=>session(true);
+      el.querySelector("[data-zone]").onclick=()=>session({zone:true});
+      el.querySelectorAll("[data-rv]").forEach(b=>b.onclick=()=>review((st.S.reviews||[]).find(x=>x.id===b.dataset.rv)));
       el.querySelectorAll("[data-schoolart]").forEach(i=>ART.img("school/"+i.dataset.schoolart+".webp").then(im=>{if(im)i.src=im.src}));el.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{ const k=b.dataset.s, n=WORLD.SCHOOLS[k];
         veil('<h2>'+n.n+'의 길로 바꿀까</h2><p>'+n.about+'</p>',[{t:"바꾼다",main:1,f:()=>{ st.set(GROW.choose(st.S,k).S); menu(); }},{t:"그대로 둔다"}]); });
     });
@@ -85,6 +88,62 @@ var TRAINUI=(function(){
     toast("아직 확정할 근거가 없는 수다."); draw();
     if (T.miss>T.spec.miss && T.spec.miss<9) return end(false);
   }
+  /* ---------- 복기 비무 ----------
+     실제로 오래 막혔던 국면 하나. 확정되는 칸 하나를 찾으면 끝. 여러 답 인정. 공식 기록·보상과 무관 */
+  let R=null;
+  function review(rv){
+    if (!rv) return;
+    const g=[...rv.g].map(Number), puz=[...rv.puz].map(Number);
+    R={rv,g,puz,sel:-1,miss:0,ms:0,t0:CLK.now(),run:true,over:false,peek:null};
+    const who=rv.who||(rv.foe?WORLD.FOES[rv.foe].n:"사부");
+    show("tr scn",'<div class="play" style="min-height:auto"><div class="top"><button class="x" data-x>그만</button><div class="md">복기 비무</div><div class="clk" data-clk>00:00</div></div>'+
+      '<div class="bd"><div class="ins rvhead"><b>'+fmt(rv.at)+'</b> 이곳에서 <b>'+rv.gap+'초</b> 동안 다음 수를 찾지 못했다.'+(rv.rsec?'<br><small>'+who+' 기준 '+rv.rsec+'초 · 논리 풀이로 계산한 가상 기록</small>':'')+(rv.best!=null?'<br><small>내 최고 '+rv.best+'초</small>':'')+'</div><div id="board"></div><div class="ins" data-ins></div></div>'+
+      '<div class="side"><div class="keys" data-keys>'+[1,2,3,4,5,6,7,8,9].map(d=>'<button data-d="'+d+'">'+d+'</button>').join("")+'</div><div class="tools"><button data-peek hidden>풀이 근거 보기</button></div></div></div>',el=>{
+      const b=el.querySelector("#board"); cells=[];
+      for (let i=0;i<81;i++){ const c=document.createElement("div"); c.dataset.i=i; c.onpointerdown=e=>{ e.preventDefault(); R.sel=i; rdraw(); }; b.appendChild(c); cells.push(c); }
+      el.querySelectorAll("[data-d]").forEach(x=>x.onclick=()=>rpick(+x.dataset.d));
+      el.querySelector("[data-x]").onclick=()=>{ R.over=true; menu(); };
+      el.querySelector("[data-peek]").onclick=peek;
+      const kd=e=>{ if (/^[1-9]$/.test(e.key)) rpick(+e.key); }; addEventListener("keydown",kd);
+      clearInterval(tick); tick=setInterval(()=>{ const c=document.querySelector("[data-clk]"); if(c&&R&&!R.over) c.textContent=fmt((R.ms+(R.run?CLK.now()-R.t0:0))/1000); },250);
+      onLeave(()=>{ clearInterval(tick); removeEventListener("keydown",kd); });
+      rdraw();
+    });
+  }
+  function rdraw(){
+    for (let i=0;i<81;i++){ const c=cells[i]; let k="c";
+      if (COL(i)%3===2&&COL(i)<8) k+=" br"; if (ROW(i)%3===2&&ROW(i)<8) k+=" bb"; if ((((ROW(i)/3)|0)+((COL(i)/3)|0))%2) k+=" alt";
+      if (R.puz[i]) k+=" gv"; else if (R.g[i]) k+=" us";
+      if (R.peek && (ROW(i)===ROW(R.peek.i)&&R.peek.u==="row"||COL(i)===COL(R.peek.i)&&R.peek.u==="col"||BOX(i)===BOX(R.peek.i)&&R.peek.u==="box")) k+=" zt";
+      if (R.peek && i===R.peek.i) k+=" sel";
+      else if (R.sel>=0&&i!==R.sel&&(ROW(i)===ROW(R.sel)||COL(i)===COL(R.sel)||BOX(i)===BOX(R.sel))) k+=" pe";
+      if (i===R.sel) k+=" sel";
+      c.className=k; const h=R.g[i]?String(R.g[i]):""; if (c.innerHTML!==h) c.innerHTML=h; }
+    const ins=document.querySelector("[data-ins]"); if (ins) ins.innerHTML=R.peek?'<b>풀이 근거</b> '+R.peek.why:'지금 확정되는 칸 하나를 찾는다. 답은 여럿일 수 있다.'+(R.miss?' · 틀림 '+R.miss:'');
+    const pb=document.querySelector("[data-peek]"); if (pb) pb.hidden=!(R.miss>0&&!R.peek);
+  }
+  function peek(){
+    const mv=TRAIN.moves(R.g); if (!mv.length) return;
+    const m=mv.find(x=>x.k==="hb")||mv.find(x=>x.k==="hl")||mv[0];
+    const why=TRAIN.why(R.g,m.i,m.d), u=m.k==="hb"?"box":m.k==="hl"?(why.indexOf("행에서")>=0?"row":"col"):"cell";
+    R.peek={i:m.i,d:m.d,why,u}; R.sel=m.i; rdraw();
+  }
+  function rpick(d){
+    if (!R||R.over||R.sel<0||R.g[R.sel]) return;
+    if (REVIEW.check(R.g,R.sel,d)){
+      R.ms+=CLK.now()-R.t0; R.run=false; R.over=true; const t=R.ms/1000, why=TRAIN.why(R.g,R.sel,d);
+      st.set(GROW.reviewDone(st.S,R.rv.id,{ok:true,sec:t,peek:!!R.peek}));
+      const rs=R.rv.rsec, cmp=R.peek?"풀이 근거를 보고 찾았다.":rs?(t<=rs?"가상 기록보다 "+Math.max(0,Math.round(rs-t))+"초 빨랐다.":"가상 기록보다 "+Math.round(t-rs)+"초 늦었다."):"";
+      const more=(st.S.reviews||[]).filter(x=>!x.cleared&&x.id!==R.rv.id);
+      veil('<h2>'+fmt(t)+'에 찾았다</h2><p>'+cmp+'</p><p><small>'+why+'</small></p><p><small>복기는 공식 기록·내공과 따로다.</small></p>',[more.length?{t:"다른 국면",main:1,f:()=>review(more[0])}:{t:"사부에게",main:1,f:menu},{t:"나루터 객잔으로",f:REGION.render}]);
+      return;
+    }
+    R.miss++; toast("아직 확정할 근거가 없는 수다."); rdraw();
+  }
+  function reviewList(){
+    const L=(st.S.reviews||[]); if (!L.length) return '';
+    return '<h3 class="rvh">복기 비무</h3>'+L.map(x=>'<button class="rv'+(x.cleared?' done':'')+'" data-rv="'+x.id+'"><b>'+fmt(x.at)+'</b> '+(x.foe?WORLD.FOES[x.foe].n:'혼자 풀기')+' · '+x.gap+'초 막힘'+(x.cleared?' · 풀었다':'')+'</button>').join('');
+  }
   function end(done){
     T.ms+=CLK.now()-T.t0; T.run=false; T.over=true;
     const t=T.ms/1000, pass=TRAIN.pass(T.spec,t,T.miss,done);
@@ -93,5 +152,5 @@ var TRAINUI=(function(){
     const why=pass?"통과":(!done?"틀린 수가 허용을 넘었다":t>T.spec.limit?"시간 "+fmt(t)+" · 목표 "+fmt(T.spec.limit)+"을 넘겼다":"허용보다 많이 틀렸다");
     veil('<h2>'+(pass?(T.exam?"시험 통과":T.zone?"구역을 지켰다":"수련 통과"):"이번엔 통과하지 못했다")+'</h2><p>'+fmt(t)+" · 틀림 "+T.miss+" · "+why+'</p><p>'+evs.join(" · ")+'</p>',[{t:"한 번 더",main:!pass,f:()=>session({exam:T.exam,zone:T.zone})},{t:"사부에게 돌아간다",main:pass,f:menu}]);
   }
-  return {zone:()=>session({zone:true}),open,menu,session,get T(){return T;},pick,select(i){ if(T) T.sel=i; }};
+  return {review,reviewList,get R(){return R;},rpick,rselect(i){ if(R) R.sel=i; },zone:()=>session({zone:true}),open,menu,session,get T(){return T;},pick,select(i){ if(T) T.sel=i; }};
 })();

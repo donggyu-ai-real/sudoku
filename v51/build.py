@@ -2,7 +2,7 @@
 import os,glob
 here=os.path.dirname(os.path.abspath(__file__))
 rd=lambda p: open(os.path.join(here,p),encoding='utf-8').read()
-JS=['src/engine/core.js','src/engine/rules.js','src/duel/rival.js','src/duel/verdict.js',
+JS=['src/engine/core.js','src/engine/rules.js','src/duel/rival.js','src/duel/verdict.js','src/duel/review.js',
     'src/world/data.js','src/world/train.js','src/world/growth.js','src/world/wardrobe.js','src/save/store.js','src/draw/ink.js','src/art/manifest.js','src/art/art.js']+sorted(glob.glob(os.path.join(here,'src/ui/*.js')))
 js='\n'.join(rd(os.path.relpath(f,here)) for f in JS).replace('if (typeof module!=="undefined") module.exports=SV;','')
 # QA only. Neither distributed page includes assisted input.

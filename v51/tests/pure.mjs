@@ -2,9 +2,9 @@
 import fs from 'fs'; import vm from 'vm'; import path from 'path';
 const root=path.resolve(path.dirname(new URL(import.meta.url).pathname),'..');
 const ctx={console,Math,JSON}; vm.createContext(ctx);
-for (const f of ['engine/core.js','engine/rules.js','duel/rival.js','duel/verdict.js','world/data.js','world/train.js','world/growth.js'])
+for (const f of ['engine/core.js','engine/rules.js','duel/rival.js','duel/verdict.js','duel/review.js','world/data.js','world/train.js','world/growth.js'])
   vm.runInContext(fs.readFileSync(path.join(root,'src',f),'utf8').replace(/^if \(typeof module.*$/m,''),ctx,{filename:f});
-const {SV,RULES,RIVAL,VERDICT,WORLD,TRAIN,GROW}=ctx;
+const {SV,RULES,RIVAL,VERDICT,WORLD,TRAIN,GROW,REVIEW}=ctx;
 let ok=0,bad=0; const T=(name,cond,info)=>{ if(cond){ok++;} else {bad++; console.log('✗',name,info||'');} };
 const solve=p=>{ const g=p.slice(),c=SV.basicCands(g); while(g.includes(0)){ const s=SV.nextStep(g,c); if(!s) return null; SV.applyStep(g,c,s);} return g; };
 
@@ -111,6 +111,24 @@ const mkLog=(order,secs,wrongAt)=>{ const L=[]; order.forEach((i,k)=>{ L.push({t
     T('구역 선점 연습 30회: 정한 구역을 논리로 끝까지 채움',ok===30,ok); }
   { const s=TRAIN.start({kind:'box',count:9},gen,5); const out=TRAIN.moves(s.g).find(m=>SV.BOX(m.i)!==s.box); T('구역 연습: 구역 밖의 확정 칸은 불인정',!out||!TRAIN.check(s,out.i,out.d)); }
   { const s=TRAIN.start({kind:'deep',count:6},gen,11); const m=TRAIN.moves(s.g)[0]; T('풀이 근거 문장',TRAIN.why(s.g,m.i,m.d).length>8); }
+}
+
+// 5b. 복기 비무 국면 찾기 (v51)
+{ const r=FIX[3], pl=RIVAL.plan(r.puz,{sel:'plain',tempo:[1,1,1],pace:1,seed:2},480); const ord=pl.ticks.map(t=>t.i);
+  const mk=(gapAt,gap,opt)=>{ opt=opt||{}; const L=[]; let t=0; ord.forEach((i,k)=>{ t+= (k===gapAt?gap:5); if (k===gapAt&&opt.notes) for(let n=0;n<opt.notes;n++) L.push({t:t-gap+n+1,a:'n',i,d:1});
+      if (k===gapAt-1&&opt.wrong){ const j=ord[k]; L.push({t,a:'p',i:j,d:(r.sol[j]%9)+1}); return; } L.push({t,a:'p',i,d:r.sol[i]}); }); L.push({t,a:'end'}); return L; };
+  const f1=REVIEW.find(r.puz,r.sol,mk(20,47));
+  T('복기: 47초 막힌 곳을 찾는다',f1.length===1&&f1[0].gap===47&&f1[0].moves>0);
+  const st=f1[0]; const mv=TRAIN.moves(st.g); T('복기: 그 국면의 확정 수는 모두 정답, 여러 개면 모두 인정',mv.every(m=>r.sol[m.i]===m.d)&&mv.every(m=>REVIEW.check(st.g,m.i,m.d))&&!REVIEW.check(st.g,mv[0].i,(mv[0].d%9)+1));
+  T('복기: 원래 내가 놓은 답은 국면에 들어가지 않는다(그 칸은 비어 있음)',st.g[ord[20]]===0);
+  T('복기: 앞서 틀린 숫자가 남은 국면은 제외',REVIEW.find(r.puz,r.sol,mk(20,47,{wrong:true})).length===0);
+  T('복기: 200초 동안 아무 활동 없음 → 자리 비움으로 제외',REVIEW.find(r.puz,r.sol,mk(20,200)).length===0);
+  T('복기: 200초라도 메모를 했으면 고민으로 보고 포함',REVIEW.find(r.puz,r.sol,mk(20,200,{notes:3})).length===1);
+  T('복기: 20초 이하 간격은 후보가 아님',REVIEW.find(r.puz,r.sol,mk(20,20)).length===0);
+  const sec=RIVAL.stepSec(st.g,WORLD.FOES.ferry,RIVAL.plan(r.puz,WORLD.FOES.ferry,480),r.puz.filter(v=>!v).length); T('복기: 상대 가상 기록(초)',sec>0&&sec<120,sec);
+  let S=GROW.fresh(); S.reviews=[{id:'x',g:'',tries:0,cleared:0}]; const S2=GROW.reviewDone(S,'x',{ok:true,sec:12});
+  T('복기: 결과는 내공·기록과 무관, 국면에만 표시',S2.ng===0&&S2.games.length===0&&S2.reviews[0].cleared===1&&S2.reviews[0].best===12);
+  const S3=GROW.reviewDone(S,'x',{ok:true,sec:5,peek:true}); T('복기: 풀이 근거를 보고 찾으면 완료로 치지 않음',S3.reviews[0].cleared===0);
 }
 
 // 6. 성장

@@ -50,6 +50,20 @@ var ART=(function(){
       g.restore(); cv.dataset.art="1"; used.add(o.who+"-"+pose);
     });
   }
+  /* 실전 머리줄의 작은 초상: 전신 원화의 머리·어깨만 잘라 그린다. 원화가 없으면 코드 인물 */
+  function avatar(cv,who){
+    if (!cv) return;
+    const lk=who==="me"?UI.look():who==="master"?WORLD.MASTER.look:WORLD.FOES[who].look;
+    INK.portrait(cv,lk,{clear:1,flip:who!=="me"});
+    const file=who==="me"?ROBES.find(ROBES.current(UI.st.S)).file:fill(M.fig.file,{who,pose:"idle"});
+    img(file).then(b=>{ if (!b) return;
+      const r=cv.getBoundingClientRect(), D=Math.min(2,devicePixelRatio||1), W=r.width||36, H=r.height||36;
+      cv.width=W*D; cv.height=H*D; const g=cv.getContext("2d"); g.setTransform(D,0,0,D,0,0);
+      const iw=b.naturalWidth, ih=b.naturalHeight, sw=iw*.46, sx=(iw-sw)/2, sy=ih*.02;
+      g.save(); if (who!=="me"){ g.translate(W,0); g.scale(-1,1); } g.drawImage(b,sx,sy,sw,sw*H/W,0,0,W,H); g.restore();
+      cv.dataset.art="1"; used.add("av-"+who);
+    });
+  }
   /* 지역 배경. el: 장면 칸(.scene). 그림이 있으면 레이어·인물·터치 영역을 얹고 true. */
   function regionLayers(el,rid,cast){
     const R=M.region[rid]; if (!R) return Promise.resolve(null);
@@ -93,5 +107,5 @@ var ART=(function(){
     });
   }
   function src(kind,o){ const t=M[kind]; return t?img(fill(t.file,o)):Promise.resolve(null); }
-  return {wearOn,img,portrait,regionLayers,src,used,get off(){return off;},manifest:M};
+  return {avatar,wearOn,img,portrait,regionLayers,src,used,get off(){return off;},manifest:M};
 })();

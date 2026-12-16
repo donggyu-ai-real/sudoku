@@ -54,7 +54,7 @@ var WORLD=(function(){
       meet:"강둑 버드나무 아래. 삿갓 그늘 때문에 얼굴이 보이지 않는다.",
       line1:"서두를 것 없다. 틀리지만 마라.", lineWin:"끝까지 갔군. 다음엔 손끝도 흔들리지 마라.", linePerfect:"흔들리지 않았다.", lineLose:"어디서 손이 떨렸는지 보고 와라.",
       reward:"h_veil"},
-    ferry:{n:"나루의 주인",mode:"zone",place:"pier",lv:2,pace:.86,tempo:[.9,1,1.1],sel:"focus",seed:37,order:[6,7,8,3,4,5,0,1,2],boss:1,
+    ferry:{n:"나루의 주인",mode:"zone",place:"pier",lv:2,pace:.86,tempo:[.9,1,1.1],sel:"target",seed:37,order:[6,7,8,3,4,5,0,1,2],boss:1,
       look:{beh:"heavy",hat:"none",weapon:"blade",robe:"long",build:"big"},
       kind:"구역전",
       rule:"3×3 구역을 먼저 다 채운 쪽이 그 구역을 갖는다. 아홉 중 다섯을 가지면 이긴다. 판 전체를 맞게 끝내야 인정된다.",

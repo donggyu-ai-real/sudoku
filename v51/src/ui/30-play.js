@@ -24,8 +24,8 @@ var PLAY=(function(){
   function render(){
     const f=P.foe?WORLD.FOES[P.foe]:null;
     const html='<div class="top"><button class="x" data-x>그만</button><div class="md">'+(f?f.n+" · ":"")+MODEN[P.mode]+'</div><div class="clk" data-clk>00:00</div></div>'+
-      '<div class="bd"><div class="hud" data-hud></div><div id="board"></div></div>'+
-      '<div class="side"><div class="hud pc" data-hud2></div><div class="keys" data-keys>'+[1,2,3,4,5,6,7,8,9].map(d=>'<button data-d="'+d+'">'+d+'</button>').join("")+'</div>'+
+      '<div class="bd">'+(P.foe?'<div class="duel" data-duel><canvas class="av me"></canvas><div class="hb hud" data-hud></div><canvas class="av him"></canvas></div>':'<div class="hud" data-hud></div>')+'<div id="board"></div></div>'+
+      '<div class="side">'+(P.foe?'<div class="duel pc" data-duel2><canvas class="av me"></canvas><div class="hb hud" data-hud2></div><canvas class="av him"></canvas></div>':'<div class="hud pc" data-hud2></div>')+'<div class="keys" data-keys>'+[1,2,3,4,5,6,7,8,9].map(d=>'<button data-d="'+d+'">'+d+'</button>').join("")+'</div>'+
       '<div class="tools"><button data-t="memo">메모</button><button data-t="erase">지우기</button><button data-t="undo">되돌리기</button></div></div><div class="foot"></div>';
     show("play",html,el=>{
       const b=el.querySelector("#board"); cells=[];
@@ -44,8 +44,15 @@ var PLAY=(function(){
       document.addEventListener("visibilitychange",vis);
       clearInterval(tick); tick=setInterval(()=>{ if(P&&!P.over) hud(); },250);
       onLeave(()=>{ clearInterval(tick); removeEventListener("keydown",kd); document.removeEventListener("visibilitychange",vis); });
+      el.querySelectorAll(".duel").forEach(d=>{ ART.avatar(d.querySelector(".av.me"),"me"); ART.avatar(d.querySelector(".av.him"),P.foe); });
+      P.fx={lead:null,live:null,five:false,msg:"",until:0};
       draw(); hud();
     });
+  }
+  /* 실전 연출: 판 위가 아니라 머리줄(초상·진행)에서만. 정답 여부는 절대 쓰지 않는다 */
+  function flash(side,msg){
+    if (!P.fx) return; P.fx.msg=msg; P.fx.until=sec()+2.6;
+    document.querySelectorAll(".duel").forEach(d=>{ d.classList.remove("fx-me","fx-him","fx-key"); void d.offsetWidth; d.classList.add(side==="me"?"fx-me":side==="him"?"fx-him":"fx-key"); });
   }
   function draw(){
     if (!cells.length) return;
@@ -75,7 +82,7 @@ var PLAY=(function(){
   function snapCell(i){ P.hist.push({i,v:P.g[i],n:P.notes[i]}); if (P.hist.length>200) P.hist.shift(); }
   function press(d){
     if (!P||P.over) return; const i=P.sel; if (i<0||P.puz[i]) return;
-    if (P.memo){ if (P.g[i]) return; snapCell(i); P.notes[i]^=1<<d; draw(); save(); return; }
+    if (P.memo){ if (P.g[i]) return; snapCell(i); P.notes[i]^=1<<d; ev("n",i,d); draw(); save(); return; }
     if (P.g[i]===d) return;
     snapCell(i); P.g[i]=d; P.notes[i]=0; ev("p",i,d); after();
   }
@@ -117,8 +124,14 @@ var PLAY=(function(){
       const n=RIVAL.at(P.plan,t);
       h='<div class="trk"><span class="nm">나</span><span class="ln"><i style="width:'+(mine/emp*100)+'%"></i></span><span class="n">'+mine+'</span></div>'+
         '<div class="trk him"><span class="nm">'+f.n+'</span><span class="ln"><i style="width:'+(n/emp*100)+'%"></i></span><span class="n">'+n+'</span></div>';
+      const lead=mine>n?1:mine<n?-1:0, fx=P.fx||{};
+      if (fx.lead!=null && lead!==fx.lead && !P.lost){ if (lead===1&&fx.lead<=0) flash("me","앞질렀다"); else if (lead===-1&&fx.lead>=0) flash("him",f.n+jo(f.n,"이","가")+" 앞질렀다"); }
+      fx.lead=lead;
+      const last=Math.min(emp-mine,emp-n); document.querySelectorAll(".duel").forEach(d=>d.classList.toggle("tense",last<=5&&!P.lost));
+      if (t>=P.plan.end && !fx.ended){ fx.ended=true; flash("him",f.n+jo(f.n,"이","가")+" 먼저 검을 거뒀다"); }
       let m;
-      if (t>=P.plan.end){ if (!P.lost) P.lost="slow"; m='<b>'+f.n+'</b>'+jo(f.n,"이","가")+' 먼저 검을 거뒀다. 판은 끝까지 풀 수 있다.'; }
+      if (fx.until>t) m='<b>'+fx.msg+'</b>'+(last<=5&&!P.lost?' · 마지막 '+last+'칸':'');
+      else if (t>=P.plan.end){ if (!P.lost) P.lost="slow"; m='<b>'+f.n+'</b>'+jo(f.n,"이","가")+' 먼저 검을 거뒀다. 판은 끝까지 풀 수 있다.'; }
       else if (P.lost==="submit") m="이 비무는 졌다. 판은 끝까지 풀 수 있다.";
       else m=mine>n?"앞서고 있다. 채운 칸 수일 뿐, 맞았는지는 끝나야 안다.":mine===n?"나란히 가고 있다.":(n-mine)+"칸 뒤져 있다. "+(n/emp<.6?"그는 후반에 느려진다.":"");
       h+='<div class="msg">'+m+'</div>';
@@ -127,15 +140,22 @@ var PLAY=(function(){
       const lim=P.plan.end;
       h='<div class="trk him"><span class="nm">시간</span><span class="ln"><i style="width:'+Math.min(100,t/lim*100)+'%"></i></span><span class="n">'+fmt(lim)+'</span></div>';
       if (t>lim && !P.lost) P.lost="slow";
+      document.querySelectorAll(".duel").forEach(d=>d.classList.toggle("tense",lim-t<60&&t<lim));
       h+='<div class="msg">'+(P.lost==="slow"?"제한 시간을 넘겼다. 이 비무는 졌다. 판은 끝까지 풀 수 있다.":P.lost==="submit"?"이 비무는 졌다. 판은 끝까지 풀 수 있다.":"제출 오답 없이 제한 안에 끝내면 이긴다. 틀린 숫자를 한 번도 놓지 않으면 완승. 맞고 틀림은 끝난 뒤에 알려준다.")+'</div>';
     }
     if (P.mode==="zone"){
       const live=zoneLive(), rv=P.opt.reveal|0, a=live.filter(x=>x===1).length, b=live.filter(x=>x===-1).length;
+      const fx=P.fx||{}, prev=fx.live;
+      if (prev){ live.forEach((z,k)=>{ if (z!==prev[k]){ if (z===1) flash("me",(k+1)+"번 구역 선점 · 잠정"); else if (z===-1) flash("him",f.n+jo(f.n,"이","가")+" "+(k+1)+"번 구역을 가져갔다"); } });
+        if (a>=5&&!fx.five){ fx.five=true; flash("key","다섯째 구역. 다 맞게 끝내면 이긴다"); } }
+      if (prev) fx.chg=live.map((z,k)=>z!==prev[k]&&z!==0?t:(fx.chg?fx.chg[k]:-9));
+      fx.live=live.slice();
       const nx=P.plan.boxAt.map((tt,k)=>[tt,k]).filter(x=>x[0]>t&&live[x[1]]===0).sort((p,q)=>p[0]-q[0])[0];
       const g=live.map((z,k)=>{ let lab="", c=z===1?"me":z===-1?"him":"";
         if (!z && rv===2) lab=fmt(P.plan.boxAt[k]-t).slice(1); if (!z && rv===1 && nx && nx[1]===k){ lab=fmt(nx[0]-t).slice(1); c="nx"; }
-        return '<span class="'+c+'">'+lab+'</span>'; }).join("");
-      h='<div class="zmap"><div class="g">'+g+'</div><div class="t">나 <b>'+a+'</b> · 그 <b>'+b+'</b><br>'+(a>=5?"다섯을 쥐었다. 다 맞게 끝내야 인정된다.":"다섯 구역을 먼저 채워라. 흰 칸은 내가 먼저 채운 구역(맞았는지는 끝나야 안다).")+'</div></div>';
+        return '<span class="'+c+(fx.chg&&t-fx.chg[k]<1.2?' claim':'')+'">'+lab+'</span>'; }).join("");
+      const tie=a===b&&a>=3?' <em>'+a+' 대 '+b+'</em>':'';
+      h='<div class="zmap"><div class="g">'+g+'</div><div class="t">나 <b>'+a+'</b> · 그 <b>'+b+'</b>'+tie+'<br>'+(fx.until>t?'<b class="fxm">'+fx.msg+'</b>':a>=5?"다섯을 쥐었다. 다 맞게 끝내야 확정.":"흰 칸은 먼저 채운 구역. 끝까지 맞아야 확정.")+'</div></div>';
       if (P.lost==="submit") h+='<div class="msg">이 비무는 졌다. 판은 끝까지 풀 수 있다.</div>';
       draw();
     }
@@ -149,6 +169,15 @@ var PLAY=(function(){
     veil('<h2>판을 접을까</h2><p>지금 그만두면 이 판은 기록에 남지 않고 내공도 오르지 않는다.</p>',[{t:"계속 푼다",main:1,f:()=>begin()},{t:"그만둔다",f:go}]);
   }
   function stalls(log){ let last=0,n=0; for (const e of log){ if (e.a!=="p") continue; if (e.t-last>20) n++; last=e.t; } return n; }
+  /* 복기 후보: 이 판에서 가장 오래 막혔던 국면 하나 (조건은 REVIEW.find) */
+  function reviewOf(){
+    try{
+      const c=REVIEW.find(P.puz,P.sol,P.log)[0]; if (!c) return null;
+      const foe=P.foe?WORLD.FOES[P.foe]:{n:"사부",tempo:[1,1,1],pace:.8,sel:"plain"};
+      const pl=P.plan||RIVAL.plan(P.puz,foe,P.par), emp=P.puz.filter(v=>!v).length;
+      return {id:REVIEW.idOf(c.g),puz:P.puz.join(""),g:c.g.join(""),at:Math.round(c.at),gap:Math.round(c.gap),foe:P.foe||null,who:foe.n,mode:P.mode,rsec:RIVAL.stepSec(c.g,foe,pl,emp),when:P.when,tries:0,best:null,cleared:0};
+    }catch(e){ return null; }
+  }
   function finish(){
     pause(); P.over=true; STORE.clearGame();
     const t=P.log[P.log.length-1].t;
@@ -156,6 +185,7 @@ var PLAY=(function(){
     const v=P.mode==="solo"?{win:null}:VERDICT.judge(P.mode,P.puz,P.sol,P.log,P.plan,P.opt);
     const r=VERDICT.replay(P.puz,P.sol,P.log);
     const g={mode:P.mode,foe:P.foe,sc,v,sec:t,stalls:stalls(P.log),slips:r.slips.length,subs:r.subs.length,today:UI.today(),when:P.when};
+    g.review=reviewOf();
     const res=GROW.game(st.S,g); const before=st.S; st.set(res.S);
     RESULT.show(Object.assign({P,before,ev:res.ev},g));
   }

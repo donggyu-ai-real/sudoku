@@ -34,24 +34,24 @@ var RESULT=(function(){
       return {h:"구역 "+n+"곳에 그쳤다",p:"다섯이 필요했다."+(lost.length?" 아깝게 놓친 곳: "+lost.join(", ")+".":"")+" 그는 아래 줄부터 노린다.",x:grid};
     }
   }
+  /* 얻은 것: 차림 카드는 크게, 나머지는 한 줄씩 짧게 */
   function gainsHtml(R){
-    const out=[];
+    const gifts=[], lines=[];
     for (const e of R.ev){
-      if (e.k==="ng") out.push(['내공','<b>내공 +'+e.n+'년</b><p>'+e.why+' · 지금 '+WORLD.ngTxt(st.S.ng)+'</p>']);
-      if (e.k==="rank") out.push(['경지','<b>'+WORLD.RANKS[e.r].n+'의 경지에 올랐다</b><p>행장에서 경지별 차림을 볼 수 있다.</p>']);
-      if (e.k==="item"||e.k==="rank"&&ROBES.find('rank'+e.r)) {
-        const k=e.k==="rank"?'rank'+e.r:e.id, skin=ROBES.find(k)
-        if(skin)out.push(['차림','<div class="gift"><img alt="" data-skin="'+k+'"><div><b>'+skin.name+'</b><p>'+skin.from+(WORLD.ITEMS[k]?' · '+WORLD.ITEMS[k].n:'')+'</p><button class="lnk" data-wear="'+k+'">지금 입기</button></div></div>'])
-        else out.push(['장식','<b>'+WORLD.ITEMS[k].n+'</b><p>'+e.why+'</p><button class="lnk" data-wear="'+k+'">명패에 달기</button>'])
+      if (e.k==="ng") lines.push('내공 +'+e.n+'년');
+      if (e.k==="item"||e.k==="rank"&&ROBES.find('rank'+e.r)){
+        const k=e.k==="rank"?'rank'+e.r:e.id, skin=ROBES.find(k);
+        if (skin) gifts.push('<div class="gift"><img alt="" data-skin="'+k+'"><div><b>'+skin.name+'</b><p>'+skin.from+'</p><button class="lnk" data-wear="'+k+'">지금 입기</button></div></div>');
+        else lines.push(WORLD.ITEMS[k].n+' <button class="lnk" data-wear="'+k+'">명패에 달기</button>');
       }
-      if (e.k==="goal") out.push(['문파','<b>'+WORLD.SCHOOLS[e.school].n+' 실전 목표 '+e.n+'판째</b><p>'+WORLD.SCHOOLS[e.school].goal.n+'</p>']);
-      if (e.k==="perfect") out.push(['완승','<b>'+WORLD.FOES[e.foe].n+'에게 첫 완승</b><p>틀린 숫자를 한 번도 놓지 않았다. 기록에 완승으로 남는다.</p>']);
-      if (e.k==="firstS") out.push(['숙달','<b>'+WORLD.FOES[e.foe].n+' S 승리</b><p>나루터 숙달 '+GROW.mastery(st.S)+'/3. 이 기록은 지워지지 않는다.</p>']);
-      if (e.k==="dan") out.push(['단','<b>'+WORLD.SCHOOLS[e.school].n+' '+e.dan+'단</b><p>'+WORLD.SCHOOLS[e.school].line+'</p>']);
-      if (e.k==="bossOpen") out.push(['길','<b>나루의 주인이 상대해 준다</b><p>선착장으로 가면 구역전을 청할 수 있다.</p>']);
-      if (e.k==="conq") out.push(['정복','<b>나루터 객잔 정복</b><p>배가 뜬다. 강 건너 갈림길로 간다.</p>']);
+      if (e.k==="rank") lines.push('<b>'+WORLD.RANKS[e.r].n+'</b>의 경지');
+      if (e.k==="dan") lines.push('<b>'+WORLD.SCHOOLS[e.school].n+' '+e.dan+'단</b>');
+      if (e.k==="perfect") lines.push('<b>첫 완승</b> · 한 번도 틀리지 않았다');
+      if (e.k==="firstS") lines.push('나루터 숙달 '+GROW.mastery(st.S)+'/3');
+      if (e.k==="bossOpen") lines.push('<b>나루의 주인</b>이 상대해 준다');
+      if (e.k==="conq") lines.push('<b>나루터 객잔 정복</b>');
     }
-    return out.map(x=>'<div class="gain"><span class="mk">'+x[0].slice(0,2)+'</span><div>'+x[1]+'</div></div>').join("");
+    return {gifts:gifts.join(""),lines:lines.length?'<ul class="glines">'+lines.map(x=>'<li>'+x+'</li>').join("")+'</ul>':""};
   }
   /* 현재 문파 목표 한 줄: 비무 승패·점수와 따로 보여준다 */
   function schoolGoal(R){
@@ -65,45 +65,47 @@ var RESULT=(function(){
     else why=hit?"한 번도 고치지 않고 끝냈다":(R.subs?"제출 오답 "+R.subs+"회":"직접 고친 오답 "+R.slips+"회");
     return '<div class="sgoal'+(hit?' hit':'')+'"><b>'+sc.n+' 실전 목표 · '+sc.goal.n+'</b><span>'+why+'</span><small>'+(hit?'달성 · ':'')+'다음 단까지 '+Math.min(my.goal,need.goal)+'/'+need.goal+'</small></div>';
   }
+  function act(el,n,R){
+    const f=R.foe;
+    return ()=>{
+      if (n.k==="cross") return CONQ.conquer();
+      if (n.k==="foe") return PLACE.prep(n.foe);
+      if (n.k==="train") return TRAINUI.open();
+      if (n.k==="review") return TRAINUI.review((st.S.reviews||[]).find(x=>x.id===n.id));
+      if (n.k==="again") return f?PLACE.prep(f):PLACE.open("hall");
+      return REGION.render();
+    };
+  }
+  const attr=n=>n.k==="again"?" data-again":n.k==="cross"?" data-conq":n.k==="home"?" data-home2":n.k==="review"?" data-review":"";
   function show_(R){
     const f=R.foe?WORLD.FOES[R.foe]:null, v=R.v, w=f?v.win:null, W=why(R), sc=R.sc;
-    const conq=R.ev.some(e=>e.k==="conq");
     const say=f?'<p class="say">“'+esc(w?(v.perfect&&f.linePerfect?f.linePerfect:f.lineWin):f.lineLose)+'”</p>':'';
-    const off=R.mode==="zone"?'<i>참고 점수 · 공식 기록 아님</i>':'<i>공식 기록</i>';
-    const nextBtn=conq?'<button class="act main" data-conq>강을 건넌다</button>':
-      f?'<button class="act'+(w?"":" main")+'" data-again>'+(w?"새 판으로 한 번 더":"다시 겨룬다 · 새 판")+'</button>':'<button class="act" data-again>한 판 더</button>';
-    show("res",'<div class="wrap2"><div><div class="vs '+(f?(w?"win":"lose"):"")+'"><canvas class="l"></canvas>'+(f?'<canvas class="r"></canvas>':'')+'<div class="st">'+(f?(w?seal(f.boss?"정복":v.perfect?"완승":"격파","big"):seal("패","big dim")):seal(sc.grade,"big"))+'</div></div></div>'+
-      '<div class="pad"><h1>'+esc(W.h)+'</h1><p class="why">'+W.p+'</p>'+say+(W.x||"")+
-      '<div class="score"><div class="tot"><b>'+sc.total+'</b><span>'+sc.grade+'</span>'+off+'</div><div class="parts"><span>시간 <b>'+sc.time+'</b>/40</span><span>정확도 <b>'+sc.acc+'</b>/30</span><span>혼자 힘 <b>'+sc.ind+'</b>/30</span></div>'+
-      '<small>'+(R.P.rev?"제출 때 찾아낸 오답 "+R.P.rev+"개 −"+R.P.rev*8+". ":"")+(R.slips&&R.P.rev<R.slips?"스스로 고친 숫자 "+(R.slips-R.P.rev)+"개는 감점 없음. ":"")+'시간 40점 · 정확도 30점 · 혼자 힘 30점 기준.</small></div>'+
-      (f?PLACE.story(R.foe):"")+
-      schoolGoal(R)+'<div class="gains">'+gainsHtml(R)+'</div></div></div>'+
-      '<div class="btns">'+nextBtn+'<button class="act" data-home>나루터 객잔으로</button></div>',el=>{
+    const off=R.mode==="zone"?'연습 기록':'공식 기록';
+    const nx=GROW.nextAfter(st.S,R,R.ev), G=gainsHtml(R);
+    const tag=f?(w?(f.boss?"정복":v.perfect?"완승":"승리"):"패배"):"완주";
+    const detail='<details class="more"><summary>점수 '+sc.total+' '+sc.grade+' · '+off+(f?' · 상대와 비교':'')+'</summary>'+say+(W.x||"")+
+      '<div class="score"><div class="parts"><span>시간 <b>'+sc.time+'</b>/40</span><span>정확도 <b>'+sc.acc+'</b>/30</span><span>혼자 힘 <b>'+sc.ind+'</b>/30</span></div>'+
+      '<small>'+(R.P.rev?"제출 때 찾아낸 오답 "+R.P.rev+"개 −"+R.P.rev*8+". ":"")+(R.slips&&R.P.rev<R.slips?"스스로 고친 숫자 "+(R.slips-R.P.rev)+"개는 감점 없음.":"")+'</small></div>'+(f?PLACE.story(R.foe):"")+'</details>';
+    show("res",'<div class="rtop pad"><button class="back" data-home>나루터 객잔</button></div><div class="wrap2"><div><div class="vs '+(f?(w?"win":"lose"):"solo")+'"><canvas class="l"></canvas>'+(f?'<canvas class="r"></canvas>':'')+'<div class="st">'+(f?(w?seal(f.boss?"정복":v.perfect?"완승":"격파","big"):seal("패","big dim")):seal(sc.grade,"big"))+'</div></div></div>'+
+      '<div class="pad"><div class="verdict '+(f?(w?"win":"lose"):"solo")+'"><span class="vtag">'+tag+'</span><span class="vsc">'+sc.total+' '+sc.grade+'</span></div><h1>'+esc(W.h)+'</h1><p class="why">'+W.p+'</p>'+
+      (G.gifts?'<div class="rewards">'+G.gifts+'</div>':'')+G.lines+schoolGoal(R)+detail+'</div></div>'+
+      '<div class="btns"><button class="act main" data-n1'+attr(nx.main)+'>'+nx.main.t+'</button><button class="act" data-n2'+attr(nx.sub)+'>'+nx.sub.t+'</button></div>',el=>{
       const vs=el.querySelector(".vs"); vs.dataset.style=st.S.school||"jeong";
       portrait(el.querySelector("canvas.l"),look(),{full:1,bg0:w===false?"#16171b":"#22232a",bg1:"#0e0f12",rim:w===false?"#5d5a54":"#b8ad98",who:"me",pose:w===false?"lose":"win"});
       if (f) portrait(el.querySelector("canvas.r"),f.look,{full:1,flip:1,stage:2,bg0:w?"#1a1416":"#2a1a1b",bg1:"#0e0f12",rim:w?"#4e4643":"#9a5d52",who:R.foe,pose:w?"lose":"win"});
       setTimeout(()=>vs.classList.add("on"),350);
       el.querySelector("[data-home]").onclick=REGION.render;
-      const ag=el.querySelector("[data-again]"); if (ag) ag.onclick=()=>f?PLACE.prep(R.foe):PLACE.open("hall");
-      const cq=el.querySelector("[data-conq]"); if (cq) cq.onclick=()=>CONQ.conquer();
-      const gifts=el.querySelectorAll(".gain:has(.gift)")
-      if(gifts.length){
-        const strip=document.createElement("div");strip.className="rewards"
-        el.querySelector(".why").after(strip)
-        gifts.forEach(x=>strip.appendChild(x))
-      }
-      ROBES.load(el)
+      el.querySelector("[data-n1]").onclick=act(el,nx.main,R);
+      el.querySelector("[data-n2]").onclick=act(el,nx.sub,R);
+      ROBES.load(el);
       el.querySelectorAll("[data-wear]").forEach(b=>b.onclick=()=>{
-        const id=b.dataset.wear, skin=ROBES.find(id)
-        st.set(skin?ROBES.wear(st.S,id):GROW.equip(st.S,id))
-        el.querySelectorAll("[data-wear]").forEach(t=>{
-          const outfit=ROBES.find(t.dataset.wear)
-          t.disabled=t.dataset.wear===(outfit?ROBES.current(st.S):st.S.eq.belt)
-          t.textContent=t.disabled?"착용 중":outfit?"지금 입기":"명패에 달기"
-        })
-        portrait(el.querySelector("canvas.l"),look(),{full:1,who:"me",pose:"win"})
-        UI.toast((skin?skin.name:WORLD.ITEMS[id].n)+" · 착용 중")
-      })
+        const id=b.dataset.wear, skin=ROBES.find(id);
+        st.set(skin?ROBES.wear(st.S,id):GROW.equip(st.S,id));
+        el.querySelectorAll("[data-wear]").forEach(t=>{ const o=ROBES.find(t.dataset.wear); t.disabled=t.dataset.wear===(o?ROBES.current(st.S):st.S.eq.belt); t.textContent=t.disabled?"착용 중":o?"지금 입기":"명패에 달기"; });
+        portrait(el.querySelector("canvas.l"),look(),{full:1,who:"me",pose:"win"});
+        UI.toast((skin?skin.name:WORLD.ITEMS[id].n)+" · 착용 중");
+      });
+      if (window.MOMENT) MOMENT.after(R,el);
     });
   }
   return {show:show_};
