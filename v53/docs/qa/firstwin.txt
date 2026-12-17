@@ -1,0 +1,2 @@
+390 unlock -> equip -> map -> reload passed
+1280 unlock -> equip -> map -> reload passed
