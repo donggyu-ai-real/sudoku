@@ -1,4 +1,6 @@
-# 강호록 · 나루터 객잔 / v52
+# 강호록 · 나루터 객잔 / v52.1
+
+v52.1: 같은 판 반복 내공 수정, 경기 분석(MATCH)·결정적 사건, 완승 안내. 검사 docs/QA-v52.1.md. v53 준비 문서 docs/DESIGN-v53.md · GAMEPLAY-DATA-v53.md · ANIMATION-SPEC-v53.md · ART-REQUESTS-v53.md.
 
 v51.1을 바탕으로 한 v52. 설계·구현 결과 docs/V52-CONTENT.md, 검사 docs/QA-v52.md, 원화 경로 docs/ART-REQUESTS-v52.md.
 
@@ -23,6 +25,9 @@ python3 qa.py
 python3 tests/local.py
 python3 tests/review.py
 node tests/v52.mjs
+node tests/v521.mjs          # v52.1 보상·경기 분석·완승
+python3 tests/v521.py        # v52.1 화면
+python3 tests/avatar_fallback.py
 python3 tests/deep.py
 python3 tests/visit.py
 python3 tests/ghost.py
