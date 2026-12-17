@@ -645,6 +645,16 @@ img.tmp{opacity:.6;filter:sepia(.4)}
 .pmiss{color:var(--soft)}.pmiss span{color:var(--soft);border-color:#3a3833}
 .key3 .perf b{color:var(--soft);font-size:13px}
 
+/* v53 비무 연출 (src/ui/95-duelfx.js). GPT 시안 naru53.css를 바탕으로 고침 */
+.play .duel{position:relative}
+.n53-line{position:absolute;pointer-events:none;bottom:0;left:6%;width:88%;height:2px;background:linear-gradient(90deg,transparent,#b24f38 25%,#e9cf9f,#982f28 76%,transparent);animation:cut53 .73s both}
+@keyframes cut53{0%{transform:scaleX(.02);opacity:0}30%{opacity:.9;transform:scaleX(1)}100%{opacity:0}}
+.res .keyev{padding:8px 10px;border-left:2px solid #b5634a;background:linear-gradient(90deg,#47252055,transparent)}
+.res.n53-prize .rewards,.res.n53-prize .glines{background:linear-gradient(110deg,#42322566,transparent 80%);border-top:1px solid #685138;padding:10px}
+.res .vs.n53-skip .st{transition:none}
+.res .vs.n53-skip .st:before{display:none}
+@media(prefers-reduced-motion:reduce){.n53-line{display:none}}
+
 </style>
 </head>
 <body>
@@ -2886,7 +2896,9 @@ var ART=(function(){
     const tok=cv._tok=++tokN, pose=o.pose||"idle";
     const skin=o.who==='me'?ROBES.current(UI.st.S):'base'
     const file=skin!=='base'?ROBES.find(skin).file:fill(M.fig.file,{who:o.who,pose})
-    const base=img(file).then(pic=>pic||img(fill(M.fig.file,{who:o.who,pose:"idle"})))
+    // 승·패 전용 자세가 없어 다른 그림으로 대신할 때만 명암·기울임으로 승패를 나타낸다 (차림 그림은 자세가 하나뿐이라 늘 대신)
+    let fell=skin!=="base"&&(pose==="win"||pose==="lose");
+    const base=img(file).then(pic=>pic||(fell=pose==="win"||pose==="lose",img(fill(M.fig.file,{who:o.who,pose:"idle"}))))
     cv.dataset.pose=pose;cv.dataset.skinId=skin
     const wear=[]
     Promise.all([base,...wear]).then(([b,...ws])=>{
@@ -2897,9 +2909,9 @@ var ART=(function(){
       g.fillStyle=gr; if (!o.clear) g.fillRect(0,0,W,H); else g.clearRect(0,0,W,H);
       const s=Math.min(W/b.naturalWidth, H*.98/(b.naturalHeight*M.fig.foot[1])), w=b.naturalWidth*s, h=b.naturalHeight*s;
       const fx=W*.5, fy=H*.958;
-      g.save(); g.translate(fx,fy); if (o.flip) g.scale(-1,1); if(pose==="lose"){g.rotate(.065);g.filter="grayscale(80%) brightness(.73)"} if(pose==="win")g.filter="brightness(1.15)";
+      g.save(); g.translate(fx,fy); if (o.flip) g.scale(-1,1); if(fell&&pose==="lose"){g.rotate(.065);g.filter="grayscale(80%) brightness(.73)"} if(fell&&pose==="win")g.filter="brightness(1.15)";
       [b,...ws].forEach(im=>{ if (im) g.drawImage(im,-w*M.fig.foot[0],-h*M.fig.foot[1],w,h); });
-      g.restore(); cv.dataset.art="1"; used.add(o.who+"-"+pose);
+      g.restore(); cv.dataset.art="1"; cv.dataset.fell=fell?"1":""; used.add(o.who+"-"+pose+(fell?"~idle":""));
     });
   }
   /* 실전 머리줄의 작은 초상: 전신 원화의 머리·어깨만 잘라 그린다. 원화가 없으면 코드 인물 */
@@ -2912,18 +2924,17 @@ var ART=(function(){
     if (!cv) return;
     const gh0=who==="ghost", w0=gh0?"me":who;
     if (w0!=="me"){
-      INK.portrait(cv,BOUT.who(w0).look,{clear:1,flip:true}); // 그림을 찾는 동안 빈 칸이 되지 않게
+      if (!cv.dataset.art) INK.portrait(cv,BOUT.who(w0).look,{clear:1,flip:true}); // 처음 그릴 때만: 그림을 찾는 동안 빈 칸이 되지 않게 (표정 교체 땐 이전 얼굴을 그대로 둔다)
       const tries=(mood&&MOODS.indexOf(mood)>=0?["fig/"+w0+"-av-"+mood+".webp"]:[]).concat(["fig/"+w0+"-av.webp"]);
-      const pick=i=>i>=tries.length?Promise.resolve(null):img(tries[i]).then(b=>b||pick(i+1));
+      let got=null; const pick=i=>i>=tries.length?Promise.resolve(null):img(tries[i]).then(b=>b?(got=tries[i],b):pick(i+1));
       const tok=cv._avt=(cv._avt|0)+1;
       return pick(0).then(b=>{ if (cv._avt!==tok) return;
         if (!b) return avatarCrop(cv,who);
-        INK.portrait(cv,BOUT.who(w0).look,{clear:1,flip:true});
         const r=cv.getBoundingClientRect(), D=Math.min(2,devicePixelRatio||1), W=r.width||36, H=r.height||36;
         cv.width=W*D; cv.height=H*D; const g=cv.getContext("2d"); g.setTransform(D,0,0,D,0,0);
         const s=Math.max(W/b.naturalWidth,H/b.naturalHeight), w=b.naturalWidth*s, h=b.naturalHeight*s;
         g.drawImage(b,(W-w)/2,0,w,h); // 전용 초상은 상대가 왼쪽(나)을 보게 그려 받는다 → 뒤집지 않음
-        cv.dataset.art="2"; cv.dataset.mood=mood||"base"; used.add("av-"+w0+(mood?"-"+mood:""));
+        const shown=/-av-([a-z]+)\.webp$/.exec(got); cv.dataset.art="2"; cv.dataset.mood=shown?shown[1]:"base"; used.add(got);
       });
     }
     return avatarCrop(cv,who);
@@ -3627,19 +3638,19 @@ var PLAY=(function(){
         const myAt=VERDICT.replay(P.puz,null,P.log).markAt[0];
         const st=myAt!==null&&myAt<hisAt?1:(t>=hisAt?-1:0);
         if (st===-1 && !P.lost) P.lost="mid";
-        if (fx0.mid!==undefined && st!==fx0.mid){ emit("mid",{who:st===1?"me":"him"}); if (st===1) flash("me","처음 3분의 1에 먼저 닿았다"); if (st===-1) flash("him",f.n+jo(f.n,"이","가")+" 3분의 1에 먼저 닿았다"); }
+        if (fx0.mid!==undefined && st!==fx0.mid){ emit("mid",{who:st===1?"me":"him"}); if (st===1) flash("me","처음 3분의 1에 먼저 닿았다"); if (st===-1) flash("him",jo(f.n,"이","가")+" 3분의 1에 먼저 닿았다"); }
         fx0.mid=st;
         h+='<div class="midl">3분의 1 지점 · '+(st===1?'<b>먼저 닿았다</b>':st===-1?'<b class="him">그가 먼저 닿았다</b>':'나 '+Math.min(mine,km)+'/'+km+' · 그 '+Math.min(n,kh)+'/'+kh)+'</div>'; }
       const lead=mine>n?1:mine<n?-1:0, fx=P.fx||{};
       if (fx.lead!=null && lead!==fx.lead) emit("lead",{to:lead===1?"me":lead===-1?"him":"tie",me:mine,him:n,lost:!!P.lost});
-      if (fx.lead!=null && lead!==fx.lead && !P.lost){ if (lead===1&&fx.lead<=0) flash("me","앞질렀다"); else if (lead===-1&&fx.lead>=0) flash("him",f.n+jo(f.n,"이","가")+" 앞질렀다"); }
+      if (fx.lead!=null && lead!==fx.lead && !P.lost){ if (lead===1&&fx.lead<=0) flash("me","앞질렀다"); else if (lead===-1&&fx.lead>=0) flash("him",jo(f.n,"이","가")+" 앞질렀다"); }
       fx.lead=lead;
       const last=Math.min(emp-mine,emp-n);
       if (last<=10 && !fx.l10){ fx.l10=true; emit("last10",{me:emp-mine,him:emp-n}); } document.querySelectorAll(".duel").forEach(d=>d.classList.toggle("tense",last<=5&&!P.lost));
-      if (t>=P.plan.end && !fx.ended){ fx.ended=true; emit("hisEnd",{me:mine}); flash("him",f.n+jo(f.n,"이","가")+" 먼저 검을 거뒀다"); }
+      if (t>=P.plan.end && !fx.ended){ fx.ended=true; emit("hisEnd",{me:mine}); flash("him",jo(f.n,"이","가")+" 먼저 검을 거뒀다"); }
       let m;
       if (fx.until>t) m='<b>'+fx.msg+'</b>'+(last<=5&&!P.lost?' · 마지막 '+last+'칸':'');
-      else if (t>=P.plan.end){ if (!P.lost) P.lost="slow"; m='<b>'+f.n+'</b>'+jo(f.n,"이","가")+' 먼저 검을 거뒀다. 판은 끝까지 풀 수 있다.'; }
+      else if (t>=P.plan.end){ if (!P.lost) P.lost="slow"; m='<b>'+f.n+'</b>'+jo(f.n,"이","가").slice(f.n.length)+' 먼저 검을 거뒀다. 판은 끝까지 풀 수 있다.'; }
       else if (P.lost==="submit"||P.lost==="mid") m="이 비무는 졌다. 판은 끝까지 풀 수 있다.";
       else m=mine>n?"앞서고 있다. 채운 칸 수일 뿐, 맞았는지는 끝나야 안다.":mine===n?"나란히 가고 있다.":(n-mine)+"칸 뒤져 있다. "+(P.foe==="oneArm"&&!P.tier&&n/emp<.6?"그는 후반에 느려진다.":"");
       h+='<div class="msg">'+m+'</div>';
@@ -3657,7 +3668,7 @@ var PLAY=(function(){
       if (prev){ live.forEach((z,k)=>{ if (z!==prev[k]) emit("zone",{box:k,to:z===1?"me":z===-1?"him":"none",me:a,him:b}); });
         if (a===4&&b===4&&!fx.t44){ fx.t44=true; emit("tie44"); }
         if (a>=5&&!fx.five) emit("five"); }
-      if (prev){ live.forEach((z,k)=>{ if (z!==prev[k]){ if (z===1) flash("me",(k+1)+"번 구역 선점 · 잠정"); else if (z===-1) flash("him",f.n+jo(f.n,"이","가")+" "+(k+1)+"번 구역을 가져갔다"); } });
+      if (prev){ live.forEach((z,k)=>{ if (z!==prev[k]){ if (z===1) flash("me",(k+1)+"번 구역 선점 · 잠정"); else if (z===-1) flash("him",jo(f.n,"이","가")+" "+(k+1)+"번 구역을 가져갔다"); } });
         if (a>=5&&!fx.five){ fx.five=true; flash("key","다섯째 구역. 다 맞게 끝내면 이긴다"); } }
       if (prev) fx.chg=live.map((z,k)=>z!==prev[k]&&z!==0?t:(fx.chg?fx.chg[k]:-9));
       fx.live=live.slice();
@@ -3733,7 +3744,7 @@ var RESULT=(function(){
     if (R.mode==="race"){
       const m=v.rival.marks, me=v.r.markAt;
       const tbl='<div class="split"><span class="h"></span><span class="h">나</span><span class="h">'+f.n+'</span>'+["3분의 1","3분의 2","끝"].map((n,k)=>'<span class="h">'+n+'</span><span class="'+(me[k]!=null&&me[k]<m[k]?"lead":"lag")+'">'+(me[k]!=null?fmt(me[k]):"—")+'</span><span>'+fmt(m[k])+'</span>').join("")+'</div>';
-      if (v.win) return {h:jo(f.n,"을","를")+" 따라잡았다",p:fmt(R.sec)+"에 끝냈다. 그는 "+fmt(v.rival.end)+".",x:tbl};
+      if (v.win) return {h:jo(f.n,"을","를")+" 이겼다",p:fmt(R.sec)+"에 끝냈다. 그는 "+fmt(v.rival.end)+".",x:tbl};
       if (v.cause==="mid") return {h:"처음 3분의 1을 내줬다",p:"그가 "+fmt(v.mid.him)+"에 3분의 1에 닿았다. 너는 "+(v.mid.me!=null?fmt(v.mid.me):"—")+". 이 비무는 초반과 끝을 모두 앞서야 이긴다."+(R.sec<v.rival.end?" 끝은 네가 먼저였다.":""),x:tbl};
       if (v.cause==="submit") return {h:"제출한 답이 틀렸다",p:"틀린 칸이 있는 채로 판을 채웠다. 추월전은 틀린 칸 없이 먼저 끝내야 이긴다."+(R.sec?" 끝까지 풀어 "+fmt(R.sec)+"에 마쳤다.":""),x:tbl};
       const gap=R.sec-v.rival.end, k=[0,1,2].find(k=>me[k]!=null&&me[k]-m[k]>0)??2;
@@ -4395,6 +4406,94 @@ var BOOK=(function(){
   });
   // 자동 검증용. 화면 버튼은 실제로 누르고, 숫자 입력만 이 훅으로 빠르게 넣는다.
   boot();
+})();
+
+/* v53 비무 연출. GPT 시안 naru53.js를 바탕으로 고친 판 (고친 점과 이유: docs/QA-v53.md).
+   - 판정·점수·저장은 읽지도 쓰지도 않는다. 판 도중에는 'naru:duel' 사건(30-play.js)만 듣는다.
+   - 판(#board)·숫자판 위에는 아무것도 올리지 않는다. 머리줄(.duel)의 상대 초상과 가는 선 하나뿐이다.
+   - 상대 표정은 '지금 칸 수로 누가 앞서는가'를 따라가는 장식이다. 역전이 확정됐다는 뜻이 아니다. 문구는 쓰지 않는다.
+   - 머리줄 테두리 빛남은 기존 flash(.duel.fx-*)가 맡는다. 여기서 또 빛내면 두 번 번쩍인다.
+   - 움직임 줄이기: 선·등장 효과는 끄고, 표정 교체(그림 바꾸기)는 남긴다. */
+var DUELFX=(function(){
+  "use strict";
+  const app=document.getElementById("app"); if (!app || app.dataset.duelfx) return null;
+  app.dataset.duelfx="1";
+  const calm=matchMedia("(prefers-reduced-motion: reduce)"), still=()=>calm.matches;
+  const MOODY=["oneArm","blackHat","ferry","master"]; // 표정 원화가 있는 상대 (손님은 기본 초상만)
+  const HOLD=600;      // 같은 상태가 이만큼 이어져야 표정을 바꾼다 (엎치락뒤치락에 얼굴이 깜빡이지 않게)
+  const GAP=2600;      // 선 효과 최소 간격 (기존 flash 알림 길이와 같음)
+  let foe=null, mood="base", focus=false, want=null, tm=0, lastLine=-1e9, quiet=0, decision=null, unhook=null;
+  const anim=new Set();
+  function fx(el,frames,ms,delay){
+    if (!el || still() || !el.animate) return;
+    const a=el.animate(frames,{duration:ms,delay:delay||0,easing:"cubic-bezier(.22,.7,.25,1)",fill:"backwards"});
+    anim.add(a); a.onfinish=a.oncancel=()=>anim.delete(a);
+  }
+  function stop(){
+    anim.forEach(a=>a.cancel()); anim.clear(); clearTimeout(tm); want=null;
+    app.querySelectorAll(".n53-line").forEach(n=>n.remove());
+    if (unhook){ unhook(); unhook=null; }
+  }
+  function setMood(m){
+    if (!foe || MOODY.indexOf(foe)<0) return;
+    if (focus && m!=="focus") return;            // 마지막 10칸·4 대 4 이후는 집중 얼굴로 고정
+    want=m; clearTimeout(tm);
+    const id=foe;
+    tm=setTimeout(()=>{
+      if (id!==foe || want!==m || mood===m) return;
+      mood=m; app.querySelectorAll(".duel canvas.av.him").forEach(c=>ART.avatar(c,id,m));
+    }, m==="focus"?0:HOLD);
+  }
+  function line(side){
+    if (still()) return;
+    const now=performance.now(); if (now<quiet || now-lastLine<GAP) return; lastLine=now;
+    app.querySelectorAll(".duel").forEach(bar=>{
+      if (!bar.offsetWidth) return;                // 모바일·PC 머리줄 중 보이는 것만
+      const i=document.createElement("i"); i.className="n53-line"; i.setAttribute("aria-hidden","true");
+      i.style.transformOrigin=side==="him"?"right":side==="me"?"left":"center";
+      bar.appendChild(i); i.addEventListener("animationend",()=>i.remove(),{once:true});
+    });
+  }
+  document.addEventListener("naru:duel",e=>{
+    const d=e.detail||{};
+    switch (d.k){
+      case "start": stop(); foe=d.foe||null; mood="base"; focus=false; decision=null;
+        if (MOODY.indexOf(foe)>=0) ["focus","ahead","behind"].forEach(m=>ART.img("fig/"+foe+"-av-"+m+".webp")); // 미리 받아 두어 교체 때 늦지 않게
+        // 이어 풀기: 이미 지나간 사건(마지막 10칸 등)이 다시 알려져도 선은 긋지 않고 얼굴만 맞춘다
+        if (d.resumed) quiet=performance.now()+1500; else { quiet=0; line(); } return;
+      case "decided": decision=d; clearTimeout(tm); return;
+      case "lead": if (d.to==="me") setMood("behind"); else if (d.to==="him") setMood("ahead"); return; // 동점은 그대로
+      case "mid": setMood(d.who==="me"?"behind":"ahead"); return;
+      case "hisEnd": setMood("ahead"); return;
+      case "zone": if (d.me!==d.him) setMood(d.him>d.me?"ahead":"behind"); return;
+      case "last10": case "tie44": focus=true; setMood("focus"); line(); return;
+      case "five": line("me"); return;
+    }
+  });
+  /* 결과 화면: 판정 → 상대 반응(인장) → 결정적 사건 → 보상. DOM은 처음부터 다 있고 보이는 시각만 늦춘다.
+     버튼(.btns)은 늦추지 않는다. 한 번 누르거나 키를 누르면 남은 연출을 끝낸다. */
+  function result(r){
+    const d=decision; decision=null;
+    if (d && (d.first || d.perfect)) r.classList.add("n53-prize");
+    // 성장의 순간(#moment)이 결과를 덮고 있으면 순서 연출은 하지 않는다 (가려진 채 지나가거나, 닫힌 뒤 다시 깜빡이지 않게)
+    if (still() || document.getElementById("moment")) return;
+    const vs=r.querySelector(".vs");
+    const reveal=(sel,t)=>r.querySelectorAll(sel).forEach((el,i)=>fx(el,[{opacity:0,translate:"0 7px"},{opacity:1,translate:"0 0"}],320,t+Math.min(i,3)*90));
+    fx(vs,[{opacity:.35},{opacity:1}],260);
+    reveal(".verdict",450); reveal(".pad > h1,.why",540); reveal(".keyev,.pmiss,.vstory",810); reveal(".rewards,.glines li,.sgoal",1080);
+    const skip=()=>{ anim.forEach(a=>a.finish()); if (vs) vs.classList.add("on","n53-skip"); if (unhook){ unhook(); unhook=null; } };
+    const kd=()=>skip();
+    r.addEventListener("pointerdown",skip,{once:true,passive:true});
+    document.addEventListener("keydown",kd,{once:true});
+    unhook=()=>{ r.removeEventListener("pointerdown",skip); document.removeEventListener("keydown",kd); };
+  }
+  new MutationObserver(()=>{
+    const r=app.querySelector(".scr.res");
+    if (r){ stop(); foe=null; result(r); return; }
+    if (!app.querySelector(".scr.play")){ stop(); foe=null; decision=null; }
+  }).observe(app,{childList:true});
+  calm.addEventListener && calm.addEventListener("change",()=>{ if (still()){ anim.forEach(a=>a.finish()); app.querySelectorAll(".n53-line").forEach(n=>n.remove()); } });
+  return {get mood(){ return mood; }, get foe(){ return foe; }, get active(){ return anim.size; }, get pending(){ return want; }, HOLD, GAP};
 })();
 
 </script>

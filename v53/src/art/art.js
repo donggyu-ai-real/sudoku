@@ -34,7 +34,9 @@ var ART=(function(){
     const tok=cv._tok=++tokN, pose=o.pose||"idle";
     const skin=o.who==='me'?ROBES.current(UI.st.S):'base'
     const file=skin!=='base'?ROBES.find(skin).file:fill(M.fig.file,{who:o.who,pose})
-    const base=img(file).then(pic=>pic||img(fill(M.fig.file,{who:o.who,pose:"idle"})))
+    // 승·패 전용 자세가 없어 다른 그림으로 대신할 때만 명암·기울임으로 승패를 나타낸다 (차림 그림은 자세가 하나뿐이라 늘 대신)
+    let fell=skin!=="base"&&(pose==="win"||pose==="lose");
+    const base=img(file).then(pic=>pic||(fell=pose==="win"||pose==="lose",img(fill(M.fig.file,{who:o.who,pose:"idle"}))))
     cv.dataset.pose=pose;cv.dataset.skinId=skin
     const wear=[]
     Promise.all([base,...wear]).then(([b,...ws])=>{
@@ -45,9 +47,9 @@ var ART=(function(){
       g.fillStyle=gr; if (!o.clear) g.fillRect(0,0,W,H); else g.clearRect(0,0,W,H);
       const s=Math.min(W/b.naturalWidth, H*.98/(b.naturalHeight*M.fig.foot[1])), w=b.naturalWidth*s, h=b.naturalHeight*s;
       const fx=W*.5, fy=H*.958;
-      g.save(); g.translate(fx,fy); if (o.flip) g.scale(-1,1); if(pose==="lose"){g.rotate(.065);g.filter="grayscale(80%) brightness(.73)"} if(pose==="win")g.filter="brightness(1.15)";
+      g.save(); g.translate(fx,fy); if (o.flip) g.scale(-1,1); if(fell&&pose==="lose"){g.rotate(.065);g.filter="grayscale(80%) brightness(.73)"} if(fell&&pose==="win")g.filter="brightness(1.15)";
       [b,...ws].forEach(im=>{ if (im) g.drawImage(im,-w*M.fig.foot[0],-h*M.fig.foot[1],w,h); });
-      g.restore(); cv.dataset.art="1"; used.add(o.who+"-"+pose);
+      g.restore(); cv.dataset.art="1"; cv.dataset.fell=fell?"1":""; used.add(o.who+"-"+pose+(fell?"~idle":""));
     });
   }
   /* 실전 머리줄의 작은 초상: 전신 원화의 머리·어깨만 잘라 그린다. 원화가 없으면 코드 인물 */
@@ -60,18 +62,17 @@ var ART=(function(){
     if (!cv) return;
     const gh0=who==="ghost", w0=gh0?"me":who;
     if (w0!=="me"){
-      INK.portrait(cv,BOUT.who(w0).look,{clear:1,flip:true}); // 그림을 찾는 동안 빈 칸이 되지 않게
+      if (!cv.dataset.art) INK.portrait(cv,BOUT.who(w0).look,{clear:1,flip:true}); // 처음 그릴 때만: 그림을 찾는 동안 빈 칸이 되지 않게 (표정 교체 땐 이전 얼굴을 그대로 둔다)
       const tries=(mood&&MOODS.indexOf(mood)>=0?["fig/"+w0+"-av-"+mood+".webp"]:[]).concat(["fig/"+w0+"-av.webp"]);
-      const pick=i=>i>=tries.length?Promise.resolve(null):img(tries[i]).then(b=>b||pick(i+1));
+      let got=null; const pick=i=>i>=tries.length?Promise.resolve(null):img(tries[i]).then(b=>b?(got=tries[i],b):pick(i+1));
       const tok=cv._avt=(cv._avt|0)+1;
       return pick(0).then(b=>{ if (cv._avt!==tok) return;
         if (!b) return avatarCrop(cv,who);
-        INK.portrait(cv,BOUT.who(w0).look,{clear:1,flip:true});
         const r=cv.getBoundingClientRect(), D=Math.min(2,devicePixelRatio||1), W=r.width||36, H=r.height||36;
         cv.width=W*D; cv.height=H*D; const g=cv.getContext("2d"); g.setTransform(D,0,0,D,0,0);
         const s=Math.max(W/b.naturalWidth,H/b.naturalHeight), w=b.naturalWidth*s, h=b.naturalHeight*s;
         g.drawImage(b,(W-w)/2,0,w,h); // 전용 초상은 상대가 왼쪽(나)을 보게 그려 받는다 → 뒤집지 않음
-        cv.dataset.art="2"; cv.dataset.mood=mood||"base"; used.add("av-"+w0+(mood?"-"+mood:""));
+        const shown=/-av-([a-z]+)\.webp$/.exec(got); cv.dataset.art="2"; cv.dataset.mood=shown?shown[1]:"base"; used.add(got);
       });
     }
     return avatarCrop(cv,who);

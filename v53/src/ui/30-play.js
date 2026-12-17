@@ -156,19 +156,19 @@ var PLAY=(function(){
         const myAt=VERDICT.replay(P.puz,null,P.log).markAt[0];
         const st=myAt!==null&&myAt<hisAt?1:(t>=hisAt?-1:0);
         if (st===-1 && !P.lost) P.lost="mid";
-        if (fx0.mid!==undefined && st!==fx0.mid){ emit("mid",{who:st===1?"me":"him"}); if (st===1) flash("me","처음 3분의 1에 먼저 닿았다"); if (st===-1) flash("him",f.n+jo(f.n,"이","가")+" 3분의 1에 먼저 닿았다"); }
+        if (fx0.mid!==undefined && st!==fx0.mid){ emit("mid",{who:st===1?"me":"him"}); if (st===1) flash("me","처음 3분의 1에 먼저 닿았다"); if (st===-1) flash("him",jo(f.n,"이","가")+" 3분의 1에 먼저 닿았다"); }
         fx0.mid=st;
         h+='<div class="midl">3분의 1 지점 · '+(st===1?'<b>먼저 닿았다</b>':st===-1?'<b class="him">그가 먼저 닿았다</b>':'나 '+Math.min(mine,km)+'/'+km+' · 그 '+Math.min(n,kh)+'/'+kh)+'</div>'; }
       const lead=mine>n?1:mine<n?-1:0, fx=P.fx||{};
       if (fx.lead!=null && lead!==fx.lead) emit("lead",{to:lead===1?"me":lead===-1?"him":"tie",me:mine,him:n,lost:!!P.lost});
-      if (fx.lead!=null && lead!==fx.lead && !P.lost){ if (lead===1&&fx.lead<=0) flash("me","앞질렀다"); else if (lead===-1&&fx.lead>=0) flash("him",f.n+jo(f.n,"이","가")+" 앞질렀다"); }
+      if (fx.lead!=null && lead!==fx.lead && !P.lost){ if (lead===1&&fx.lead<=0) flash("me","앞질렀다"); else if (lead===-1&&fx.lead>=0) flash("him",jo(f.n,"이","가")+" 앞질렀다"); }
       fx.lead=lead;
       const last=Math.min(emp-mine,emp-n);
       if (last<=10 && !fx.l10){ fx.l10=true; emit("last10",{me:emp-mine,him:emp-n}); } document.querySelectorAll(".duel").forEach(d=>d.classList.toggle("tense",last<=5&&!P.lost));
-      if (t>=P.plan.end && !fx.ended){ fx.ended=true; emit("hisEnd",{me:mine}); flash("him",f.n+jo(f.n,"이","가")+" 먼저 검을 거뒀다"); }
+      if (t>=P.plan.end && !fx.ended){ fx.ended=true; emit("hisEnd",{me:mine}); flash("him",jo(f.n,"이","가")+" 먼저 검을 거뒀다"); }
       let m;
       if (fx.until>t) m='<b>'+fx.msg+'</b>'+(last<=5&&!P.lost?' · 마지막 '+last+'칸':'');
-      else if (t>=P.plan.end){ if (!P.lost) P.lost="slow"; m='<b>'+f.n+'</b>'+jo(f.n,"이","가")+' 먼저 검을 거뒀다. 판은 끝까지 풀 수 있다.'; }
+      else if (t>=P.plan.end){ if (!P.lost) P.lost="slow"; m='<b>'+f.n+'</b>'+jo(f.n,"이","가").slice(f.n.length)+' 먼저 검을 거뒀다. 판은 끝까지 풀 수 있다.'; }
       else if (P.lost==="submit"||P.lost==="mid") m="이 비무는 졌다. 판은 끝까지 풀 수 있다.";
       else m=mine>n?"앞서고 있다. 채운 칸 수일 뿐, 맞았는지는 끝나야 안다.":mine===n?"나란히 가고 있다.":(n-mine)+"칸 뒤져 있다. "+(P.foe==="oneArm"&&!P.tier&&n/emp<.6?"그는 후반에 느려진다.":"");
       h+='<div class="msg">'+m+'</div>';
@@ -186,7 +186,7 @@ var PLAY=(function(){
       if (prev){ live.forEach((z,k)=>{ if (z!==prev[k]) emit("zone",{box:k,to:z===1?"me":z===-1?"him":"none",me:a,him:b}); });
         if (a===4&&b===4&&!fx.t44){ fx.t44=true; emit("tie44"); }
         if (a>=5&&!fx.five) emit("five"); }
-      if (prev){ live.forEach((z,k)=>{ if (z!==prev[k]){ if (z===1) flash("me",(k+1)+"번 구역 선점 · 잠정"); else if (z===-1) flash("him",f.n+jo(f.n,"이","가")+" "+(k+1)+"번 구역을 가져갔다"); } });
+      if (prev){ live.forEach((z,k)=>{ if (z!==prev[k]){ if (z===1) flash("me",(k+1)+"번 구역 선점 · 잠정"); else if (z===-1) flash("him",jo(f.n,"이","가")+" "+(k+1)+"번 구역을 가져갔다"); } });
         if (a>=5&&!fx.five){ fx.five=true; flash("key","다섯째 구역. 다 맞게 끝내면 이긴다"); } }
       if (prev) fx.chg=live.map((z,k)=>z!==prev[k]&&z!==0?t:(fx.chg?fx.chg[k]:-9));
       fx.live=live.slice();

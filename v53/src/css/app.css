@@ -632,3 +632,13 @@ img.tmp{opacity:.6;filter:sepia(.4)}
 .keyev span,.pmiss span{display:inline-block;font-size:11px;letter-spacing:.08em;color:var(--gold);border:1px solid #4a4030;padding:1px 6px;margin-right:8px;vertical-align:1px}
 .pmiss{color:var(--soft)}.pmiss span{color:var(--soft);border-color:#3a3833}
 .key3 .perf b{color:var(--soft);font-size:13px}
+
+/* v53 비무 연출 (src/ui/95-duelfx.js). GPT 시안 naru53.css를 바탕으로 고침 */
+.play .duel{position:relative}
+.n53-line{position:absolute;pointer-events:none;bottom:0;left:6%;width:88%;height:2px;background:linear-gradient(90deg,transparent,#b24f38 25%,#e9cf9f,#982f28 76%,transparent);animation:cut53 .73s both}
+@keyframes cut53{0%{transform:scaleX(.02);opacity:0}30%{opacity:.9;transform:scaleX(1)}100%{opacity:0}}
+.res .keyev{padding:8px 10px;border-left:2px solid #b5634a;background:linear-gradient(90deg,#47252055,transparent)}
+.res.n53-prize .rewards,.res.n53-prize .glines{background:linear-gradient(110deg,#42322566,transparent 80%);border-top:1px solid #685138;padding:10px}
+.res .vs.n53-skip .st{transition:none}
+.res .vs.n53-skip .st:before{display:none}
+@media(prefers-reduced-motion:reduce){.n53-line{display:none}}
