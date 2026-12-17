@@ -53,14 +53,16 @@ var ART=(function(){
   /* 실전 머리줄의 작은 초상: 전신 원화의 머리·어깨만 잘라 그린다. 원화가 없으면 코드 인물 */
   function avatar(cv,who){
     if (!cv) return;
-    const lk=who==="me"?UI.look():who==="master"?WORLD.MASTER.look:WORLD.FOES[who].look;
-    INK.portrait(cv,lk,{clear:1,flip:who!=="me"});
+    // 그림자(과거의 나)는 내 그림을 먹빛으로 흐리게. 손님·사부·상대는 BOUT.who 로 모습을 찾는다
+    const ghost=who==="ghost"; if (ghost) who="me"; cv.classList.toggle("ghost",ghost);
+    const lk=who==="me"?UI.look():BOUT.who(who).look;
+    INK.portrait(cv,lk,{clear:1,flip:who!=="me"||ghost});
     const file=who==="me"?ROBES.find(ROBES.current(UI.st.S)).file:fill(M.fig.file,{who,pose:"idle"});
     img(file).then(b=>{ if (!b) return;
       const r=cv.getBoundingClientRect(), D=Math.min(2,devicePixelRatio||1), W=r.width||36, H=r.height||36;
       cv.width=W*D; cv.height=H*D; const g=cv.getContext("2d"); g.setTransform(D,0,0,D,0,0);
       const iw=b.naturalWidth, ih=b.naturalHeight, sw=iw*.46, sx=(iw-sw)/2, sy=ih*.02;
-      g.save(); if (who!=="me"){ g.translate(W,0); g.scale(-1,1); } g.drawImage(b,sx,sy,sw,sw*H/W,0,0,W,H); g.restore();
+      g.save(); if (who!=="me"||ghost){ g.translate(W,0); g.scale(-1,1); } g.drawImage(b,sx,sy,sw,sw*H/W,0,0,W,H); g.restore();
       cv.dataset.art="1"; used.add("av-"+who);
     });
   }
@@ -96,7 +98,7 @@ var ART=(function(){
         img(src).then(b=>{
           // 인물 원화가 없으면 그 자리에 코드 인물을 세운다 (GPT 수정안 반영: 배경만 있어도 사람이 사라지지 않게)
           if (!b){ const cv=document.createElement("canvas"); cv.className="ink"; d.appendChild(cv);
-            const lk=who==="me"?UI.look():who==="master"?WORLD.MASTER.look:WORLD.FOES[who]?WORLD.FOES[who].look:{hat:"none",robe:"long"};
+            const lk=who==="me"?UI.look():BOUT.who(who).look;
             requestAnimationFrame(()=>INK.portrait(cv,lk,{clear:true,big:true,flip:who!=="me"})); used.add("cast-ink-"+who); return; }
           const lay=[b.src];
           const add=src=>{ const i=document.createElement("img"); i.src=src; i.alt=""; d.appendChild(i); };

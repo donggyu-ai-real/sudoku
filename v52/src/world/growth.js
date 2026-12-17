@@ -7,7 +7,7 @@ var GROW=(function(){
   function fresh(){
     return {v:2, ng:0, eq:Object.assign({},W.START), inv:Object.values(W.START), school:null,
       sch:{kwae:{dan:0,tr:0,goal:0},jeong:{dan:0,tr:0,goal:0},sim:{dan:0,tr:0,goal:0}},
-      foes:{}, unlock:{}, master:{met:0}, solo:{n:0,best:null,firstS:0}, conq:0, next:null, games:[], day:"", seen:{}, opt:{reveal:1,strict:true}};
+      foes:{}, unlock:{}, master:{met:0}, solo:{n:0,best:null,firstS:0}, conq:0, next:null, games:[], day:"", seen:{}, opt:{reveal:1,strict:true}, deep:{}};
   }
   // 저장본 검사: 빠진 칸은 채우고, 모르는 값은 버린다
   /* 영구 기록: hist(최근 12판)는 보여주기용. 성취는 foes[id]의 firstWin·firstS·perfect·best 와 S.unlock 에 따로 남는다. */
@@ -48,13 +48,24 @@ var GROW=(function(){
   }
   function addNg(S,n,ev,why){ const r0=rankOf(S.ng); S.ng+=n; ev.push({k:"ng",n,why}); const r1=rankOf(S.ng); if (r1>r0) ev.push({k:"rank",r:r1}); }
   /* 판 하나를 마쳤을 때. g={mode, foe, sc, v, sec, stalls, slips, subs, today, puzKey} */
+  /* v52 심화 비무: 단계는 순서대로 열린다. 열린 단계 = 깬 단계 + 1 (기본 상대를 이긴 뒤부터) */
+  const DEEP0={tier:0,tries:[0,0,0,0],wins:[0,0,0,0],best:[null,null,null,null],first:[null,null,null,null],title:0};
+  const deepSt=(S,id)=>{ S.deep=S.deep||{}; return S.deep[id]||(S.deep[id]=JSON.parse(JSON.stringify(DEEP0))); };
+  const deepOpen=(S,id)=>beaten(S,id)&&W.TIERS[id]?Math.min(3,((S.deep&&S.deep[id]&&S.deep[id].tier)|0)+1):0;
+  const DEEP_NG=[0,3,4,5];
   function game(S0,g){
     const S=JSON.parse(JSON.stringify(S0)), ev=[]; const open0=bossOpen(S);
-    const parts=[]; let n=1; parts.push("완주 1년");
-    const perf=Math.round(g.sc.total/50); if (perf){ n+=perf; parts.push("점수 "+perf+"년"); }
-    if (S.day!==g.today){ S.day=g.today; n+=2; parts.push("오늘 첫 판 2년"); }
+    const kind=g.kind||(g.foe?"foe":"solo"), ghost=kind==="ghost";
+    const parts=[]; let n=ghost?0:1; if (!ghost) parts.push("완주 1년");
+    const perf=ghost?0:Math.round(g.sc.total/50); if (perf){ n+=perf; parts.push("점수 "+perf+"년"); }
+    if (!ghost && S.day!==g.today){ S.day=g.today; n+=2; parts.push("오늘 첫 판 2년"); }
     let firstWin=false;
-    if (g.foe){
+    if (kind==="deep"){
+      const d=deepSt(S,g.foe), t=g.tier; d.tries[t]++;
+      if (g.v.win){ d.wins[t]++; if (d.best[t]==null||g.sc.total>d.best[t]) d.best[t]=g.sc.total;
+        if (d.first[t]==null){ d.first[t]=g.when||Date.now(); if (t>d.tier) d.tier=t; n+=DEEP_NG[t]; parts.push("심화 "+t+"단 첫 승리 "+DEEP_NG[t]+"년"); ev.push({k:"deepClear",foe:g.foe,tier:t});
+          if (t===3 && !d.title){ d.title=1; ev.push({k:"title",foe:g.foe,n:W.TITLES[g.foe]}); } } }
+    } else if (kind==="foe"){
       const f=foeSt(S,g.foe); f.met=1; f.tries++;
       f.hist.push({t:g.when||0,win:!!g.v.win,score:g.sc.total,grade:g.sc.grade,key:keyOf(g)}); if (f.hist.length>12) f.hist.shift();
       if (f.best==null||g.sc.total>f.best) f.best=g.sc.total;
@@ -62,18 +73,18 @@ var GROW=(function(){
         if (f.firstWin==null){ f.firstWin=t; firstWin=true; n+=3; parts.push("첫 승리 3년"); }
         if (g.sc.grade==="S" && f.firstS==null){ f.firstS=t; ev.push({k:"firstS",foe:g.foe}); }
         if (g.v.perfect && f.perfect==null){ f.perfect=t; ev.push({k:"perfect",foe:g.foe}); } }
-    } else {
+    } else if (kind==="solo"){
       S.solo.n++; if (S.solo.best===null||g.sc.total>S.solo.best) S.solo.best=g.sc.total;
     }
-    addNg(S,n,ev,parts.join(" · "));
+    if (n) addNg(S,n,ev,parts.join(" · "));
     if (firstWin){ const fo=W.FOES[g.foe]; ev.push({k:"firstWin",foe:g.foe}); give(S,fo.reward,ev,fo.n+" 첫 승리"); }
-    if (!g.foe && g.sc.grade==="S" && !S.solo.firstS){ S.solo.firstS=1; give(S,"h_black",ev,"객잔 마루 첫 S"); }
-    if (S.school && W.SCHOOLS[S.school].goal.test && W.SCHOOLS[S.school].goal.test(g.sc,{slips:g.slips,subs:g.subs,stalls:g.stalls})){ S.sch[S.school].goal++; ev.push({k:"goal",school:S.school,n:S.sch[S.school].goal}); }
+    if (kind==="solo" && g.sc.grade==="S" && !S.solo.firstS){ S.solo.firstS=1; give(S,"h_black",ev,"객잔 마루 첫 S"); }
+    if (!ghost && S.school && W.SCHOOLS[S.school].goal.test && W.SCHOOLS[S.school].goal.test(g.sc,{slips:g.slips,subs:g.subs,stalls:g.stalls})){ S.sch[S.school].goal++; ev.push({k:"goal",school:S.school,n:S.sch[S.school].goal}); }
     danCheck(S,ev);
     if (!open0 && bossOpen(S)) ev.push({k:"bossOpen"}); lockIn(S);
-    if (g.foe==="ferry" && g.v.win && !S.conq){ S.conq=1; ev.push({k:"conq"}); }
+    if (kind==="foe" && g.foe==="ferry" && g.v.win && !S.conq){ S.conq=1; ev.push({k:"conq"}); }
     if (g.review){ S.reviews=(S.reviews||[]).filter(x=>x.id!==g.review.id); S.reviews.unshift(g.review); S.reviews=S.reviews.slice(0,6); }
-    S.games.push({t:g.when||0,mode:g.mode,foe:g.foe||null,sec:g.sec,score:g.sc.total,grade:g.sc.grade,time:g.sc.time,acc:g.sc.acc,ind:g.sc.ind,win:g.foe?!!g.v.win:null,perfect:g.v&&g.v.perfect?1:0,cause:g.v?g.v.cause:null,key:keyOf(g),official:g.mode==="solo"||g.mode==="race"||g.mode==="clean"});
+    S.games.push({t:g.when||0,kind,tier:g.tier|0,vid:g.vid||null,mode:g.mode,foe:g.foe||null,sec:g.sec,score:g.sc.total,grade:g.sc.grade,time:g.sc.time,acc:g.sc.acc,ind:g.sc.ind,win:g.foe?!!g.v.win:null,perfect:g.v&&g.v.perfect?1:0,cause:g.v?g.v.cause:null,key:keyOf(g),official:(kind==="solo"||kind==="foe")&&(g.mode==="solo"||g.mode==="race"||g.mode==="clean")});
     if (S.games.length>80) S.games.shift();
     return {S,ev};
   }
@@ -106,6 +117,12 @@ var GROW=(function(){
     const has=k=>ev.some(e=>e.k===k), f=g.foe?W.FOES[g.foe]:null, win=g.v&&g.v.win;
     const again={k:"again",foe:g.foe,t:f?(win?"기록 경신 도전":"다시 겨룬다"):"한 판 더"};
     const home={k:"home",t:"나루터 객잔으로"};
+    if (g.kind==="deep"){
+      const ag={k:"again",foe:g.foe,tier:g.tier,t:win?"이 단계 기록 경신":"다시 겨룬다"};
+      if (win && g.tier<3 && deepOpen(S,g.foe)>g.tier) return {main:{k:"deep",foe:g.foe,tier:g.tier+1,t:"심화 "+(g.tier+1)+"단으로"},sub:ag};
+      if (!win && g.review) return {main:{k:"review",id:g.review.id,t:"놓친 한 수 다시 풀기"},sub:ag};
+      return {main:win?home:ag,sub:win?ag:home};
+    }
     if (has("conq")) return {main:{k:"cross",t:"강을 건넌다"},sub:home};
     if (has("bossOpen")) return {main:{k:"foe",foe:"ferry",t:"선착장의 나루의 주인에게"},sub:again};
     if (S.school){ const my=S.sch[S.school], need=W.DAN[my.dan+1];
@@ -145,5 +162,5 @@ var GROW=(function(){
     for (const id of order) if (!beaten(S,id)){ const f=W.FOES[id]; return {k:"foe",foe:id,t:W.REGIONS.naru.places.find(p=>p.id===f.place).n+"의 "+f.n+"에게 "+jo(f.kind,"을","를")+" 청한다",s:f.fact.split(".")[0]+".",place:f.place}; }
     return {k:"dan",t:W.SCHOOLS[S.school].n+" 2단에 오른다",s:"객잔 뒷방에서 남은 단 조건을 확인한다.",place:"back"};
   }
-  return {nextAfter,reviewDone,jo,mastery,anyDan2,lockIn,fresh,sane,rankOf,foeSt,beaten,seals,bossOpen,game,training,choose,equip,goal};
+  return {deepSt,deepOpen,DEEP_NG,nextAfter,reviewDone,jo,mastery,anyDan2,lockIn,fresh,sane,rankOf,foeSt,beaten,seals,bossOpen,game,training,choose,equip,goal};
 })();

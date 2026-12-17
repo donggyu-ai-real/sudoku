@@ -36,26 +36,41 @@ var PLACE=(function(){
     return '<div class="story"><dt>'+jo(f.n,"과","와")+'의 기록</dt><div class="ln">'+fs.hist.slice(-6).map(one).join(' <i>→</i> ')+'</div><div class="ln"><i>점수</i> '+fs.hist.slice(-6).map(h=>h.score).join(' <i>→</i> ')+'</div></div>';
   }
   /* 비무 준비: 누구와 · 어떻게 이기나 · 무엇을 얻나 · 시작. 나머지는 펼쳐 보기 */
-  function prep(id){
+  let lastTier={};
+  /* 준비 화면. tier: 0 기본, 1~3 심화 (기본 상대를 이긴 뒤, WORLD.DEEP_LIVE 에 있는 상대만) */
+  function prep(id,tier){
     const S=st.S, f=WORLD.FOES[id], fs=S.foes[id], first=!fs||!fs.met, tried=fs&&fs.tries;
-    const rw=GROW.beaten(S,id)?(f.mode==="clean"&&!(fs&&fs.perfect)?"완승 기록 도전":"기록 경신"):f.reward1;
-    const zoneOpt=f.mode==="zone"?'<dt>구역 정보 보기</dt><dd><div class="opt" data-o="reveal">'+["다 채운 뒤에만","다음 한 구역","전부"].map((t,k)=>'<button data-v="'+k+'" class="'+(S.opt.reveal===k?"on":"")+'">'+t+'</button>').join("")+'</div><small>많이 볼수록 어느 구역이 쉬운지 알게 된다.</small></dd>'+
+    const live=WORLD.DEEP_LIVE.indexOf(id)>=0&&WORLD.TIERS[id], open=live?GROW.deepOpen(S,id):0;
+    if (tier==null) tier=Math.min(lastTier[id]|0,open); lastTier[id]=tier;
+    const T=tier?WORLD.TIERS[id][tier]:null, D=S.deep&&S.deep[id];
+    const cleared=t=>!!(D&&D.first[t]);
+    const tiers=open?'<div class="tiers" role="tablist">'+[0,1,2,3].map(t=>{ const lock=t>open;
+        return '<button data-tier="'+t+'" role="tab" aria-selected="'+(t===tier)+'"'+(lock?' disabled':'')+'>'+(t?t+'단':'기본')+(t&&cleared(t)?SEAL.html(t,{small:1}):'')+(t&&!lock&&!cleared(t)?'<i>새</i>':'')+'</button>'; }).join('')+'</div>':'';
+    let rw;
+    if (T) rw=cleared(tier)?"기록 경신 (보상은 처음 한 번)":"낙관 · 내공 "+GROW.DEEP_NG[tier]+"년"+(tier===3?" · 칭호":"");
+    else rw=GROW.beaten(S,id)?(f.mode==="clean"&&!(fs&&fs.perfect)?"완승 기록 도전":"기록 경신"):f.reward1;
+    const hide=T&&T.hide;
+    const zoneOpt=f.mode==="zone"&&!hide?'<dt>구역 정보 보기</dt><dd><div class="opt" data-o="reveal">'+["다 채운 뒤에만","다음 한 구역","전부"].map((t,k)=>'<button data-v="'+k+'" class="'+(S.opt.reveal===k?"on":"")+'">'+t+'</button>').join("")+'</div><small>많이 볼수록 어느 구역이 쉬운지 알게 된다.</small></dd>'+
       '<dt>제출한 답이 틀렸을 때</dt><dd><div class="opt" data-o="strict"><button data-v="1" class="'+(S.opt.strict?"on":"")+'">그 자리에서 패배</button><button data-v="0" class="'+(!S.opt.strict?"on":"")+'">그 구역만 잃음</button></div></dd>':"";
+    const rec=T?'<dt>기록</dt><dd>심화 기록으로만 남는다(공식 기록 아님). '+(D&&D.tries[tier]?D.tries[tier]+"번 겨뤄 "+D.wins[tier]+"번 이김"+(D.best[tier]!=null?" · 최고 "+D.best[tier]+"점":""):"아직 겨루지 않았다")+'</dd>'
+      :'<dt>기록</dt><dd>'+(f.mode==="zone"?"연습 기록으로만 남는다(구역 정보를 미리 볼 수 있어서)":"점수는 공식 기록으로 남는다")+'</dd>';
     show("prep",'<div class="pad"><button class="back" data-back>나루터 객잔</button></div>'+
-      '<div class="wrap2"><div><div class="vs"><canvas class="l"></canvas><canvas class="r"></canvas><div class="nm"><span>'+f.kind+'</span><b>'+f.n+'</b></div></div></div>'+
-      '<div class="pad">'+(first?'<p class="meet">'+esc(f.meet)+'</p>':'')+(tried?'':'<p class="say">“'+esc(f.line1)+'”</p>')+
-      '<div class="key3"><div><span>이기는 법</span><b>'+esc(f.win)+'</b></div><div><span>시간</span><b data-par>문제를 고르는 중</b></div><div><span>얻는 것</span><b>'+esc(rw)+'</b></div>'+(tried?'<div class="last"><span>지난 판</span><b>'+lastOf(fs)+'</b></div>':'')+'</div>'+
-      '<details class="more"><summary>공략과 기록</summary><dl><dt>규칙</dt><dd>'+esc(f.rule)+'</dd><dt>그에 대해 아는 것</dt><dd>'+esc(f.fact)+'</dd><dt>실마리</dt><dd>'+esc(f.point)+'</dd>'+zoneOpt+
-      '<dt>기록</dt><dd>'+(f.mode==="zone"?"연습 기록으로만 남는다(구역 정보를 미리 볼 수 있어서)":"점수는 공식 기록으로 남는다")+'</dd></dl>'+story(id)+'</details>'+
+      '<div class="wrap2"><div><div class="vs"><canvas class="l"></canvas><canvas class="r"></canvas><div class="nm"><span>'+(T?"심화 "+tier+"단 · "+T.n:f.kind)+'</span><b>'+f.n+'</b></div></div></div>'+
+      '<div class="pad">'+tiers+(first&&!T?'<p class="meet">'+esc(f.meet)+'</p>':'')+(T?'<p class="say">“'+esc(T.line)+'”</p><p class="tabout">'+esc(T.about)+'</p>':(tried?'':'<p class="say">“'+esc(f.line1)+'”</p>'))+
+      '<div class="key3"><div><span>이기는 법</span><b>'+esc(T?T.win:f.win)+'</b></div><div><span>시간</span><b data-par>문제를 고르는 중</b></div><div><span>얻는 것</span><b>'+esc(rw)+'</b></div>'+(tried&&!T?'<div class="last"><span>지난 판</span><b>'+lastOf(fs)+'</b></div>':'')+'</div>'+
+      '<details class="more"><summary>공략과 기록</summary><dl><dt>규칙</dt><dd>'+esc(f.rule)+'</dd><dt>그에 대해 아는 것</dt><dd>'+esc(f.fact)+'</dd><dt>실마리</dt><dd>'+esc(f.point)+'</dd>'+zoneOpt+rec+'</dl>'+(T?'':story(id))+'</details>'+
       '</div></div><div class="go"><button class="act main" data-start disabled>겨룬다</button></div>',el=>{
       portrait(el.querySelector("canvas.l"),look(),{full:1,bg0:"#1a1b20",bg1:"#0e0f12",rim:"#8a857b",who:"me",pose:"face"});
       portrait(el.querySelector("canvas.r"),f.look,{full:1,flip:1,bg0:"#24191a",bg1:"#0e0f12",rim:"#6b5650",who:id,pose:"face"});
+      SEAL.load(el);
       el.querySelector("[data-back]").onclick=REGION.render;
+      el.querySelectorAll("[data-tier]").forEach(b=>b.onclick=()=>{ if (+b.dataset.tier!==tier) prep(id,+b.dataset.tier); });
       el.querySelectorAll(".opt").forEach(o=>o.querySelectorAll("button").forEach(b=>b.onclick=()=>{ const S2=JSON.parse(JSON.stringify(st.S)); if(o.dataset.o==="reveal") S2.opt.reveal=+b.dataset.v; else S2.opt.strict=b.dataset.v==="1"; st.set(S2); o.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); }));
       setTimeout(()=>{
-        const pz=PLAY.pickPuzzle(2), par=RULES.parOf(pz.puz,2), pl=RIVAL.plan(pz.puz,f,par);
-        el.querySelector("[data-par]").textContent=timeLine(f,pl); const b=el.querySelector("[data-start]"); b.disabled=false;
-        b.onclick=()=>PLAY.start({mode:f.mode,foe:id,puz:pz.puz,sol:pz.sol,par,plan:pl,opt:{reveal:st.S.opt.reveal,strict:st.S.opt.strict}});
+        const bt=BOUT.pick(T?{kind:"deep",id,tier}:{kind:"foe",id},()=>PLAY.pickPuzzle(2));
+        if (!bt){ el.querySelector("[data-par]").textContent="맞는 판을 찾지 못했다. 다시 열어 보라."; return; }
+        el.querySelector("[data-par]").textContent=timeLine({mode:bt.mode,pace:bt.foe.pace},bt.plan); const b=el.querySelector("[data-start]"); b.disabled=false;
+        b.onclick=()=>PLAY.bout(bt);
       },30);
       if (first){ const S2=JSON.parse(JSON.stringify(st.S)); GROW.foeSt(S2,id).met=1; st.set(S2); }
     });

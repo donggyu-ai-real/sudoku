@@ -5,13 +5,22 @@ var RESULT=(function(){
   const BOXN=["왼쪽 위","가운데 위","오른쪽 위","왼쪽 가운데","정가운데","오른쪽 가운데","왼쪽 아래","가운데 아래","오른쪽 아래"];
   const dur=s=>{ s=Math.max(1,Math.round(s)); return s<60?s+"초":Math.floor(s/60)+"분"+(s%60?" "+s%60+"초":""); };
   const cellN=i=>((i/9|0)+1)+"행 "+(i%9+1)+"열";
+  // 상대 표시 정보와 대사 (기본·심화는 FOES, 손님·사부는 각자 표)
+  const oppOf=R=>R.who||(R.foe?WORLD.FOES[R.foe]:null);
+  function talk(R){
+    if (R.kind==="visit"&&WORLD.VISITORS) return WORLD.VISITORS[R.vid];
+    if (R.kind==="exam") return WORLD.EXAMS[R.school]||WORLD.MASTER;
+    return R.foe?WORLD.FOES[R.foe]:null;
+  }
   function why(R){
-    const v=R.v, f=R.foe?WORLD.FOES[R.foe]:null;
+    const v=R.v, f=oppOf(R);
+    if (v && v.cause==="cond") return {h:"조건을 지키지 못했다",p:v.cond.fails.map(x=>COND.name(x.c)+" — 이번 판 "+x.why).join(". ")+". 판은 끝까지 풀었고 점수는 그대로다."};
     if (!f) return {h:"판을 마쳤다",p:fmt(R.sec)+"에 끝냈다. 기준 시간은 "+fmt(R.P.par)+"."};
     if (R.mode==="race"){
       const m=v.rival.marks, me=v.r.markAt;
       const tbl='<div class="split"><span class="h"></span><span class="h">나</span><span class="h">'+f.n+'</span>'+["3분의 1","3분의 2","끝"].map((n,k)=>'<span class="h">'+n+'</span><span class="'+(me[k]!=null&&me[k]<m[k]?"lead":"lag")+'">'+(me[k]!=null?fmt(me[k]):"—")+'</span><span>'+fmt(m[k])+'</span>').join("")+'</div>';
       if (v.win) return {h:jo(f.n,"을","를")+" 따라잡았다",p:fmt(R.sec)+"에 끝냈다. 그는 "+fmt(v.rival.end)+". "+(me[0]>m[0]?"초반엔 뒤졌지만 그가 느려지는 후반에 앞질렀다.":"처음부터 앞서 나갔다."),x:tbl};
+      if (v.cause==="mid") return {h:"처음 3분의 1을 내줬다",p:"그가 "+fmt(v.mid.him)+"에 3분의 1에 닿았다. 너는 "+(v.mid.me!=null?fmt(v.mid.me):"—")+". 이 비무는 초반과 끝을 모두 앞서야 이긴다."+(R.sec<v.rival.end?" 끝은 네가 먼저였다.":""),x:tbl};
       if (v.cause==="submit") return {h:"제출한 답이 틀렸다",p:"틀린 칸이 있는 채로 판을 채웠다. 추월전은 틀린 칸 없이 먼저 끝내야 이긴다."+(R.sec?" 끝까지 풀어 "+fmt(R.sec)+"에 마쳤다.":""),x:tbl};
       const gap=R.sec-v.rival.end, k=[0,1,2].find(k=>me[k]!=null&&me[k]-m[k]>0)??2;
       const where=k===0?"초반 3분의 1에서 이미 "+dur(me[0]-m[0])+" 뒤졌다.":k===1?"초반은 대등했지만 중반에 벌어졌다.":"후반에 따라붙었지만 모자랐다.";
@@ -21,7 +30,7 @@ var RESULT=(function(){
       const sl=v.r.slips;
       const where=sl.slice(0,4).map(s=>cellN(s.i)+"에 "+s.d+" · "+fmt(s.t)).join(", ")+(sl.length>4?" 외 "+(sl.length-4)+"곳":"");
       if (v.win && v.perfect) return {h:"완승. 한 번도 흔들리지 않았다",p:fmt(R.sec)+"에 끝냈다. 제한 "+fmt(v.limit)+" 안, 틀린 숫자를 놓은 적이 없다."};
-      if (v.win) return {h:"검은 삿갓을 꺾었다",p:fmt(R.sec)+"에 제출 오답 없이 끝냈다. 다만 손이 "+sl.length+"번 흔들렸다("+where+"). 완승은 틀린 숫자를 한 번도 놓지 않아야 한다. 점수에선 스스로 고친 숫자를 깎지 않는다."};
+      if (v.win) return {h:jo(f.n,"을","를")+" 꺾었다",p:fmt(R.sec)+"에 제출 오답 없이 끝냈다. 다만 손이 "+sl.length+"번 흔들렸다("+where+"). 완승은 틀린 숫자를 한 번도 놓지 않아야 한다. 점수에선 스스로 고친 숫자를 깎지 않는다."};
       if (v.cause==="submit") return {h:"제출한 답이 틀렸다",p:"틀린 칸이 남은 채로 판을 채웠다."};
       return {h:"제한 시간을 넘겼다",p:fmt(R.sec)+"에 끝냈다. 제한은 "+fmt(v.limit)+"."+(sl.length?"":" 틀린 숫자는 한 번도 놓지 않았다.")};
     }
@@ -31,7 +40,7 @@ var RESULT=(function(){
       if (v.win) return {h:"구역 "+n+"곳을 가졌다",p:"아홉 중 "+n+". 판 전체를 맞게 끝냈다.",x:grid};
       if (v.cause==="submit") return {h:"제출한 답이 틀렸다",p:"구역전은 판 전체를 맞게 끝내야 인정된다.",x:grid};
       const lost=bx.filter(b=>!b.mine&&b.me!=null&&b.me-b.him<40&&!b.lost).map(b=>BOXN[b.b]);
-      return {h:"구역 "+n+"곳에 그쳤다",p:"다섯이 필요했다."+(lost.length?" 아깝게 놓친 곳: "+lost.join(", ")+".":"")+" 그는 아래 줄부터 노린다.",x:grid};
+      return {h:"구역 "+n+"곳에 그쳤다",p:"다섯이 필요했다."+(lost.length?" 아깝게 놓친 곳: "+lost.join(", ")+".":"")+(R.kind==="foe"?" 그는 아래 줄부터 노린다.":""),x:grid};
     }
   }
   /* 얻은 것: 차림 카드는 크게, 나머지는 한 줄씩 짧게 */
@@ -50,6 +59,8 @@ var RESULT=(function(){
       if (e.k==="firstS") lines.push('나루터 숙달 '+GROW.mastery(st.S)+'/3');
       if (e.k==="bossOpen") lines.push('<b>나루의 주인</b>이 상대해 준다');
       if (e.k==="conq") lines.push('<b>나루터 객잔 정복</b>');
+      if (e.k==="deepClear") lines.push(SEAL.html(e.tier,{small:1})+'<b>심화 '+e.tier+'단</b> 첫 승리 · 낙관을 받았다');
+      if (e.k==="title") lines.push('칭호 <b>'+esc(e.n)+'</b>');
     }
     return {gifts:gifts.join(""),lines:lines.length?'<ul class="glines">'+lines.map(x=>'<li>'+x+'</li>').join("")+'</ul>':""};
   }
@@ -72,32 +83,35 @@ var RESULT=(function(){
       if (n.k==="foe") return PLACE.prep(n.foe);
       if (n.k==="train") return TRAINUI.open();
       if (n.k==="review") return TRAINUI.review((st.S.reviews||[]).find(x=>x.id===n.id));
-      if (n.k==="again") return f?PLACE.prep(f):PLACE.open("hall");
+      if (n.k==="deep") return PLACE.prep(n.foe,n.tier);
+      if (n.k==="again" && R.kind==="deep") return PLACE.prep(f,R.tier);
+      if (n.k==="again") return f?PLACE.prep(f,0):PLACE.open("hall");
       return REGION.render();
     };
   }
-  const attr=n=>n.k==="again"?" data-again":n.k==="cross"?" data-conq":n.k==="home"?" data-home2":n.k==="review"?" data-review":"";
+  const attr=n=>n.k==="deep"?" data-deep":n.k==="again"?" data-again":n.k==="cross"?" data-conq":n.k==="home"?" data-home2":n.k==="review"?" data-review":"";
   function show_(R){
-    const f=R.foe?WORLD.FOES[R.foe]:null, v=R.v, w=f?v.win:null, W=why(R), sc=R.sc;
-    const say=f?'<p class="say">“'+esc(w?(v.perfect&&f.linePerfect?f.linePerfect:f.lineWin):f.lineLose)+'”</p>':'';
-    const off=R.mode==="zone"?'연습 기록':'공식 기록';
+    const f=oppOf(R), t=talk(R), v=R.v, w=f?v.win:null, W=why(R), sc=R.sc;
+    const say=f&&t&&t.lineWin?'<p class="say">“'+esc(w?(v.perfect&&t.linePerfect?t.linePerfect:t.lineWin):t.lineLose)+'”</p>':'';
+    const off=R.kind==="deep"?'심화 기록 · 공식 기록 아님':R.kind==="visit"?'손님 기록 · 공식 기록 아님':R.kind==="exam"?'사범 시험 · 공식 기록 아님':R.kind==="ghost"?'같은 판 다시 풀기 · 공식 기록 아님':R.mode==="zone"?'연습 기록':'공식 기록';
     const nx=GROW.nextAfter(st.S,R,R.ev), G=gainsHtml(R);
-    const tag=f?(w?(f.boss?"정복":v.perfect?"완승":"승리"):"패배"):"완주";
+    const boss=R.kind==="foe"&&R.foe&&WORLD.FOES[R.foe].boss;
+    const tag=(R.kind==="deep"?"심화 "+R.tier+"단 ":"")+(f?(w?(boss?"정복":v.perfect?"완승":"승리"):"패배"):"완주");
     const detail='<details class="more"><summary>점수 '+sc.total+' '+sc.grade+' · '+off+(f?' · 상대와 비교':'')+'</summary>'+say+(W.x||"")+
       '<div class="score"><div class="parts"><span>시간 <b>'+sc.time+'</b>/40</span><span>정확도 <b>'+sc.acc+'</b>/30</span><span>혼자 힘 <b>'+sc.ind+'</b>/30</span></div>'+
-      '<small>'+(R.P.rev?"제출 때 찾아낸 오답 "+R.P.rev+"개 −"+R.P.rev*8+". ":"")+(R.slips&&R.P.rev<R.slips?"스스로 고친 숫자 "+(R.slips-R.P.rev)+"개는 감점 없음.":"")+'</small></div>'+(f?PLACE.story(R.foe):"")+'</details>';
-    show("res",'<div class="rtop pad"><button class="back" data-home>나루터 객잔</button></div><div class="wrap2"><div><div class="vs '+(f?(w?"win":"lose"):"solo")+'"><canvas class="l"></canvas>'+(f?'<canvas class="r"></canvas>':'')+'<div class="st">'+(f?(w?seal(f.boss?"정복":v.perfect?"완승":"격파","big"):seal("패","big dim")):seal(sc.grade,"big"))+'</div></div></div>'+
+      '<small>'+(R.P.rev?"제출 때 찾아낸 오답 "+R.P.rev+"개 −"+R.P.rev*8+". ":"")+(R.slips&&R.P.rev<R.slips?"스스로 고친 숫자 "+(R.slips-R.P.rev)+"개는 감점 없음.":"")+'</small></div>'+(R.kind==="foe"&&R.foe?PLACE.story(R.foe):"")+'</details>';
+    show("res",'<div class="rtop pad"><button class="back" data-home>나루터 객잔</button></div><div class="wrap2"><div><div class="vs '+(f?(w?"win":"lose"):"solo")+'"><canvas class="l"></canvas>'+(f?'<canvas class="r"></canvas>':'')+'<div class="st">'+(f?(w?seal(boss?"정복":v.perfect?"완승":"격파","big"):seal("패","big dim")):seal(sc.grade,"big"))+'</div></div></div>'+
       '<div class="pad"><div class="verdict '+(f?(w?"win":"lose"):"solo")+'"><span class="vtag">'+tag+'</span><span class="vsc">'+sc.total+' '+sc.grade+'</span></div><h1>'+esc(W.h)+'</h1><p class="why">'+W.p+'</p>'+
       (G.gifts?'<div class="rewards">'+G.gifts+'</div>':'')+G.lines+schoolGoal(R)+detail+'</div></div>'+
       '<div class="btns"><button class="act main" data-n1'+attr(nx.main)+'>'+nx.main.t+'</button><button class="act" data-n2'+attr(nx.sub)+'>'+nx.sub.t+'</button></div>',el=>{
       const vs=el.querySelector(".vs"); vs.dataset.style=st.S.school||"jeong";
       portrait(el.querySelector("canvas.l"),look(),{full:1,bg0:w===false?"#16171b":"#22232a",bg1:"#0e0f12",rim:w===false?"#5d5a54":"#b8ad98",who:"me",pose:w===false?"lose":"win"});
-      if (f) portrait(el.querySelector("canvas.r"),f.look,{full:1,flip:1,stage:2,bg0:w?"#1a1416":"#2a1a1b",bg1:"#0e0f12",rim:w?"#4e4643":"#9a5d52",who:R.foe,pose:w?"lose":"win"});
+      if (f) portrait(el.querySelector("canvas.r"),f.look,{full:1,flip:1,stage:2,bg0:w?"#1a1416":"#2a1a1b",bg1:"#0e0f12",rim:w?"#4e4643":"#9a5d52",who:f.ghost?"me":(f.id||R.foe),pose:w?"lose":"win"});
       setTimeout(()=>vs.classList.add("on"),350);
       el.querySelector("[data-home]").onclick=REGION.render;
       el.querySelector("[data-n1]").onclick=act(el,nx.main,R);
       el.querySelector("[data-n2]").onclick=act(el,nx.sub,R);
-      ROBES.load(el);
+      ROBES.load(el); SEAL.load(el);
       el.querySelectorAll("[data-wear]").forEach(b=>b.onclick=()=>{
         const id=b.dataset.wear, skin=ROBES.find(id);
         st.set(skin?ROBES.wear(st.S,id):GROW.equip(st.S,id));

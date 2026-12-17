@@ -54,7 +54,18 @@ try:
     p.goto(N); p.wait_for_timeout(1200)
     T('다시 새 판: 차림 유지',p.evaluate("ROBES.current(UI.st.S)")=='s_long')
     T('본편 sdk2 키는 그대로',p.evaluate("localStorage.getItem('sdk2-mr')")=='{"v":2,"ng":180,"mark":"v41"}' and p.evaluate("localStorage.getItem('sdk2-rec')")=='x')
-    T('새 키를 만들지 않음 (sdk3-naru, sdk3-naru-game 외)',p.evaluate("Object.keys(localStorage).filter(k=>k.startsWith('sdk3-')).every(k=>k==='sdk3-naru'||k==='sdk3-naru-game')"))
+    T('정해진 키만 씀 (sdk3-naru, sdk3-naru-game, v52 판 저장 sdk3-naru-replays)',p.evaluate("Object.keys(localStorage).filter(k=>k.startsWith('sdk3-')).every(k=>k==='sdk3-naru'||k==='sdk3-naru-game'||k==='sdk3-naru-replays')"))
+    # v52 → 이전 판 → v52: 새 필드와 판 저장 키가 살아남는지 (이전 판이 저장을 다시 써도)
+    p.evaluate("""(()=>{const S=JSON.parse(localStorage.getItem('sdk3-naru'));S.deep={oneArm:{tier:2,tries:[0,3,1,0],wins:[0,1,1,0],best:[null,80,77,null],first:[null,1,2,null],title:0}};
+      S.visit={q:3,day:20000,wait:[{id:'v_tea',day:20000,puz:'0'.repeat(81),sol:'1'.repeat(81),pi:5}],book:{v_tea:{met:1,wins:0,tries:1}},used:{}};S.exam={kwae:{tries:1,pass:0}};
+      localStorage.setItem('sdk3-naru',JSON.stringify(S));localStorage.setItem('sdk3-naru-replays','[{"id":"rk","when":5,"kind":"foe","mode":"race","foe":"oneArm","tier":0,"vid":null,"puz":"'+'0'.repeat(81)+'","log":"p0a001","sec":10,"score":50,"win":true}]');})()""")
+    p.goto(O); p.wait_for_timeout(1500)
+    p.evaluate("UI.st.set(JSON.parse(JSON.stringify(UI.st.S)))"); p.wait_for_timeout(200)
+    raw=p.evaluate("JSON.parse(localStorage.getItem('sdk3-naru'))")
+    T('이전 판이 저장을 다시 써도 v52 필드(deep·visit·exam) 보존',raw.get('deep',{}).get('oneArm',{}).get('tier')==2 and raw.get('visit',{}).get('q')==3 and raw.get('exam',{}).get('kwae',{}).get('tries')==1)
+    T('이전 판은 판 저장 키를 건드리지 않음',p.evaluate("(JSON.parse(localStorage.getItem('sdk3-naru-replays'))||[]).length")==1)
+    p.goto(N); p.wait_for_timeout(1500)
+    T('다시 새 판: 심화 단계·손님 대기 그대로',p.evaluate("UI.st.S.deep&&UI.st.S.deep.oneArm.tier")==2 and p.evaluate("UI.st.S.visit&&UI.st.S.visit.wait.length")==1)
     T('공개 빌드에 자동 입력 장치 없음',p.evaluate("typeof window.__v50")=='undefined')
     b.close()
 finally:

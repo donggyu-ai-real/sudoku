@@ -35,7 +35,22 @@ var VERDICT=(function(){
   }
   /* mode: race 추월전 | clean 정확성 비무 | zone 구역전
      opt.strict(구역전): true면 제출 오답 한 번에 패배, false면 그 칸이 있던 구역만 잃는다 */
+  /* v52: 기본 판정 뒤에 조건과 중간 다툼을 덧붙인다. opt.cond/opt.mid 가 없으면 v51과 같은 결과 */
   function judge(mode,puz,sol,log,plan,opt){
+    const out=base(mode,puz,sol,log,plan,opt); opt=opt||{};
+    if (mode==="race" && opt.mid){
+      const mine=out.r.markAt[0], his=out.rival.marks[0];
+      out.mid={me:mine,him:his,ok:mine!==null&&mine<his};
+      if (out.win && !out.mid.ok){ out.win=false; out.cause="mid"; }
+    }
+    if (opt.cond && opt.cond.length && typeof COND!=="undefined"){
+      const c=COND.check(opt.cond,puz,sol,log,out); out.cond=c;
+      if (out.win && !c.ok){ out.win=false; out.cause="cond"; }
+      if (mode==="clean" && c.ok===false) out.perfect=false;
+    }
+    return out;
+  }
+  function base(mode,puz,sol,log,plan,opt){
     opt=opt||{}; const r=replay(puz,sol,log), out={mode,win:false,cause:null,r,rival:{end:plan.end,marks:rivalMarks(plan),boxAt:plan.boxAt}};
     const firstSub=r.subs[0]||null;
     if (mode==="race"){

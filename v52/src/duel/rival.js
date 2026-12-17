@@ -63,11 +63,13 @@ var RIVAL=(function(){
     const g=puz.slice(), c=basicCands(g), empties=puz.filter(v=>!v).length;
     const seedP=puz.reduce((a,d,i)=>h32(a,d,i),7), salt0=h32(seedP,foe.seed||1);
     const st={last:-1,dg:0,order:(foe.order||[4,0,1,2,3,5,6,7,8]).slice()};
+    const allow=foe.cond&&foe.cond.length&&typeof COND!=="undefined"?COND.allowFn(foe.cond,puz):null;
     const raw=[]; let placed=0, guard=0;
     while (g.indexOf(0)>=0 && guard++<400){
-      const opts=singles(g,c), f=placed/empties, tm=tempoAt(foe.tempo||[1,1,1],f), jit=.85+.3*(h32(salt0,guard)/4294967296);
+      const all=singles(g,c), opts=allow?all.filter(o=>allow(o.i,o.d,placed,g)):all, f=placed/empties, tm=tempoAt(foe.tempo||[1,1,1],f), jit=.85+.3*(h32(salt0,guard)/4294967296);
       if (!opts.length){
-        const s=SV.nextStep(g,c); if (!s) break;
+        // v52: 조건 때문에 놓을 수 없으면 후보만 지운다 (조건이 없으면 v51과 같은 경로)
+        const s=allow?[SV.pointing,SV.nakedPair,SV.xwing].reduce((r,fn)=>r||fn(g,c),null):SV.nextStep(g,c); if (!s) break;
         SV.applyStep(g,c,s); raw.push({cost:(KCOST[s.k]||5)*tm*jit, k:s.k, i:-1, d:0}); continue;
       }
       const o=(SEL[foe.sel]||SEL.plain)(opts,st,h32(salt0,placed),g);

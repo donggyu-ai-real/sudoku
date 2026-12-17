@@ -6,7 +6,7 @@
     const g=STORE.loadGame();
     if (g && g.puz && !g.over){
       REGION.render();
-      veil('<h2>풀던 판이 있다</h2><p>'+(g.foe?GROW.jo(WORLD.FOES[g.foe].n,"과","와")+"의 비무":"혼자 풀기")+' · '+UI.fmt(g.ms/1000)+'까지 풀었다. 시간은 멈춰 있었다.</p>',[{t:"이어서 푼다",main:1,f:()=>PLAY.resume(g)},{t:"버린다",f:()=>STORE.clearGame()}]);
+      veil('<h2>풀던 판이 있다</h2><p>'+(g.who||g.foe?GROW.jo((g.who||WORLD.FOES[g.foe]).n,"과","와")+"의 비무":"혼자 풀기")+' · '+UI.fmt(g.ms/1000)+'까지 풀었다. 시간은 멈춰 있었다.</p>',[{t:"이어서 푼다",main:1,f:()=>PLAY.resume(g)},{t:"버린다",f:()=>STORE.clearGame()}]);
       return;
     }
     if (!st.S.seen.intro) INTRO.show(); else REGION.render();

@@ -549,3 +549,23 @@ details.places .node h3{font-size:15.5px}
 .gear .fits button.lk{border-style:dashed}
 .lkt{font:500 12px var(--sans);color:var(--faint);border:1px solid #4a4740;padding:1px 6px;margin-left:6px;vertical-align:middle}
 .gear .who .act{max-width:260px;margin:12px auto 0}
+/* v52: 낙관 · 심화 단계 · 조건 */
+.inkseal{display:inline-block;width:40px;height:40px;vertical-align:middle;line-height:0}
+.inkseal svg,.inkseal img{width:100%;height:100%;display:block}
+.inkseal.sm{width:22px;height:22px;margin:0 4px}
+.inkseal.dim{opacity:.22;filter:grayscale(1)}
+.inkseal.perfect{border-radius:50%;box-shadow:0 0 0 2px var(--gold),0 0 0 4px rgba(201,168,106,.25)}
+.tiers{display:flex;gap:6px;margin:4px 0 12px}
+.tiers button{flex:1;min-height:44px;background:#17181c;border:1px solid #34322d;color:var(--soft);font:500 14px var(--sans);display:flex;align-items:center;justify-content:center;gap:2px;position:relative}
+.tiers button[aria-selected="true"]{border-color:var(--red2);color:var(--ink);background:#24191a}
+.tiers button[disabled]{opacity:.38}
+.tiers button i{position:absolute;top:3px;right:4px;font:600 10px var(--sans);color:var(--gold);font-style:normal}
+.tabout{color:var(--soft);font-size:14px;line-height:1.6;margin:0 0 12px}
+.midl{font-size:12px;color:var(--soft);margin-top:4px}.midl b{color:var(--ink)}.midl b.him{color:#d3796c}
+.cst{font-size:12px;color:var(--gold);margin-top:4px;letter-spacing:.02em}
+[data-keys] button.sealed{opacity:.3;background:repeating-linear-gradient(135deg,transparent 0 6px,rgba(168,50,43,.25) 6px 8px)}
+[data-t="memo"].off{opacity:.3;text-decoration:line-through}
+#board .kb{box-shadow:inset 0 0 0 1px rgba(201,168,106,.45)}
+#board .sr{background-image:linear-gradient(rgba(201,168,106,.10),rgba(201,168,106,.10))}
+canvas.av.ghost{filter:grayscale(1) brightness(.8) contrast(.9);opacity:.7}
+.glines .inkseal.sm{margin-left:0}
