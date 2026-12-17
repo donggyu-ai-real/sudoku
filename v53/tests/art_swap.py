@@ -17,6 +17,8 @@ try:
     for n in ['build.py','gallery.html']: shutil.copy(ROOT/n,d/n)
     A=d/'assets'
     shutil.copy(A/'fig/oneArm-idle.webp',A/'fig/v_tea-idle.webp'); shutil.copy(A/'fig/oneArm-face.webp',A/'fig/v_tea-face.webp')
+    for f in (A/'fig').glob('v_tea-*'):
+        if f.name.startswith('v_tea-av'): f.unlink()   # v53: 노파 전용 초상을 빼서 '전신에서 자르기' 대체 경로를 검사
     shutil.copy(A/'fig/s_long.webp',A/'fig/outfit_regular.webp')
     shutil.copy(A/'fig/master-face.webp',A/'fig/master-duel.webp')
     (A/'fx').mkdir(exist_ok=True)

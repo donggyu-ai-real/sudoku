@@ -39,7 +39,7 @@ try:
         # 3) 장소 시트 상반신
         for pid,who in [('hall','oneArm'),('bank','blackHat'),('pier','ferry'),('back','master')]:
             p.locator(f'.scene .spot[data-p="{pid}"]').click(force=True); p.wait_for_selector('#sheet canvas[data-av]'); p.wait_for_timeout(900)
-            T(f'{w} 시트 {pid}: {who} 상반신 원화',e(f'(document.querySelector(\'#sheet canvas[data-av="{who}"]\')||{{dataset:{{}}}}).dataset.art')=='1')
+            T(f'{w} 시트 {pid}: {who} 전용 초상 원화(v53)',e(f'(document.querySelector(\'#sheet canvas[data-av="{who}"]\')||{{dataset:{{}}}}).dataset.art')=='2')
             e('UI.sheetOff()')
         # 4) 장소 화면 초상
         for pid,who in [('bank','blackHat'),('back','master')]:
@@ -50,7 +50,7 @@ try:
             e(f"PLACE.prep('{foe}')"); p.wait_for_selector('[data-start]:not([disabled])'); p.wait_for_timeout(900)
             T(f'{w} 준비 {foe}: 양쪽 원화',e('document.querySelector("canvas.l").dataset.art')=='1' and e('document.querySelector("canvas.r").dataset.art')=='1')
             p.locator('[data-start]').click(); p.wait_for_timeout(1200)
-            T(f'{w} 판 {foe}: 양쪽 상반신 원화',e('[...document.querySelectorAll(".duel canvas.av")].filter(c=>c.offsetParent).every(c=>c.dataset.art==="1")') and e('[...document.querySelectorAll(".duel canvas.av")].filter(c=>c.offsetParent).length')>=2)
+            T(f'{w} 판 {foe}: 양쪽 상반신 원화',e('[...document.querySelectorAll(".duel canvas.av")].filter(c=>c.offsetParent).every(c=>c.dataset.art===(c.classList.contains("me")?"1":"2"))') and e('[...document.querySelectorAll(".duel canvas.av")].filter(c=>c.offsetParent).length')>=2)
             e('PLAY.quit&&PLAY.quit()'); p.wait_for_timeout(300)
             if p.locator('#veil button',has_text='그만둔다').count(): p.locator('#veil button',has_text='그만둔다').click(); p.wait_for_timeout(300)
         # ── v52 원화 38개: 파일이 모두 읽히고 실제 화면에 쓰이는지 (임시 그림·'원화 준비 중'이 남지 않는지)
@@ -69,11 +69,11 @@ try:
         for v in V:
             e(f"(()=>{{const S=UI.st.S,d=VISIT.dayNum(new Date()),i=DAILY_BANK.ok['{v}'][0],s=DAILY_BANK.p[i];S.visit.wait=[{{id:'{v}',day:d,pi:i,puz:s.slice(0,81),sol:s.slice(81),seen:1}}];UI.st.set(S)}})()")
             e(f"PLACE.visit('{v}')"); p.wait_for_selector('[data-start]:not([disabled])'); p.wait_for_timeout(700)
-            okv=e("document.querySelector('canvas.r').dataset.art")=='1'
+            okv=e("document.querySelector('canvas.r').dataset.art")=='1'  # 대치는 전신
             p.locator('[data-start]').click(); p.wait_for_timeout(900)
-            oka=e("[...document.querySelectorAll('.duel canvas.av.him')].filter(c=>c.offsetParent).every(c=>c.dataset.art==='1')")
+            oka=e("[...document.querySelectorAll('.duel canvas.av.him')].filter(c=>c.offsetParent).every(c=>c.dataset.art==='2')")  # v53 전용 초상
             e("PLAY.quit(true)"); p.wait_for_timeout(200)
-            T(f'{w} {v}: 대치·판 위 초상 원화',okv and oka)
+            T(f'{w} {v}: 대치 전신·판 위 전용 초상 원화',okv and oka)
         e("PLACE.prep('oneArm',3)"); p.wait_for_selector('[data-start]:not([disabled])'); p.wait_for_timeout(900)
         T(f'{w} 심화 낙관 1~3단 원화',e("document.querySelectorAll('.tiers .inkseal.art img').length")==3)
         e("BOOK.open()"); p.wait_for_timeout(1300)

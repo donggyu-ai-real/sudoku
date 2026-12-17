@@ -68,7 +68,7 @@ def run(pw,w,h):
     T(f'{tag} 재도전 화면에 지난 기록','지난 판' in p.inner_text('.key3') and '졌다' in p.inner_text('.key3'))
     click('[data-start]'); p.wait_for_timeout(200)
     end=e('__v50.P.plan.end'); e(f'__v50.fill({{total:{end*0.88}}})'); p.wait_for_timeout(700); shot('12-race-win',True)
-    T(f'{tag} 추월전 승리 → 곧은 장검',e('__v50.S.inv.includes("s_long")') and '따라잡았다' in p.inner_text('.res h1'))
+    T(f'{tag} 추월전 승리 → 곧은 장검',e('__v50.S.inv.includes("s_long")') and '이겼다' in p.inner_text('.res h1'))
     T(f'{tag} 오답 없이 끝낸 판 = 정검 실전 목표 → 2단 · 흰 매듭 · 보스 열림 알림',e('__v50.S.sch.jeong.dan')==2 and e('__v50.S.inv.includes("b_knot")') and '나루의 주인이 상대해 준다' in p.inner_text('.res'))
     click('[data-wear="s_long"]')
     T(f'{tag} 결과에서 바로 장착',e('__v50.S.eq.sword')=='s_long')
