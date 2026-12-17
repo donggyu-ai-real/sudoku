@@ -639,6 +639,11 @@ img.tmp{opacity:.6;filter:sepia(.4)}
 .scr.book.paper{background-size:cover;background-position:center top}
 /* 대치 화면 작은 꼬리표: 밝은 옷 위에서도 읽히게 */
 .prep .vs .nm span{display:inline-block;background:rgba(12,12,14,.78);padding:2px 7px;color:#d06a5c;text-shadow:none}
+/* v52.1 결정적 사건 · 완승 사유 */
+.keyev,.pmiss{margin:8px 0;font-size:14px;line-height:1.6;color:var(--ink)}
+.keyev span,.pmiss span{display:inline-block;font-size:11px;letter-spacing:.08em;color:var(--gold);border:1px solid #4a4030;padding:1px 6px;margin-right:8px;vertical-align:1px}
+.pmiss{color:var(--soft)}.pmiss span{color:var(--soft);border-color:#3a3833}
+.key3 .perf b{color:var(--soft);font-size:13px}
 
 </style>
 </head>
@@ -1042,6 +1047,10 @@ var VERDICT=(function(){
       if (out.win && !c.ok){ out.win=false; out.cause="cond"; }
       if (mode==="clean" && c.ok===false) out.perfect=false;
     }
+    // v52.1 완승: 모든 방식에서 같은 정의 — 이기고, 틀린 숫자를 한 번도 놓지 않음(직접 고친 것 포함). 점수·등급과는 따로
+    if (mode!=="clean") out.perfect=!!out.win && !!out.r && out.r.slips.length===0;
+    out.slipList=out.r?out.r.slips.map(x=>({i:x.i,d:x.d,t:x.t})):[];
+    if (!out.win) out.perfect=false;
     return out;
   }
   function base(mode,puz,sol,log,plan,opt){
@@ -1373,6 +1382,142 @@ var GHOST=(function(){
 })();
 if (typeof module!=="undefined") module.exports=GHOST;
 
+/* v52.1 경기 분석 (순수 함수). 실제 입력 기록과 상대 시간표만으로 사건을 계산한다.
+   기록에 없는 사건이나 원인을 만들지 않는다: 모든 문장은 아래 숫자에서 나온다.
+
+   진행 칸 수
+     나  : 그 시각에 판에 채워져 있는 내 숫자 수 (지우면 줄고, 제출 뒤 규칙이 비우면 준다). 맞고 틀림은 보지 않는다.
+     그  : 상대 시간표에서 그 시각까지 놓은 수 (RIVAL.at 과 같음)
+   선두 규칙
+     - 차이 1칸 이상이면 앞선 쪽. 동점(0)은 선두를 바꾸지 않는다(직전 선두 유지).
+     - 새 선두가 HOLD초(3초) 동안 끊기지 않고 앞서야 '선두 교체'로 친다. 판이 그 전에 끝나면 끝난 시각까지 앞섰을 때 인정.
+       → 한두 수 사이의 순간적인 엎치락뒤치락은 교체로 세지 않는다.
+     - 최초 선두 = 처음으로 위 조건을 채운 쪽. 아무도 못 채우면 null(내내 대등).
+   최대 열세·우세는 순간값(HOLD 없음)이다. */
+var MATCH=(function(){
+  "use strict";
+  const HOLD=3;
+  const r1=x=>Math.round(x*10)/10;
+  // 내 진행: 기록의 각 시각에 채워진 칸 수
+  function mine(puz,log){
+    const g=puz.slice(), out=[{t:0,n:0}]; let n=0;
+    for (const e of log){
+      if (e.a==="p"){ if (!g[e.i]) n++; g[e.i]=e.d; }
+      else if (e.a==="e"){ if (g[e.i]) n--; g[e.i]=0; }
+      else if (e.a==="sub"){ for (const i of e.bad){ if (g[i]) n--; g[i]=0; } }
+      else continue;
+      out.push({t:e.t,n});
+    }
+    return out;
+  }
+  const at=(arr,t)=>{ let v=0; for (const x of arr){ if (x.t<=t) v=x.n; else break; } return v; };
+  function race(puz,log,plan,end){
+    const M=mine(puz,log), H=[{t:0,n:0}].concat(plan.ticks.map((x,k)=>({t:x.t,n:k+1})));
+    const T=[...new Set(M.map(x=>x.t).concat(H.map(x=>x.t)).filter(t=>t<=end).concat([end]))].sort((a,b)=>a-b);
+    const S=T.map(t=>({t,me:at(M,t),him:at(H,t)}));
+    let maxB={n:0,t:null}, maxA={n:0,t:null};
+    for (const s of S){ const d=s.me-s.him; if (-d>maxB.n) maxB={n:-d,t:s.t}; if (d>maxA.n) maxA={n:d,t:s.t}; }
+    // 같은 쪽이 앞선 연속 구간(동점·역전에서 끊김)마다 길이를 재고, HOLD초 이상(또는 경기 끝까지)이면 선두로 인정
+    const side=s=>s.me>s.him?"me":s.me<s.him?"him":null;
+    const segs=[]; let st=null;
+    for (let k=0;k<S.length;k++){ const sd=side(S[k]);
+      if (st && st.side!==sd){ st.to=S[k].t; segs.push(st); st=null; }
+      if (!st && sd) st={side:sd,from:S[k].t}; }
+    if (st){ st.to=end; st.toEnd=1; segs.push(st); }
+    const changes=[]; let cur=null;
+    for (const g of segs){ if (g.side===cur) continue; if (g.to-g.from>=HOLD || g.toEnd){ changes.push({t:r1(g.from),to:g.side}); cur=g.side; } }
+    return {samples:S,first:changes.length?changes[0].to:null,firstAt:changes.length?changes[0].t:null,
+      changes:changes.slice(1),maxBehind:{n:maxB.n,t:maxB.t!=null?r1(maxB.t):null},maxAhead:{n:maxA.n,t:maxA.t!=null?r1(maxA.t):null},
+      lastFlip:changes.length>1?changes[changes.length-1]:null,leader:cur};
+  }
+  // 구역 소유 변화: 구역마다 먼저 끝낸 쪽 (VERDICT.zoneLive 와 같은 기준)
+  function zone(puz,log,plan,v){
+    const myAt=v.r.at, ev=[];
+    for (let b=0;b<9;b++){ const m=myAt[b], h=plan.boxAt[b];
+      if (m!==null&&m<h) ev.push({t:r1(m),b,who:"me"}); else if (h!=null) ev.push({t:r1(h),b,who:"him"}); }
+    ev.sort((a,b)=>a.t-b.t);
+    let me=0, him=0, tie44=null, fifth=null; const steps=[];
+    for (const e of ev){ e.who==="me"?me++:him++; steps.push({t:e.t,b:e.b,who:e.who,me,him});
+      if (me===4&&him===4&&tie44===null) tie44=e.t; if (fifth===null&&(me===5||him===5)){ const m=myAt[e.b], h=plan.boxAt[e.b]; fifth={t:e.t,b:e.b,who:me===5?"me":"him",gap:m!=null&&h!=null?r1(Math.abs(h-m)):null}; } }
+    return {claims:steps,tie44,fifth,final:{me,him}};
+  }
+  // 조건을 처음 어긴 시각 (판 도중 막히는 조건은 보통 없다. 끝난 뒤 판정 조건과 완승용)
+  function condTimes(puz,sol,log,cond){
+    const out=[]; if (!cond) cond=[];
+    const g=puz.slice(); let fixes=0, news=0;
+    for (const e of log){
+      if (e.a==="n"){ if (cond.some(c=>c.k==="noMemo") && !out.some(x=>x.k==="noMemo")) out.push({k:"noMemo",t:r1(e.t)}); continue; }
+      if (e.a!=="p"&&e.a!=="e") { if (e.a==="sub") for (const i of e.bad) g[i]=0; continue; }
+      const was=g[e.i];
+      if (was && (e.a==="e"||e.d!==was)){ fixes++; const c=cond.find(c=>c.k==="fixMax"); if (c && fixes===c.n+1) out.push({k:"fixMax",t:r1(e.t)}); }
+      if (e.a==="p"){ if (!was){ news++; const c=cond.find(c=>c.k==="startRows"); if (c && news<=c.n && c.rows.indexOf(SV.ROW(e.i))<0 && !out.some(x=>x.k==="startRows")) out.push({k:"startRows",t:r1(e.t)}); }
+        if (sol && e.d!==sol[e.i] && !out.some(x=>x.k==="slip")) out.push({k:"slip",t:r1(e.t),i:e.i,d:e.d}); g[e.i]=e.d; }
+      else g[e.i]=0;
+    }
+    return out;
+  }
+  /* 승부가 정해진 시각과 이유 */
+  function decided(mode,v,plan,myEnd,log){
+    const sub=log.find(e=>e.a==="sub"&&e.bad&&e.bad.length);
+    if (v.cause==="mid") return {t:r1(v.mid.him),by:"him",why:"mid"};
+    if (v.cause==="submit"&&sub) return {t:r1(sub.t),by:"him",why:"submit"};
+    if (v.cause==="cond") return {t:r1(myEnd),by:"him",why:"cond"};
+    if (mode==="race") return v.win?{t:r1(myEnd),by:"me",why:"finish"}:{t:r1(Math.min(plan.end,myEnd)),by:"him",why:"finish"};
+    if (mode==="clean") return v.win?{t:r1(myEnd),by:"me",why:"finish"}:{t:r1(Math.min(v.limit||plan.end,myEnd)),by:"him",why:myEnd>(v.limit||plan.end)?"limit":"finish"};
+    return null;
+  }
+  const mmss=s=>{ s=Math.max(0,Math.round(s)); return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0"); };
+  /* 가장 의미 있는 사건 하나 — 계산한 숫자만으로 문장을 만든다 */
+  function key(A){
+    const L=A.lead, d=A.diff, Z=A.zone;
+    if (A.mode==="zone" && Z){
+      if (Z.tie44!=null && Z.fifth) return {k:"zone44",text:"4 대 4에서 다섯째 구역을 "+(Z.fifth.who==="me"?"내가":"그가")+" "+mmss(Z.fifth.t)+"에 가져갔다"};
+      if (Z.fifth) return {k:"zone5",text:"구역 "+Z.final.me+" 대 "+Z.final.him+". 다섯째 구역은 "+(Z.fifth.who==="me"?"내가":"그가")+" "+mmss(Z.fifth.t)+"에 가져갔다"};
+      return {k:"zone",text:"구역 "+Z.final.me+" 대 "+Z.final.him};
+    }
+    if (A.decided && A.decided.why==="mid") return {k:"mid",text:"그가 "+mmss(A.decided.t)+"에 3분의 1 지점에 먼저 닿았다"};
+    if (A.decided && A.decided.why==="submit") return {k:"submit",text:mmss(A.decided.t)+"에 제출한 답에 틀린 칸이 있었다"};
+    if (A.mode==="race" && L){
+      if (A.win && L.maxBehind.n>=3 && L.lastFlip && L.lastFlip.to==="me") return {k:"comeback",text:"최대 "+L.maxBehind.n+"칸 뒤졌다가 "+mmss(L.lastFlip.t)+"에 앞섰다"};
+      if (!A.win && L.maxAhead.n>=3 && L.lastFlip && L.lastFlip.to==="him") return {k:"overtaken",text:"한때 "+L.maxAhead.n+"칸 앞섰지만 "+mmss(L.lastFlip.t)+"에 역전당했다"};
+      if (L.changes.length>=2) return {k:"swing",text:"선두가 "+(L.changes.length+1)+"번 바뀌었다. 마지막은 "+mmss(L.lastFlip.t)+(L.lastFlip.to==="me"?", 내가 앞섰다":", 그가 앞섰다")};
+      if (A.win && L.first==="me" && L.changes.length===0) return {k:"wire",text:"한 번도 선두를 내주지 않았다"+(L.maxAhead.n?" (최대 "+L.maxAhead.n+"칸 차)":"")};
+      if (A.win && L.first==="him" && L.lastFlip) return {k:"pass",text:mmss(L.lastFlip.t)+"에 그를 앞질렀다 (최대 "+L.maxBehind.n+"칸 뒤짐)"};
+      if (d!=null && Math.abs(d)<10) return {k:"close",text:(d>0?Math.round(d)+"초 먼저":Math.round(-d)+"초 늦게")+" 끝냈다"};
+      if (!A.win && L.maxBehind.n) return {k:"behind",text:"최대 "+L.maxBehind.n+"칸 뒤졌다. "+Math.round(-d)+"초 늦게 끝냈다"};
+    }
+    if (A.mode==="clean"){
+      const s=A.cond.find(x=>x.k==="slip");
+      if (A.win && !A.perfect && s) return {k:"slip",text:"처음 틀린 숫자를 놓은 때는 "+mmss(s.t)};
+      if (A.decided && A.decided.why==="limit") return {k:"limit",text:"제한보다 "+Math.round(A.myEnd-(A.limit))+"초 늦었다"};
+      if (A.win) return {k:"margin",text:"제한을 "+Math.round(A.limit-A.myEnd)+"초 남기고 끝냈다"};
+    }
+    return null;
+  }
+  /* 전체 분석. R: {mode, puz, sol, log, plan, v, opt} */
+  function analyze(R){
+    const v=R.v, end=R.sec!=null?R.sec:(v.r&&v.r.end)||0;
+    const A={mode:R.mode,win:!!v.win,perfect:!!v.perfect,myEnd:r1(end),hisEnd:R.plan?r1(R.plan.end):null,limit:v.limit||null};
+    A.diff=R.plan?r1(R.plan.end-end):null;
+    A.lead=R.plan&&R.mode!=="zone"?race(R.puz,R.log,R.plan,Math.max(end,0)):null;
+    A.zone=R.mode==="zone"&&v.r?zone(R.puz,R.log,R.plan,v):null;
+    A.cond=condTimes(R.puz,R.sol,R.log,(R.opt&&R.opt.cond)||[]);
+    A.decided=R.plan?decided(R.mode,v,R.plan,end,R.log):null;
+    A.key=key(A);
+    if (A.lead) delete A.lead.samples;
+    return A;
+  }
+  // 저장용 요약 (S.games 항목 m): 다음 비무의 '지난번' 표시에 쓴다
+  function brief(A){
+    const L=A.lead||{}, Z=A.zone;
+    return {fl:L.first||null,ch:L.changes?L.changes.length:0,mb:L.maxBehind?L.maxBehind.n:0,ma:L.maxAhead?L.maxAhead.n:0,
+      lf:L.lastFlip?L.lastFlip.t:null,df:A.diff,dt:A.decided?A.decided.t:null,dw:A.decided?A.decided.why:null,
+      z:Z?[Z.final.me,Z.final.him]:null,z5:Z&&Z.fifth?Z.fifth.t:null,z5d:Z&&Z.fifth?Z.fifth.gap:null,k:A.key?A.key.k:null};
+  }
+  return {HOLD,analyze,brief,mine,race,zone,condTimes,key};
+})();
+if (typeof module!=="undefined") module.exports=MATCH;
+
 /* 복기 비무 (순수 함수): 플레이 기록에서 실제로 오래 막혔던 국면을 찾는다.
    - 두 번의 숫자 놓기 사이가 MIN초 이상 벌어진 곳.
    - 그 순간 판에 놓인 내 숫자가 모두 맞아야 한다(오답 때문에 모순된 판은 제외).
@@ -1672,10 +1817,12 @@ var VISIT=(function(){
     Vs.wait.splice(k,1); Vs.next=[id].concat(Vs.next.filter(x=>x!==id)); return S; }
   /* 판 결과 (GROW.game 안에서 부른다). g.rematch: 방문록에서 다시 겨룬 판 → 기록만 */
   function result(S,g,ev){
-    const Vs=st(S), id=g.vid, b=entry(Vs,id), win=!!(g.v&&g.v.win), perfect=win&&g.slips===0;
+    const Vs=st(S), id=g.vid, b=entry(Vs,id), win=!!(g.v&&g.v.win), perfect=win&&!!g.v.perfect; // 완승 = 판정의 perfect (v52.1 모든 방식 같은 정의)
     b.met=1; b.tries++;
     if (win){ b.wins++; if (b.best==null||g.sc.total>b.best) b.best=g.sc.total; if (b.bestSec==null||g.sec<b.bestSec) b.bestSec=Math.round(g.sec);
       if (perfect && !b.perfect){ b.perfect=1; ev.push({k:"visitPerfect",id}); }
+      if (!perfect && !b.perfect) b.pmiss={slips:g.slips|0,when:g.when||0}; // 방문록에서 '무엇이 모자랐나' 보여 주기
+      if (perfect) delete b.pmiss;
       if (!g.rematch){ const w=Vs.wait.find(x=>x.id===id); if (w){ b.puz=w.puz; b.sol=w.sol; } Vs.wait=Vs.wait.filter(x=>x.id!==id); }
       if (b.first==null){ b.first=g.when||1; ev.push({k:"visitFirst",id});
         const n=ROSTER.filter(x=>Vs.book[x]&&Vs.book[x].first!=null).length;
@@ -1860,9 +2007,17 @@ var GROW=(function(){
   function game(S0,g){
     const S=JSON.parse(JSON.stringify(S0)), ev=[]; const open0=bossOpen(S);
     const kind=g.kind||(g.foe?"foe":"solo"), ghost=kind==="ghost";
-    const parts=[]; let n=ghost?0:1; if (!ghost) parts.push("완주 1년");
-    const perf=ghost?0:Math.round(g.sc.total/50); if (perf){ n+=perf; parts.push("점수 "+perf+"년"); }
-    if (!ghost && S.day!==g.today){ S.day=g.today; n+=2; parts.push("오늘 첫 판 2년"); }
+    /* v52.1 같은 판 다시 풀기는 내공·오늘 첫 판·문파 목표에서 뺀다 (외운 판으로 반복 획득 방지)
+       - 그림자(그때의 나), 방문록 재대결(rematch), 손님의 같은 대기 판을 두 번째 이후로 끝낸 판(repeat)
+       기록(최고·전적·완승 인장)은 그대로 갱신한다. 손님 첫 승리 보상은 처음 이길 때 한 번 준다. */
+    const wv=kind==="visit"&&!g.rematch&&S.visit?S.visit.wait.find(x=>x.id===g.vid):null;
+    const repeat=kind==="visit"&&(!!g.rematch||!!(wv&&wv.plays));
+    if (wv) wv.plays=(wv.plays|0)+1;
+    const same=ghost||repeat;
+    const parts=[]; let n=same?0:1; if (!same) parts.push("완주 1년");
+    const perf=same?0:Math.round(g.sc.total/50); if (perf){ n+=perf; parts.push("점수 "+perf+"년"); }
+    if (!same && S.day!==g.today){ S.day=g.today; n+=2; parts.push("오늘 첫 판 2년"); }
+    if (repeat) ev.push({k:"samePuzzle",rematch:!!g.rematch});
     let firstWin=false;
     if (kind==="deep"){
       const d=deepSt(S,g.foe), t=g.tier; d.tries[t]++;
@@ -1887,12 +2042,12 @@ var GROW=(function(){
     if (n) addNg(S,n,ev,parts.join(" · "));
     if (firstWin){ const fo=W.FOES[g.foe]; ev.push({k:"firstWin",foe:g.foe}); give(S,fo.reward,ev,fo.n+" 첫 승리"); }
     if (kind==="solo" && g.sc.grade==="S" && !S.solo.firstS){ S.solo.firstS=1; give(S,"h_black",ev,"객잔 마루 첫 S"); }
-    if (!ghost && S.school && W.SCHOOLS[S.school].goal.test && W.SCHOOLS[S.school].goal.test(g.sc,{slips:g.slips,subs:g.subs,stalls:g.stalls})){ S.sch[S.school].goal++; ev.push({k:"goal",school:S.school,n:S.sch[S.school].goal}); }
+    if (!same && S.school && W.SCHOOLS[S.school].goal.test && W.SCHOOLS[S.school].goal.test(g.sc,{slips:g.slips,subs:g.subs,stalls:g.stalls})){ S.sch[S.school].goal++; ev.push({k:"goal",school:S.school,n:S.sch[S.school].goal}); }
     danCheck(S,ev);
     if (!open0 && bossOpen(S)) ev.push({k:"bossOpen"}); lockIn(S);
     if (kind==="foe" && g.foe==="ferry" && g.v.win && !S.conq){ S.conq=1; ev.push({k:"conq"}); }
     if (g.review){ S.reviews=(S.reviews||[]).filter(x=>x.id!==g.review.id); S.reviews.unshift(g.review); S.reviews=S.reviews.slice(0,6); }
-    S.games.push({t:g.when||0,kind,tier:g.tier|0,vid:g.vid||null,mode:g.mode,foe:g.foe||null,sec:g.sec,score:g.sc.total,grade:g.sc.grade,time:g.sc.time,acc:g.sc.acc,ind:g.sc.ind,win:g.foe?!!g.v.win:null,perfect:g.v&&g.v.perfect?1:0,cause:g.v?g.v.cause:null,key:keyOf(g),official:(kind==="solo"||kind==="foe")&&(g.mode==="solo"||g.mode==="race"||g.mode==="clean")});
+    S.games.push({t:g.when||0,kind,tier:g.tier|0,vid:g.vid||null,mode:g.mode,foe:g.foe||null,sec:g.sec,score:g.sc.total,grade:g.sc.grade,time:g.sc.time,acc:g.sc.acc,ind:g.sc.ind,win:kind!=="solo"&&g.v?!!g.v.win:null,same:same?1:0,m:g.m||null,perfect:g.v&&g.v.perfect?1:0,cause:g.v?g.v.cause:null,key:keyOf(g),official:(kind==="solo"||kind==="foe")&&(g.mode==="solo"||g.mode==="race"||g.mode==="clean")});
     if (S.games.length>80) S.games.shift();
     return {S,ev};
   }
@@ -2749,8 +2904,31 @@ var ART=(function(){
   }
   /* 실전 머리줄의 작은 초상: 전신 원화의 머리·어깨만 잘라 그린다. 원화가 없으면 코드 인물 */
   const AVCROP={v_twins:{w:.94},v_tea:{w:.61,x:.39}};
-  function avatar(cv,who){
+  /* v53 준비: 전용 초상(정사각, 얼굴·어깨) 파일이 생기면 자르지 않고 그대로 쓴다.
+     찾는 순서: fig/{who}-av-{mood}.webp → fig/{who}-av.webp → 전신 idle 자르기(AVCROP).
+     index.json 에 없는 파일은 요청하지 않으므로, 파일이 없으면 지금과 똑같이 동작한다. mood: 기본·대치·집중·우세·열세·승리·패배 → docs/ART-REQUESTS-v53.md */
+  const MOODS=["base","face","focus","ahead","behind","win","lose"];
+  function avatar(cv,who,mood){
     if (!cv) return;
+    const gh0=who==="ghost", w0=gh0?"me":who;
+    if (w0!=="me"){
+      INK.portrait(cv,BOUT.who(w0).look,{clear:1,flip:true}); // 그림을 찾는 동안 빈 칸이 되지 않게
+      const tries=(mood&&MOODS.indexOf(mood)>=0?["fig/"+w0+"-av-"+mood+".webp"]:[]).concat(["fig/"+w0+"-av.webp"]);
+      const pick=i=>i>=tries.length?Promise.resolve(null):img(tries[i]).then(b=>b||pick(i+1));
+      const tok=cv._avt=(cv._avt|0)+1;
+      return pick(0).then(b=>{ if (cv._avt!==tok) return;
+        if (!b) return avatarCrop(cv,who);
+        INK.portrait(cv,BOUT.who(w0).look,{clear:1,flip:true});
+        const r=cv.getBoundingClientRect(), D=Math.min(2,devicePixelRatio||1), W=r.width||36, H=r.height||36;
+        cv.width=W*D; cv.height=H*D; const g=cv.getContext("2d"); g.setTransform(D,0,0,D,0,0);
+        const s=Math.max(W/b.naturalWidth,H/b.naturalHeight), w=b.naturalWidth*s, h=b.naturalHeight*s;
+        g.drawImage(b,(W-w)/2,0,w,h); // 전용 초상은 상대가 왼쪽(나)을 보게 그려 받는다 → 뒤집지 않음
+        cv.dataset.art="2"; cv.dataset.mood=mood||"base"; used.add("av-"+w0+(mood?"-"+mood:""));
+      });
+    }
+    return avatarCrop(cv,who);
+  }
+  function avatarCrop(cv,who){
     // 그림자(과거의 나)는 내 그림을 먹빛으로 흐리게. 손님·사부·상대는 BOUT.who 로 모습을 찾는다
     const ghost=who==="ghost"; if (ghost) who="me"; cv.classList.toggle("ghost",ghost);
     const lk=who==="me"?UI.look():BOUT.who(who).look;
@@ -3159,7 +3337,7 @@ var PLACE=(function(){
     const tiers=open?'<div class="tiers" role="tablist">'+[0,1,2,3].map(t=>{ const lock=t>open;
         return '<button data-tier="'+t+'" role="tab" aria-selected="'+(t===tier)+'"'+(lock?' disabled':'')+'>'+(t?t+'단':'기본')+(t&&cleared(t)?SEAL.html(t,{small:1}):'')+(t&&!lock&&!cleared(t)?'<i>새</i>':'')+'</button>'; }).join('')+'</div>':'';
     let rw;
-    if (T) rw=cleared(tier)?"기록 경신 (보상은 처음 한 번)":"낙관 · 내공 "+GROW.DEEP_NG[tier]+"년"+(tier===3?" · 칭호":"");
+    if (T) rw=cleared(tier)?"기록 경신 · 단계 보상은 이미 받음 (판마다 새 판이라 완주·점수 내공은 있다)":"낙관 · 내공 "+GROW.DEEP_NG[tier]+"년"+(tier===3?" · 칭호":"");
     else rw=GROW.beaten(S,id)?(f.mode==="clean"&&!(fs&&fs.perfect)?"완승 기록 도전":"기록 경신"):f.reward1;
     const hide=T&&T.hide;
     const zoneOpt=f.mode==="zone"&&!hide?'<dt>구역 정보 보기</dt><dd><div class="opt" data-o="reveal">'+["다 채운 뒤에만","다음 한 구역","전부"].map((t,k)=>'<button data-v="'+k+'" class="'+(S.opt.reveal===k?"on":"")+'">'+t+'</button>').join("")+'</div><small>많이 볼수록 어느 구역이 쉬운지 알게 된다.</small></dd>'+
@@ -3169,7 +3347,7 @@ var PLACE=(function(){
     show("prep",'<div class="pad"><button class="back" data-back>나루터 객잔</button></div>'+
       '<div class="wrap2"><div><div class="vs"><canvas class="l"></canvas><canvas class="r"></canvas><div class="nm"><span>'+(T?"심화 "+tier+"단 · "+T.n:f.kind)+'</span><b>'+f.n+'</b></div></div></div>'+
       '<div class="pad">'+tiers+(first&&!T?'<p class="meet">'+esc(f.meet)+'</p>':'')+(T?'<p class="say">“'+esc(T.line)+'”</p><p class="tabout">'+esc(T.about)+'</p>':(tried?'':'<p class="say">“'+esc(f.line1)+'”</p>'))+
-      '<div class="key3"><div><span>이기는 법</span><b>'+esc(T?T.win:f.win)+'</b></div><div data-condrow hidden><span>조건</span><b></b></div><div><span>시간</span><b data-par>문제를 고르는 중</b></div><div><span>얻는 것</span><b>'+esc(rw)+'</b></div>'+(tried&&!T?'<div class="last"><span>지난 판</span><b>'+lastOf(fs)+'</b></div>':'')+'</div><div data-boxes></div>'+
+      '<div class="key3"><div><span>이기는 법</span><b>'+esc(T?T.win:f.win)+'</b></div>'+'<div class="perf"><span>완승</span><b>이기고, 틀린 숫자를 한 번도 놓지 않는다 (직접 고친 것 포함) · 점수·등급과 따로</b></div>'+'<div data-condrow hidden><span>조건</span><b></b></div><div><span>시간</span><b data-par>문제를 고르는 중</b></div><div><span>얻는 것</span><b>'+esc(rw)+'</b></div>'+(tried&&!T?'<div class="last"><span>지난 판</span><b>'+lastOf(fs)+'</b></div>':'')+'</div><div data-boxes></div>'+
       '<details class="more"><summary>공략과 기록</summary><dl><dt>규칙</dt><dd>'+esc(f.rule)+'</dd><dt>그에 대해 아는 것</dt><dd>'+esc(f.fact)+'</dd><dt>실마리</dt><dd>'+esc(f.point)+'</dd>'+zoneOpt+rec+'</dl>'+(T?'':story(id))+'</details>'+
       '</div></div><div class="go"><button class="act main" data-start disabled>겨룬다</button></div>',el=>{
       portrait(el.querySelector("canvas.l"),look(),{full:1,bg0:"#1a1b20",bg1:"#0e0f12",rim:"#8a857b",who:"me",pose:"face"});
@@ -3210,12 +3388,14 @@ var PLACE=(function(){
     const pz={puz:[...src.puz].map(Number),sol:[...src.sol].map(Number)};
     const bt=BOUT.make({kind:"visit",id,vid:id},pz);
     const first=!(b&&b.first!=null);
-    const rw=o.rematch?"기록만 남는다 (보상은 첫 승리 한 번)":first?"이야기 · 방문록 인장 · 내공 "+VISIT.FIRST_NG+"년":"기록 경신";
+    // 보상 문구는 실제 지급과 같게 (v52.1): 같은 판을 다시 풀면 완주·점수 내공이 없다
+    const again=!o.rematch&&w&&w.plays>0;
+    const rw=o.rematch?"기록만 남는다 · 내공 없음 (완승 인장은 얻을 수 있다)":first?"이야기 · 방문록 인장 · 내공 "+VISIT.FIRST_NG+"년"+(again?" (같은 판이라 완주·점수 내공은 없다)":""):"기록 경신";
     const conds=bt?bt.opt.cond.filter(c=>c.k!=="keepBoxes").map(COND.name).concat(bt.opt.hide?["구역 정보 비공개"]:[]):[];
     show("prep",'<div class="pad"><button class="back" data-back>나루터 객잔</button></div>'+
       '<div class="wrap2"><div><div class="vs"><canvas class="l"></canvas><canvas class="r"></canvas><div class="nm"><span>'+(o.rematch?'다시 겨루기 · ':'손님 · ')+v.kind+'</span><b>'+esc(v.n)+'</b></div></div></div>'+
       '<div class="pad"><p class="say">“'+esc(v.line1)+'”</p><p class="tabout">'+esc(v.about)+'</p>'+
-      '<div class="key3"><div><span>이기는 법</span><b>'+esc(v.win)+'</b></div>'+(conds.length?'<div data-condrow><span>조건</span><b>'+esc(conds.join(" · "))+'</b></div>':'')+
+      '<div class="key3"><div><span>이기는 법</span><b>'+esc(v.win)+'</b></div>'+'<div class="perf"><span>완승</span><b>이기고, 틀린 숫자를 한 번도 놓지 않는다 (직접 고친 것 포함) · 점수·등급과 따로</b></div>'+(conds.length?'<div data-condrow><span>조건</span><b>'+esc(conds.join(" · "))+'</b></div>':'')+
       '<div><span>시간</span><b data-par>'+(bt?timeLine({mode:bt.mode,pace:bt.foe.pace},bt.plan):"이 판은 쓸 수 없다")+'</b></div><div><span>얻는 것</span><b>'+esc(rw)+'</b></div>'+
       (b&&b.tries?'<div class="last"><span>전적</span><b>'+b.wins+'승 '+(b.tries-b.wins)+'패'+(b.best!=null?' · 최고 '+b.best+'점':'')+'</b></div>':'')+'</div>'+
       '<div data-boxes>'+(bt&&bt.keep?'<p class="bhint">그들이 지키는 구역 (판에서도 테두리로 보인다)</p>'+grid(bt.puz,bt.keep.boxes,false):'')+'</div>'+
@@ -3256,7 +3436,7 @@ var PLACE=(function(){
   function exam(k){
     const S=st.S, E=WORLD.EXAMS[k], T=WORLD.EXAM_TALK, sc=WORLD.SCHOOLS[k], ex=(S.exam||{})[k], first=!(ex&&ex.first!=null);
     if (!GROW.examOpen(S,k)) return TRAINUI.open();
-    const rw=first?esc(E.title)+" 칭호 · 사부의 낙관 · "+ROBES.find(E.outfit).name+" 차림 · 내공 "+GROW.EXAM_NG+"년":"기록만 남는다 (보상은 처음 한 번)";
+    const rw=first?esc(E.title)+" 칭호 · 사부의 낙관 · "+ROBES.find(E.outfit).name+" 차림 · 내공 "+GROW.EXAM_NG+"년":(E.mode==="steps"?"기록만 남는다 · 통과 보상은 이미 받음":"통과 보상은 이미 받음 (판마다 새 판이라 완주·점수 내공은 있다)");
     show("prep",'<div class="pad"><button class="back" data-back>객잔 뒷방</button></div>'+
       '<div class="wrap2"><div><div class="vs exam"><canvas class="l"></canvas><canvas class="r"></canvas><div class="nm"><span>'+esc(sc.n)+' · 사범 시험</span><b>객잔의 사부</b></div></div></div>'+
       '<div class="pad">'+(ex&&ex.tries?'':'<p class="meet">'+esc(T.meet)+'</p>')+'<p class="say">“'+esc(T.line1)+'”</p><p class="tabout">'+esc(E.about)+'</p>'+
@@ -3350,10 +3530,14 @@ var PLAY=(function(){
       onLeave(()=>{ clearInterval(tick); removeEventListener("keydown",kd); document.removeEventListener("visibilitychange",vis); });
       el.querySelectorAll(".duel").forEach(d=>{ ART.avatar(d.querySelector(".av.me"),"me"); ART.avatar(d.querySelector(".av.him"),f&&f.ghost?"ghost":(f?f.id:P.foe)); });
       P.fx={lead:null,live:null,five:false,msg:"",until:0};
+      emit("start",{foe:(f&&f.id)||P.foe||null,resumed:P.log.length>0});
       draw(); hud();
     });
   }
   /* 실전 연출: 판 위가 아니라 머리줄(초상·진행)에서만. 정답 여부는 절대 쓰지 않는다 */
+  /* v52.1 → v53 준비: 판 도중 사건 알림(연출 없음). 판정은 하지 않고, 지금 화면이 아는 사실만 싣는다.
+     document 에 'naru:duel' CustomEvent 로 보낸다. 받는 쪽이 없으면 아무 일도 없다. 자세한 규약은 docs/ANIMATION-SPEC-v53.md */
+  function emit(k,d){ try{ document.dispatchEvent(new CustomEvent("naru:duel",{detail:Object.assign({k,t:Math.round(sec()*10)/10,mode:P.mode,kind:P.kind||null},d||{})})); }catch(e){} }
   function flash(side,msg){
     if (!P.fx) return; P.fx.msg=msg; P.fx.until=sec()+2.6;
     document.querySelectorAll(".duel").forEach(d=>{ d.classList.remove("fx-me","fx-him","fx-key"); void d.offsetWidth; d.classList.add(side==="me"?"fx-me":side==="him"?"fx-him":"fx-key"); });
@@ -3443,14 +3627,16 @@ var PLAY=(function(){
         const myAt=VERDICT.replay(P.puz,null,P.log).markAt[0];
         const st=myAt!==null&&myAt<hisAt?1:(t>=hisAt?-1:0);
         if (st===-1 && !P.lost) P.lost="mid";
-        if (fx0.mid!==undefined && st!==fx0.mid){ if (st===1) flash("me","처음 3분의 1에 먼저 닿았다"); if (st===-1) flash("him",f.n+jo(f.n,"이","가")+" 3분의 1에 먼저 닿았다"); }
+        if (fx0.mid!==undefined && st!==fx0.mid){ emit("mid",{who:st===1?"me":"him"}); if (st===1) flash("me","처음 3분의 1에 먼저 닿았다"); if (st===-1) flash("him",f.n+jo(f.n,"이","가")+" 3분의 1에 먼저 닿았다"); }
         fx0.mid=st;
         h+='<div class="midl">3분의 1 지점 · '+(st===1?'<b>먼저 닿았다</b>':st===-1?'<b class="him">그가 먼저 닿았다</b>':'나 '+Math.min(mine,km)+'/'+km+' · 그 '+Math.min(n,kh)+'/'+kh)+'</div>'; }
       const lead=mine>n?1:mine<n?-1:0, fx=P.fx||{};
+      if (fx.lead!=null && lead!==fx.lead) emit("lead",{to:lead===1?"me":lead===-1?"him":"tie",me:mine,him:n,lost:!!P.lost});
       if (fx.lead!=null && lead!==fx.lead && !P.lost){ if (lead===1&&fx.lead<=0) flash("me","앞질렀다"); else if (lead===-1&&fx.lead>=0) flash("him",f.n+jo(f.n,"이","가")+" 앞질렀다"); }
       fx.lead=lead;
-      const last=Math.min(emp-mine,emp-n); document.querySelectorAll(".duel").forEach(d=>d.classList.toggle("tense",last<=5&&!P.lost));
-      if (t>=P.plan.end && !fx.ended){ fx.ended=true; flash("him",f.n+jo(f.n,"이","가")+" 먼저 검을 거뒀다"); }
+      const last=Math.min(emp-mine,emp-n);
+      if (last<=10 && !fx.l10){ fx.l10=true; emit("last10",{me:emp-mine,him:emp-n}); } document.querySelectorAll(".duel").forEach(d=>d.classList.toggle("tense",last<=5&&!P.lost));
+      if (t>=P.plan.end && !fx.ended){ fx.ended=true; emit("hisEnd",{me:mine}); flash("him",f.n+jo(f.n,"이","가")+" 먼저 검을 거뒀다"); }
       let m;
       if (fx.until>t) m='<b>'+fx.msg+'</b>'+(last<=5&&!P.lost?' · 마지막 '+last+'칸':'');
       else if (t>=P.plan.end){ if (!P.lost) P.lost="slow"; m='<b>'+f.n+'</b>'+jo(f.n,"이","가")+' 먼저 검을 거뒀다. 판은 끝까지 풀 수 있다.'; }
@@ -3468,6 +3654,9 @@ var PLAY=(function(){
     if (P.mode==="zone"){
       const live=zoneLive(), rv=P.opt.hide?0:P.opt.reveal|0, a=live.filter(x=>x===1).length, b=live.filter(x=>x===-1).length;
       const fx=P.fx||{}, prev=fx.live;
+      if (prev){ live.forEach((z,k)=>{ if (z!==prev[k]) emit("zone",{box:k,to:z===1?"me":z===-1?"him":"none",me:a,him:b}); });
+        if (a===4&&b===4&&!fx.t44){ fx.t44=true; emit("tie44"); }
+        if (a>=5&&!fx.five) emit("five"); }
       if (prev){ live.forEach((z,k)=>{ if (z!==prev[k]){ if (z===1) flash("me",(k+1)+"번 구역 선점 · 잠정"); else if (z===-1) flash("him",f.n+jo(f.n,"이","가")+" "+(k+1)+"번 구역을 가져갔다"); } });
         if (a>=5&&!fx.five){ fx.five=true; flash("key","다섯째 구역. 다 맞게 끝내면 이긴다"); } }
       if (prev) fx.chg=live.map((z,k)=>z!==prev[k]&&z!==0?t:(fx.chg?fx.chg[k]:-9));
@@ -3510,11 +3699,14 @@ var PLAY=(function(){
     const v=P.mode==="solo"?{win:null}:VERDICT.judge(P.mode,P.puz,P.sol,P.log,P.plan,P.opt);
     const r=VERDICT.replay(P.puz,P.sol,P.log);
     const kind=P.kind||(P.foe?"foe":"solo");
-    const g={kind,tier:P.tier|0,vid:P.vid||null,rid:P.rid||null,rematch:P.rematch|0,school:P.school||null,who:opp(),mode:P.mode,foe:P.foe,sc,v,sec:t,stalls:stalls(P.log),slips:r.slips.length,subs:r.subs.length,today:UI.today(),when:P.when};
+    // v52.1 경기 분석: 실제 기록과 상대 시간표로 계산한 사건(결과 화면·다음 비무의 '지난번' 표시에 쓴다)
+    let MA=null; if (P.plan && typeof MATCH!=="undefined"){ try{ MA=MATCH.analyze({mode:P.mode,puz:P.puz,sol:P.sol,log:P.log,plan:P.plan,v,opt:P.opt,sec:t}); }catch(e){ MA=null; } }
+    const g={match:MA,m:MA?MATCH.brief(MA):null,kind,tier:P.tier|0,vid:P.vid||null,rid:P.rid||null,rematch:P.rematch|0,school:P.school||null,who:opp(),mode:P.mode,foe:P.foe,sc,v,sec:t,stalls:stalls(P.log),slips:r.slips.length,subs:r.subs.length,today:UI.today(),when:P.when};
     g.review=kind==="ghost"?null:reviewOf();
     // 판 저장 (그림자 대결은 저장하지 않는다). 실패해도 진행·보상은 그대로
     if (kind!=="ghost" && typeof REPLAYS!=="undefined"){ try{ const w=REPLAYS.add(REPLAYS.entry(P,{sec:Math.round(t*10)/10,score:sc.total,win:v.win})); g.saved=w.kept; if (!w.kept) toast("저장 공간이 모자라 이번 판의 입력 기록은 남기지 못했다"); }catch(e){ g.saved=false; } }
     const res=GROW.game(st.S,g); const before=st.S; st.set(res.S);
+    if (kind!=="solo") emit("decided",{win:!!v.win,perfect:!!v.perfect,cause:v.cause||null,key:MA&&MA.key?MA.key.k:null,first:res.ev.some(e=>e.k==="firstWin"||e.k==="visitFirst")});
     RESULT.show(Object.assign({P,before,ev:res.ev},g));
   }
   return {quit,start,bout,resume,pickPuzzle,sec,get P(){return P;},set forced(x){forced=x;},press,erase,undo,select(i){P.sel=i;},draw};
@@ -3541,11 +3733,12 @@ var RESULT=(function(){
     if (R.mode==="race"){
       const m=v.rival.marks, me=v.r.markAt;
       const tbl='<div class="split"><span class="h"></span><span class="h">나</span><span class="h">'+f.n+'</span>'+["3분의 1","3분의 2","끝"].map((n,k)=>'<span class="h">'+n+'</span><span class="'+(me[k]!=null&&me[k]<m[k]?"lead":"lag")+'">'+(me[k]!=null?fmt(me[k]):"—")+'</span><span>'+fmt(m[k])+'</span>').join("")+'</div>';
-      if (v.win) return {h:jo(f.n,"을","를")+" 따라잡았다",p:fmt(R.sec)+"에 끝냈다. 그는 "+fmt(v.rival.end)+". "+(me[0]>m[0]?"초반엔 뒤졌지만 그가 느려지는 후반에 앞질렀다.":"처음부터 앞서 나갔다."),x:tbl};
+      if (v.win) return {h:jo(f.n,"을","를")+" 따라잡았다",p:fmt(R.sec)+"에 끝냈다. 그는 "+fmt(v.rival.end)+".",x:tbl};
       if (v.cause==="mid") return {h:"처음 3분의 1을 내줬다",p:"그가 "+fmt(v.mid.him)+"에 3분의 1에 닿았다. 너는 "+(v.mid.me!=null?fmt(v.mid.me):"—")+". 이 비무는 초반과 끝을 모두 앞서야 이긴다."+(R.sec<v.rival.end?" 끝은 네가 먼저였다.":""),x:tbl};
       if (v.cause==="submit") return {h:"제출한 답이 틀렸다",p:"틀린 칸이 있는 채로 판을 채웠다. 추월전은 틀린 칸 없이 먼저 끝내야 이긴다."+(R.sec?" 끝까지 풀어 "+fmt(R.sec)+"에 마쳤다.":""),x:tbl};
       const gap=R.sec-v.rival.end, k=[0,1,2].find(k=>me[k]!=null&&me[k]-m[k]>0)??2;
-      const where=k===0?"초반 3분의 1에서 이미 "+dur(me[0]-m[0])+" 뒤졌다.":k===1?"초반은 대등했지만 중반에 벌어졌다.":"후반에 따라붙었지만 모자랐다.";
+      // 표의 세 지점(3분의 1·2·끝) 기록만으로 말한다
+      const where=k===0?"3분의 1 지점에서 이미 "+dur(me[0]-m[0])+" 늦었다.":k===1?"3분의 1 지점까지는 앞섰고, 3분의 2 지점에서 늦었다.":"3분의 2 지점까지는 앞섰고, 끝에서 늦었다.";
       return {h:dur(gap)+" 늦었다",p:fmt(R.sec)+"에 끝냈다. 그는 "+fmt(v.rival.end)+". "+where,x:tbl};
     }
     if (R.mode==="clean"){
@@ -3581,6 +3774,7 @@ var RESULT=(function(){
       if (e.k==="firstS") lines.push('나루터 숙달 '+GROW.mastery(st.S)+'/3');
       if (e.k==="bossOpen") lines.push('<b>나루의 주인</b>이 상대해 준다');
       if (e.k==="conq") lines.push('<b>나루터 객잔 정복</b>');
+      if (e.k==="samePuzzle") lines.push(e.rematch?'그때 그 판으로 다시 겨룬 판이라 내공은 없다. 기록과 완승 인장은 남는다.':'같은 판을 다시 푼 판이라 완주·점수 내공은 없다. 기록은 남는다.');
       if (e.k==="visitFirst") lines.push(SEAL.html(e.id,{small:1})+'방문록에 <b>'+esc(VISIT.V[e.id].n)+'</b> · 이야기가 열렸다');
       if (e.k==="visitPerfect") lines.push(SEAL.html(e.id,{small:1,perfect:1})+'완승 · 인장에 테두리가 둘렸다');
       if (e.k==="outfit"){ const skin=ROBES.find(e.id); if (skin) gifts.push('<div class="gift"><img alt="" data-skin="'+e.id+'"><div><b>'+skin.name+'</b><p>'+esc(e.why)+'</p><button class="lnk" data-wear="'+e.id+'">지금 입기</button></div></div>'); }
@@ -3612,6 +3806,15 @@ var RESULT=(function(){
     return '<div class="gcmp"><h3>막혔던 순간</h3><ul>'+rows+'</ul><div class="gsp"><span>처음 20칸 '+sp(a.first,b.first)+'</span><span>가운데 '+sp(a.mid,b.mid)+'</span><span>마지막 10칸 '+sp(a.last,b.last)+'</span></div>'+
       '<p class="sm">같은 판을 다시 푼 기록이라 공식 기록·실력 평가에 넣지 않는다.</p></div>';
   }
+  /* v52.1 결정적 사건 한 줄 (MATCH: 실제 기록과 상대 시간표로 계산) */
+  function keyEv(R){ const k=R.match&&R.match.key; return k?'<p class="keyev"><span>결정적 사건</span>'+esc(k.text)+'</p>':''; }
+  /* 이겼지만 완승이 아닐 때 그 사유 (끝난 뒤에만 보이는 정보) */
+  function pmiss(R,w){
+    if (!w||R.v.perfect||R.kind==="exam"||R.mode==="solo") return '';
+    const L=R.v.slipList||[], n=L.length; if (!n) return '';
+    if (R.mode==="clean") return '';   // 정확성 비무는 위 설명에 이미 있다
+    return '<p class="pmiss"><span>완승이 아닌 이유</span>틀린 숫자를 '+n+'번 놓았다(직접 고친 것 포함): '+L.slice(0,3).map(x=>cellN(x.i)+'에 '+x.d+' · '+fmt(x.t)).join(', ')+(n>3?' 외 '+(n-3)+'곳':'')+'. 점수·등급과는 따로 센다.</p>';
+  }
   function act(el,n,R){
     const f=R.foe;
     return ()=>{
@@ -3634,7 +3837,7 @@ var RESULT=(function(){
   function show_(R){
     const f=oppOf(R), t=talk(R), v=R.v, w=f?v.win:null, W=why(R), sc=R.sc;
     const say=f&&t&&t.lineWin?'<p class="say">“'+esc(w?(v.perfect&&t.linePerfect?t.linePerfect:t.lineWin):t.lineLose)+'”</p>':'';
-    const off=R.kind==="deep"?'심화 기록 · 공식 기록 아님':R.kind==="visit"?'손님 기록 · 공식 기록 아님':R.kind==="exam"?'사범 시험 · 공식 기록 아님':R.kind==="ghost"?'같은 판 다시 풀기 · 공식 기록 아님':R.mode==="zone"?'연습 기록':'공식 기록';
+    const off=R.kind==="deep"?'심화 기록 · 공식 기록 아님':R.kind==="visit"?(R.rematch?'방문록 재대결 · 내공 없음 · 공식 기록 아님':'손님 기록 · 공식 기록 아님'):R.kind==="exam"?'사범 시험 · 공식 기록 아님':R.kind==="ghost"?'같은 판 다시 풀기 · 공식 기록 아님':R.mode==="zone"?'연습 기록':'공식 기록';
     const nx=GROW.nextAfter(st.S,R,R.ev), G=gainsHtml(R);
     const boss=R.kind==="foe"&&R.foe&&WORLD.FOES[R.foe].boss;
     const tag=R.kind==="exam"?(w?"사범 시험 통과":"불합격"):(R.kind==="deep"?"심화 "+R.tier+"단 ":"")+(f?(w?(boss?"정복":v.perfect?"완승":"승리"):"패배"):"완주");
@@ -3642,7 +3845,7 @@ var RESULT=(function(){
       '<div class="score"><div class="parts"><span>시간 <b>'+sc.time+'</b>/40</span><span>정확도 <b>'+sc.acc+'</b>/30</span><span>혼자 힘 <b>'+sc.ind+'</b>/30</span></div>'+
       '<small>'+(R.P.rev?"제출 때 찾아낸 오답 "+R.P.rev+"개 −"+R.P.rev*8+". ":"")+(R.slips&&R.P.rev<R.slips?"스스로 고친 숫자 "+(R.slips-R.P.rev)+"개는 감점 없음.":"")+'</small></div>'+(R.kind==="foe"&&R.foe?PLACE.story(R.foe):"")+'</details>';
     show("res",'<div class="rtop pad"><button class="back" data-home>나루터 객잔</button></div><div class="wrap2"><div><div class="vs '+(f?(w?"win":"lose"):"solo")+'"><canvas class="l"></canvas>'+(f?'<canvas class="r"></canvas>':'')+'<div class="st">'+(f?(w?seal(boss?"정복":v.perfect?"완승":"격파","big"):seal("패","big dim")):seal(sc.grade,"big"))+'</div></div></div>'+
-      '<div class="pad"><div class="verdict '+(f?(w?"win":"lose"):"solo")+'"><span class="vtag">'+tag+'</span><span class="vsc">'+sc.total+' '+sc.grade+'</span></div><h1>'+esc(W.h)+'</h1><p class="why">'+W.p+'</p>'+
+      '<div class="pad"><div class="verdict '+(f?(w?"win":"lose"):"solo")+'"><span class="vtag">'+tag+'</span><span class="vsc">'+sc.total+' '+sc.grade+'</span></div><h1>'+esc(W.h)+'</h1><p class="why">'+W.p+'</p>'+keyEv(R)+pmiss(R,w)+
       (R.kind==="ghost"?ghostCmp(R):'')+(R.ev.some(e=>e.k==="examAll")?'<blockquote class="vstory">'+esc(WORLD.EXAM_TALK.final)+'</blockquote>':'')+
       (R.ev.some(e=>e.k==="visitFirst")?'<blockquote class="vstory">'+esc(VISIT.V[R.vid].story)+'</blockquote>':'')+
       (G.gifts?'<div class="rewards">'+G.gifts+'</div>':'')+G.lines+schoolGoal(R)+detail+'</div></div>'+
@@ -4160,7 +4363,7 @@ var BOOK=(function(){
     UI.sheet('<div class="gsheet"><canvas data-av="'+id+'"></canvas><div><h2>'+esc(v.n)+'</h2><p class="sm">'+v.kind+'</p>'+
       (k==="won"||k==="perfect"?SEAL.html(id,{perfect:k==="perfect"}):'')+'</div></div>'+
       (k==="won"||k==="perfect"?'<blockquote class="vstory">'+esc(v.story)+'</blockquote>':'<p class="sm">이기면 이 손님의 이야기가 열린다.</p>')+
-      '<dl class="brec"><dt>전적</dt><dd>'+b.wins+'승 '+(b.tries-b.wins)+'패</dd>'+(b.best!=null?'<dt>최고</dt><dd>'+b.best+'점 · '+fmt(b.bestSec)+'</dd>':'')+'<dt>완승</dt><dd>'+(b.perfect?'했다 (틀린 숫자 없이 이김)':'아직')+'</dd></dl>'+
+      '<dl class="brec"><dt>전적</dt><dd>'+b.wins+'승 '+(b.tries-b.wins)+'패</dd>'+(b.best!=null?'<dt>최고</dt><dd>'+b.best+'점 · '+fmt(b.bestSec)+'</dd>':'')+'<dt>완승</dt><dd>'+(b.perfect?'했다 (틀린 숫자 없이 이김)':b.pmiss?'아직 · 지난 승리에서 틀린 숫자 '+b.pmiss.slips+'번 (직접 고친 것 포함)':'아직 · 이기고 틀린 숫자를 한 번도 놓지 않으면 된다')+'</dd></dl>'+
       (b.puz?'<button class="act main" data-re>그때 그 판으로 다시 겨룬다</button><p class="sm">기록만 남는다. 보상은 첫 승리 한 번뿐이다.</p>':''),el=>{
       ART.avatar(el.querySelector("canvas[data-av]"),id); SEAL.load(el);
       const re=el.querySelector("[data-re]"); if (re) re.onclick=()=>{ UI.sheetOff(); PLACE.visit(id,{rematch:1}); };

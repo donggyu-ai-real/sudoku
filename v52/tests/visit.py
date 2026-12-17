@@ -30,7 +30,7 @@ with sync_playwright() as pw:
         T(f'{w} 손님 판: 판 위 상반신 두 사람',e("[...document.querySelectorAll('.duel canvas.av')].filter(c=>c.offsetParent).length")>=2)
         end=e("PLAY.P.plan.end"); e(f"__v50.fill({{total:{end*.6}}})"); p.wait_for_timeout(1500)
         e("document.querySelector('#moment')&&document.querySelector('#moment').click()"); p.wait_for_timeout(300)
-        T(f'{w} 결과: 승리 + 손님 이야기',"승리" in p.inner_text('.vtag') and p.locator('.vstory').count()==1)
+        T(f'{w} 결과: 승리 + 손님 이야기',p.inner_text('.vtag') in ("승리","완승") and p.locator('.vstory').count()==1)
         T(f'{w} 결과: 방문록 등록 줄','방문록' in p.inner_text('.glines'))
         T(f'{w} 결과: 공식 기록 아님','공식 기록 아님' in p.inner_text('details.more summary'))
         T(f'{w} 다음: 방문록을 펼친다',p.locator('[data-n1][data-book]').count()==1)

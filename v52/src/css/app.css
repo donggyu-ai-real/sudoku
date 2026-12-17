@@ -627,3 +627,8 @@ img.tmp{opacity:.6;filter:sepia(.4)}
 .scr.book.paper{background-size:cover;background-position:center top}
 /* 대치 화면 작은 꼬리표: 밝은 옷 위에서도 읽히게 */
 .prep .vs .nm span{display:inline-block;background:rgba(12,12,14,.78);padding:2px 7px;color:#d06a5c;text-shadow:none}
+/* v52.1 결정적 사건 · 완승 사유 */
+.keyev,.pmiss{margin:8px 0;font-size:14px;line-height:1.6;color:var(--ink)}
+.keyev span,.pmiss span{display:inline-block;font-size:11px;letter-spacing:.08em;color:var(--gold);border:1px solid #4a4030;padding:1px 6px;margin-right:8px;vertical-align:1px}
+.pmiss{color:var(--soft)}.pmiss span{color:var(--soft);border-color:#3a3833}
+.key3 .perf b{color:var(--soft);font-size:13px}

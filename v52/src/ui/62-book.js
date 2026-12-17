@@ -32,7 +32,7 @@ var BOOK=(function(){
     UI.sheet('<div class="gsheet"><canvas data-av="'+id+'"></canvas><div><h2>'+esc(v.n)+'</h2><p class="sm">'+v.kind+'</p>'+
       (k==="won"||k==="perfect"?SEAL.html(id,{perfect:k==="perfect"}):'')+'</div></div>'+
       (k==="won"||k==="perfect"?'<blockquote class="vstory">'+esc(v.story)+'</blockquote>':'<p class="sm">이기면 이 손님의 이야기가 열린다.</p>')+
-      '<dl class="brec"><dt>전적</dt><dd>'+b.wins+'승 '+(b.tries-b.wins)+'패</dd>'+(b.best!=null?'<dt>최고</dt><dd>'+b.best+'점 · '+fmt(b.bestSec)+'</dd>':'')+'<dt>완승</dt><dd>'+(b.perfect?'했다 (틀린 숫자 없이 이김)':'아직')+'</dd></dl>'+
+      '<dl class="brec"><dt>전적</dt><dd>'+b.wins+'승 '+(b.tries-b.wins)+'패</dd>'+(b.best!=null?'<dt>최고</dt><dd>'+b.best+'점 · '+fmt(b.bestSec)+'</dd>':'')+'<dt>완승</dt><dd>'+(b.perfect?'했다 (틀린 숫자 없이 이김)':b.pmiss?'아직 · 지난 승리에서 틀린 숫자 '+b.pmiss.slips+'번 (직접 고친 것 포함)':'아직 · 이기고 틀린 숫자를 한 번도 놓지 않으면 된다')+'</dd></dl>'+
       (b.puz?'<button class="act main" data-re>그때 그 판으로 다시 겨룬다</button><p class="sm">기록만 남는다. 보상은 첫 승리 한 번뿐이다.</p>':''),el=>{
       ART.avatar(el.querySelector("canvas[data-av]"),id); SEAL.load(el);
       const re=el.querySelector("[data-re]"); if (re) re.onclick=()=>{ UI.sheetOff(); PLACE.visit(id,{rematch:1}); };

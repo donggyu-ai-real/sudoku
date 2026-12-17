@@ -75,9 +75,17 @@ var GROW=(function(){
   function game(S0,g){
     const S=JSON.parse(JSON.stringify(S0)), ev=[]; const open0=bossOpen(S);
     const kind=g.kind||(g.foe?"foe":"solo"), ghost=kind==="ghost";
-    const parts=[]; let n=ghost?0:1; if (!ghost) parts.push("완주 1년");
-    const perf=ghost?0:Math.round(g.sc.total/50); if (perf){ n+=perf; parts.push("점수 "+perf+"년"); }
-    if (!ghost && S.day!==g.today){ S.day=g.today; n+=2; parts.push("오늘 첫 판 2년"); }
+    /* v52.1 같은 판 다시 풀기는 내공·오늘 첫 판·문파 목표에서 뺀다 (외운 판으로 반복 획득 방지)
+       - 그림자(그때의 나), 방문록 재대결(rematch), 손님의 같은 대기 판을 두 번째 이후로 끝낸 판(repeat)
+       기록(최고·전적·완승 인장)은 그대로 갱신한다. 손님 첫 승리 보상은 처음 이길 때 한 번 준다. */
+    const wv=kind==="visit"&&!g.rematch&&S.visit?S.visit.wait.find(x=>x.id===g.vid):null;
+    const repeat=kind==="visit"&&(!!g.rematch||!!(wv&&wv.plays));
+    if (wv) wv.plays=(wv.plays|0)+1;
+    const same=ghost||repeat;
+    const parts=[]; let n=same?0:1; if (!same) parts.push("완주 1년");
+    const perf=same?0:Math.round(g.sc.total/50); if (perf){ n+=perf; parts.push("점수 "+perf+"년"); }
+    if (!same && S.day!==g.today){ S.day=g.today; n+=2; parts.push("오늘 첫 판 2년"); }
+    if (repeat) ev.push({k:"samePuzzle",rematch:!!g.rematch});
     let firstWin=false;
     if (kind==="deep"){
       const d=deepSt(S,g.foe), t=g.tier; d.tries[t]++;
@@ -102,12 +110,12 @@ var GROW=(function(){
     if (n) addNg(S,n,ev,parts.join(" · "));
     if (firstWin){ const fo=W.FOES[g.foe]; ev.push({k:"firstWin",foe:g.foe}); give(S,fo.reward,ev,fo.n+" 첫 승리"); }
     if (kind==="solo" && g.sc.grade==="S" && !S.solo.firstS){ S.solo.firstS=1; give(S,"h_black",ev,"객잔 마루 첫 S"); }
-    if (!ghost && S.school && W.SCHOOLS[S.school].goal.test && W.SCHOOLS[S.school].goal.test(g.sc,{slips:g.slips,subs:g.subs,stalls:g.stalls})){ S.sch[S.school].goal++; ev.push({k:"goal",school:S.school,n:S.sch[S.school].goal}); }
+    if (!same && S.school && W.SCHOOLS[S.school].goal.test && W.SCHOOLS[S.school].goal.test(g.sc,{slips:g.slips,subs:g.subs,stalls:g.stalls})){ S.sch[S.school].goal++; ev.push({k:"goal",school:S.school,n:S.sch[S.school].goal}); }
     danCheck(S,ev);
     if (!open0 && bossOpen(S)) ev.push({k:"bossOpen"}); lockIn(S);
     if (kind==="foe" && g.foe==="ferry" && g.v.win && !S.conq){ S.conq=1; ev.push({k:"conq"}); }
     if (g.review){ S.reviews=(S.reviews||[]).filter(x=>x.id!==g.review.id); S.reviews.unshift(g.review); S.reviews=S.reviews.slice(0,6); }
-    S.games.push({t:g.when||0,kind,tier:g.tier|0,vid:g.vid||null,mode:g.mode,foe:g.foe||null,sec:g.sec,score:g.sc.total,grade:g.sc.grade,time:g.sc.time,acc:g.sc.acc,ind:g.sc.ind,win:g.foe?!!g.v.win:null,perfect:g.v&&g.v.perfect?1:0,cause:g.v?g.v.cause:null,key:keyOf(g),official:(kind==="solo"||kind==="foe")&&(g.mode==="solo"||g.mode==="race"||g.mode==="clean")});
+    S.games.push({t:g.when||0,kind,tier:g.tier|0,vid:g.vid||null,mode:g.mode,foe:g.foe||null,sec:g.sec,score:g.sc.total,grade:g.sc.grade,time:g.sc.time,acc:g.sc.acc,ind:g.sc.ind,win:kind!=="solo"&&g.v?!!g.v.win:null,same:same?1:0,m:g.m||null,perfect:g.v&&g.v.perfect?1:0,cause:g.v?g.v.cause:null,key:keyOf(g),official:(kind==="solo"||kind==="foe")&&(g.mode==="solo"||g.mode==="race"||g.mode==="clean")});
     if (S.games.length>80) S.games.shift();
     return {S,ev};
   }

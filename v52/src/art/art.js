@@ -52,8 +52,31 @@ var ART=(function(){
   }
   /* 실전 머리줄의 작은 초상: 전신 원화의 머리·어깨만 잘라 그린다. 원화가 없으면 코드 인물 */
   const AVCROP={v_twins:{w:.94},v_tea:{w:.61,x:.39}};
-  function avatar(cv,who){
+  /* v53 준비: 전용 초상(정사각, 얼굴·어깨) 파일이 생기면 자르지 않고 그대로 쓴다.
+     찾는 순서: fig/{who}-av-{mood}.webp → fig/{who}-av.webp → 전신 idle 자르기(AVCROP).
+     index.json 에 없는 파일은 요청하지 않으므로, 파일이 없으면 지금과 똑같이 동작한다. mood: 기본·대치·집중·우세·열세·승리·패배 → docs/ART-REQUESTS-v53.md */
+  const MOODS=["base","face","focus","ahead","behind","win","lose"];
+  function avatar(cv,who,mood){
     if (!cv) return;
+    const gh0=who==="ghost", w0=gh0?"me":who;
+    if (w0!=="me"){
+      INK.portrait(cv,BOUT.who(w0).look,{clear:1,flip:true}); // 그림을 찾는 동안 빈 칸이 되지 않게
+      const tries=(mood&&MOODS.indexOf(mood)>=0?["fig/"+w0+"-av-"+mood+".webp"]:[]).concat(["fig/"+w0+"-av.webp"]);
+      const pick=i=>i>=tries.length?Promise.resolve(null):img(tries[i]).then(b=>b||pick(i+1));
+      const tok=cv._avt=(cv._avt|0)+1;
+      return pick(0).then(b=>{ if (cv._avt!==tok) return;
+        if (!b) return avatarCrop(cv,who);
+        INK.portrait(cv,BOUT.who(w0).look,{clear:1,flip:true});
+        const r=cv.getBoundingClientRect(), D=Math.min(2,devicePixelRatio||1), W=r.width||36, H=r.height||36;
+        cv.width=W*D; cv.height=H*D; const g=cv.getContext("2d"); g.setTransform(D,0,0,D,0,0);
+        const s=Math.max(W/b.naturalWidth,H/b.naturalHeight), w=b.naturalWidth*s, h=b.naturalHeight*s;
+        g.drawImage(b,(W-w)/2,0,w,h); // 전용 초상은 상대가 왼쪽(나)을 보게 그려 받는다 → 뒤집지 않음
+        cv.dataset.art="2"; cv.dataset.mood=mood||"base"; used.add("av-"+w0+(mood?"-"+mood:""));
+      });
+    }
+    return avatarCrop(cv,who);
+  }
+  function avatarCrop(cv,who){
     // 그림자(과거의 나)는 내 그림을 먹빛으로 흐리게. 손님·사부·상대는 BOUT.who 로 모습을 찾는다
     const ghost=who==="ghost"; if (ghost) who="me"; cv.classList.toggle("ghost",ghost);
     const lk=who==="me"?UI.look():BOUT.who(who).look;

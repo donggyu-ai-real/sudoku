@@ -48,6 +48,10 @@ var VERDICT=(function(){
       if (out.win && !c.ok){ out.win=false; out.cause="cond"; }
       if (mode==="clean" && c.ok===false) out.perfect=false;
     }
+    // v52.1 완승: 모든 방식에서 같은 정의 — 이기고, 틀린 숫자를 한 번도 놓지 않음(직접 고친 것 포함). 점수·등급과는 따로
+    if (mode!=="clean") out.perfect=!!out.win && !!out.r && out.r.slips.length===0;
+    out.slipList=out.r?out.r.slips.map(x=>({i:x.i,d:x.d,t:x.t})):[];
+    if (!out.win) out.perfect=false;
     return out;
   }
   function base(mode,puz,sol,log,plan,opt){

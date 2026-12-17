@@ -47,7 +47,8 @@ export async function run({ctx,T,FIX,root}){
   T('방문록 재대결: 보상 없음, 기록만',!again.ev.some(e=>e.k==='visitFirst')&&(again.S.ng-S.ng)===gain1-VISIT.FIRST_NG-0&&again.S.visit.book.v_tea.wins===2,[again.S.ng-S.ng,gain1]);
   T('새로고침해도 보상 중복 없음 (같은 결과를 다시 적용해도 첫 승리 표시가 막음)',!GROW.game(GROW.sane(JSON.parse(JSON.stringify(S))),G('v_tea',true,{rematch:1})).ev.some(e=>e.k==='visitFirst'));
   T('손님 판은 공식 기록 아님',S.games.slice(-2).every(x=>x.official===false&&x.kind==='visit'));
-  g=GROW.game(S,G('v_monk',true,{slips:0})); 
+  g=GROW.game(S,G('v_monk',true,{slips:0,v:{win:true,perfect:true,rival:{end:300}}})); // v52.1: 완승은 판정(VERDICT)의 perfect를 그대로 쓴다
+
   T('완승(틀린 숫자 0): 인장 테두리',g.ev.some(e=>e.k==='visitPerfect')&&g.S.visit.book.v_monk.perfect===1);
   // 차림: 넷·여덟
   let Q=GROW.fresh(); const four=VISIT.ROSTER.slice(0,4);

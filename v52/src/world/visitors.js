@@ -107,10 +107,12 @@ var VISIT=(function(){
     Vs.wait.splice(k,1); Vs.next=[id].concat(Vs.next.filter(x=>x!==id)); return S; }
   /* 판 결과 (GROW.game 안에서 부른다). g.rematch: 방문록에서 다시 겨룬 판 → 기록만 */
   function result(S,g,ev){
-    const Vs=st(S), id=g.vid, b=entry(Vs,id), win=!!(g.v&&g.v.win), perfect=win&&g.slips===0;
+    const Vs=st(S), id=g.vid, b=entry(Vs,id), win=!!(g.v&&g.v.win), perfect=win&&!!g.v.perfect; // 완승 = 판정의 perfect (v52.1 모든 방식 같은 정의)
     b.met=1; b.tries++;
     if (win){ b.wins++; if (b.best==null||g.sc.total>b.best) b.best=g.sc.total; if (b.bestSec==null||g.sec<b.bestSec) b.bestSec=Math.round(g.sec);
       if (perfect && !b.perfect){ b.perfect=1; ev.push({k:"visitPerfect",id}); }
+      if (!perfect && !b.perfect) b.pmiss={slips:g.slips|0,when:g.when||0}; // 방문록에서 '무엇이 모자랐나' 보여 주기
+      if (perfect) delete b.pmiss;
       if (!g.rematch){ const w=Vs.wait.find(x=>x.id===id); if (w){ b.puz=w.puz; b.sol=w.sol; } Vs.wait=Vs.wait.filter(x=>x.id!==id); }
       if (b.first==null){ b.first=g.when||1; ev.push({k:"visitFirst",id});
         const n=ROSTER.filter(x=>Vs.book[x]&&Vs.book[x].first!=null).length;

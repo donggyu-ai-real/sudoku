@@ -59,10 +59,14 @@ var PLAY=(function(){
       onLeave(()=>{ clearInterval(tick); removeEventListener("keydown",kd); document.removeEventListener("visibilitychange",vis); });
       el.querySelectorAll(".duel").forEach(d=>{ ART.avatar(d.querySelector(".av.me"),"me"); ART.avatar(d.querySelector(".av.him"),f&&f.ghost?"ghost":(f?f.id:P.foe)); });
       P.fx={lead:null,live:null,five:false,msg:"",until:0};
+      emit("start",{foe:(f&&f.id)||P.foe||null,resumed:P.log.length>0});
       draw(); hud();
     });
   }
   /* 실전 연출: 판 위가 아니라 머리줄(초상·진행)에서만. 정답 여부는 절대 쓰지 않는다 */
+  /* v52.1 → v53 준비: 판 도중 사건 알림(연출 없음). 판정은 하지 않고, 지금 화면이 아는 사실만 싣는다.
+     document 에 'naru:duel' CustomEvent 로 보낸다. 받는 쪽이 없으면 아무 일도 없다. 자세한 규약은 docs/ANIMATION-SPEC-v53.md */
+  function emit(k,d){ try{ document.dispatchEvent(new CustomEvent("naru:duel",{detail:Object.assign({k,t:Math.round(sec()*10)/10,mode:P.mode,kind:P.kind||null},d||{})})); }catch(e){} }
   function flash(side,msg){
     if (!P.fx) return; P.fx.msg=msg; P.fx.until=sec()+2.6;
     document.querySelectorAll(".duel").forEach(d=>{ d.classList.remove("fx-me","fx-him","fx-key"); void d.offsetWidth; d.classList.add(side==="me"?"fx-me":side==="him"?"fx-him":"fx-key"); });
@@ -152,14 +156,16 @@ var PLAY=(function(){
         const myAt=VERDICT.replay(P.puz,null,P.log).markAt[0];
         const st=myAt!==null&&myAt<hisAt?1:(t>=hisAt?-1:0);
         if (st===-1 && !P.lost) P.lost="mid";
-        if (fx0.mid!==undefined && st!==fx0.mid){ if (st===1) flash("me","처음 3분의 1에 먼저 닿았다"); if (st===-1) flash("him",f.n+jo(f.n,"이","가")+" 3분의 1에 먼저 닿았다"); }
+        if (fx0.mid!==undefined && st!==fx0.mid){ emit("mid",{who:st===1?"me":"him"}); if (st===1) flash("me","처음 3분의 1에 먼저 닿았다"); if (st===-1) flash("him",f.n+jo(f.n,"이","가")+" 3분의 1에 먼저 닿았다"); }
         fx0.mid=st;
         h+='<div class="midl">3분의 1 지점 · '+(st===1?'<b>먼저 닿았다</b>':st===-1?'<b class="him">그가 먼저 닿았다</b>':'나 '+Math.min(mine,km)+'/'+km+' · 그 '+Math.min(n,kh)+'/'+kh)+'</div>'; }
       const lead=mine>n?1:mine<n?-1:0, fx=P.fx||{};
+      if (fx.lead!=null && lead!==fx.lead) emit("lead",{to:lead===1?"me":lead===-1?"him":"tie",me:mine,him:n,lost:!!P.lost});
       if (fx.lead!=null && lead!==fx.lead && !P.lost){ if (lead===1&&fx.lead<=0) flash("me","앞질렀다"); else if (lead===-1&&fx.lead>=0) flash("him",f.n+jo(f.n,"이","가")+" 앞질렀다"); }
       fx.lead=lead;
-      const last=Math.min(emp-mine,emp-n); document.querySelectorAll(".duel").forEach(d=>d.classList.toggle("tense",last<=5&&!P.lost));
-      if (t>=P.plan.end && !fx.ended){ fx.ended=true; flash("him",f.n+jo(f.n,"이","가")+" 먼저 검을 거뒀다"); }
+      const last=Math.min(emp-mine,emp-n);
+      if (last<=10 && !fx.l10){ fx.l10=true; emit("last10",{me:emp-mine,him:emp-n}); } document.querySelectorAll(".duel").forEach(d=>d.classList.toggle("tense",last<=5&&!P.lost));
+      if (t>=P.plan.end && !fx.ended){ fx.ended=true; emit("hisEnd",{me:mine}); flash("him",f.n+jo(f.n,"이","가")+" 먼저 검을 거뒀다"); }
       let m;
       if (fx.until>t) m='<b>'+fx.msg+'</b>'+(last<=5&&!P.lost?' · 마지막 '+last+'칸':'');
       else if (t>=P.plan.end){ if (!P.lost) P.lost="slow"; m='<b>'+f.n+'</b>'+jo(f.n,"이","가")+' 먼저 검을 거뒀다. 판은 끝까지 풀 수 있다.'; }
@@ -177,6 +183,9 @@ var PLAY=(function(){
     if (P.mode==="zone"){
       const live=zoneLive(), rv=P.opt.hide?0:P.opt.reveal|0, a=live.filter(x=>x===1).length, b=live.filter(x=>x===-1).length;
       const fx=P.fx||{}, prev=fx.live;
+      if (prev){ live.forEach((z,k)=>{ if (z!==prev[k]) emit("zone",{box:k,to:z===1?"me":z===-1?"him":"none",me:a,him:b}); });
+        if (a===4&&b===4&&!fx.t44){ fx.t44=true; emit("tie44"); }
+        if (a>=5&&!fx.five) emit("five"); }
       if (prev){ live.forEach((z,k)=>{ if (z!==prev[k]){ if (z===1) flash("me",(k+1)+"번 구역 선점 · 잠정"); else if (z===-1) flash("him",f.n+jo(f.n,"이","가")+" "+(k+1)+"번 구역을 가져갔다"); } });
         if (a>=5&&!fx.five){ fx.five=true; flash("key","다섯째 구역. 다 맞게 끝내면 이긴다"); } }
       if (prev) fx.chg=live.map((z,k)=>z!==prev[k]&&z!==0?t:(fx.chg?fx.chg[k]:-9));
@@ -219,11 +228,14 @@ var PLAY=(function(){
     const v=P.mode==="solo"?{win:null}:VERDICT.judge(P.mode,P.puz,P.sol,P.log,P.plan,P.opt);
     const r=VERDICT.replay(P.puz,P.sol,P.log);
     const kind=P.kind||(P.foe?"foe":"solo");
-    const g={kind,tier:P.tier|0,vid:P.vid||null,rid:P.rid||null,rematch:P.rematch|0,school:P.school||null,who:opp(),mode:P.mode,foe:P.foe,sc,v,sec:t,stalls:stalls(P.log),slips:r.slips.length,subs:r.subs.length,today:UI.today(),when:P.when};
+    // v52.1 경기 분석: 실제 기록과 상대 시간표로 계산한 사건(결과 화면·다음 비무의 '지난번' 표시에 쓴다)
+    let MA=null; if (P.plan && typeof MATCH!=="undefined"){ try{ MA=MATCH.analyze({mode:P.mode,puz:P.puz,sol:P.sol,log:P.log,plan:P.plan,v,opt:P.opt,sec:t}); }catch(e){ MA=null; } }
+    const g={match:MA,m:MA?MATCH.brief(MA):null,kind,tier:P.tier|0,vid:P.vid||null,rid:P.rid||null,rematch:P.rematch|0,school:P.school||null,who:opp(),mode:P.mode,foe:P.foe,sc,v,sec:t,stalls:stalls(P.log),slips:r.slips.length,subs:r.subs.length,today:UI.today(),when:P.when};
     g.review=kind==="ghost"?null:reviewOf();
     // 판 저장 (그림자 대결은 저장하지 않는다). 실패해도 진행·보상은 그대로
     if (kind!=="ghost" && typeof REPLAYS!=="undefined"){ try{ const w=REPLAYS.add(REPLAYS.entry(P,{sec:Math.round(t*10)/10,score:sc.total,win:v.win})); g.saved=w.kept; if (!w.kept) toast("저장 공간이 모자라 이번 판의 입력 기록은 남기지 못했다"); }catch(e){ g.saved=false; } }
     const res=GROW.game(st.S,g); const before=st.S; st.set(res.S);
+    if (kind!=="solo") emit("decided",{win:!!v.win,perfect:!!v.perfect,cause:v.cause||null,key:MA&&MA.key?MA.key.k:null,first:res.ev.some(e=>e.k==="firstWin"||e.k==="visitFirst")});
     RESULT.show(Object.assign({P,before,ev:res.ev},g));
   }
   return {quit,start,bout,resume,pickPuzzle,sec,get P(){return P;},set forced(x){forced=x;},press,erase,undo,select(i){P.sel=i;},draw};

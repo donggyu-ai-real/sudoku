@@ -22,6 +22,8 @@ try:
     b=pw.chromium.launch(args=['--no-sandbox'])
     for w,h in [(390,844),(1280,800)]:
         p=b.new_page(viewport=dict(width=w,height=h)); bad_req=[]; err=[]
+        # Netlify 배포 미리보기에만 끼워지는 협업 막대(Netlify Drawer)가 하단 버튼을 덮는다. 게임과 무관하므로 숨긴다
+        p.add_init_script("addEventListener('DOMContentLoaded',()=>{const st=document.createElement('style');st.textContent='[data-netlify-deploy-id],iframe[title=\"Netlify Drawer\"]{display:none!important}';document.head.appendChild(st)})")
         p.on('response',lambda r:bad_req.append(r.url) if r.status>=400 and '/assets/' in r.url else None)
         p.on('pageerror',lambda x:err.append(str(x)))
         p.goto(base+'index.html'); p.wait_for_timeout(300); e=p.evaluate

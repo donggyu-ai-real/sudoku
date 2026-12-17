@@ -53,7 +53,7 @@ var PLACE=(function(){
     const tiers=open?'<div class="tiers" role="tablist">'+[0,1,2,3].map(t=>{ const lock=t>open;
         return '<button data-tier="'+t+'" role="tab" aria-selected="'+(t===tier)+'"'+(lock?' disabled':'')+'>'+(t?t+'단':'기본')+(t&&cleared(t)?SEAL.html(t,{small:1}):'')+(t&&!lock&&!cleared(t)?'<i>새</i>':'')+'</button>'; }).join('')+'</div>':'';
     let rw;
-    if (T) rw=cleared(tier)?"기록 경신 (보상은 처음 한 번)":"낙관 · 내공 "+GROW.DEEP_NG[tier]+"년"+(tier===3?" · 칭호":"");
+    if (T) rw=cleared(tier)?"기록 경신 · 단계 보상은 이미 받음 (판마다 새 판이라 완주·점수 내공은 있다)":"낙관 · 내공 "+GROW.DEEP_NG[tier]+"년"+(tier===3?" · 칭호":"");
     else rw=GROW.beaten(S,id)?(f.mode==="clean"&&!(fs&&fs.perfect)?"완승 기록 도전":"기록 경신"):f.reward1;
     const hide=T&&T.hide;
     const zoneOpt=f.mode==="zone"&&!hide?'<dt>구역 정보 보기</dt><dd><div class="opt" data-o="reveal">'+["다 채운 뒤에만","다음 한 구역","전부"].map((t,k)=>'<button data-v="'+k+'" class="'+(S.opt.reveal===k?"on":"")+'">'+t+'</button>').join("")+'</div><small>많이 볼수록 어느 구역이 쉬운지 알게 된다.</small></dd>'+
@@ -63,7 +63,7 @@ var PLACE=(function(){
     show("prep",'<div class="pad"><button class="back" data-back>나루터 객잔</button></div>'+
       '<div class="wrap2"><div><div class="vs"><canvas class="l"></canvas><canvas class="r"></canvas><div class="nm"><span>'+(T?"심화 "+tier+"단 · "+T.n:f.kind)+'</span><b>'+f.n+'</b></div></div></div>'+
       '<div class="pad">'+tiers+(first&&!T?'<p class="meet">'+esc(f.meet)+'</p>':'')+(T?'<p class="say">“'+esc(T.line)+'”</p><p class="tabout">'+esc(T.about)+'</p>':(tried?'':'<p class="say">“'+esc(f.line1)+'”</p>'))+
-      '<div class="key3"><div><span>이기는 법</span><b>'+esc(T?T.win:f.win)+'</b></div><div data-condrow hidden><span>조건</span><b></b></div><div><span>시간</span><b data-par>문제를 고르는 중</b></div><div><span>얻는 것</span><b>'+esc(rw)+'</b></div>'+(tried&&!T?'<div class="last"><span>지난 판</span><b>'+lastOf(fs)+'</b></div>':'')+'</div><div data-boxes></div>'+
+      '<div class="key3"><div><span>이기는 법</span><b>'+esc(T?T.win:f.win)+'</b></div>'+'<div class="perf"><span>완승</span><b>이기고, 틀린 숫자를 한 번도 놓지 않는다 (직접 고친 것 포함) · 점수·등급과 따로</b></div>'+'<div data-condrow hidden><span>조건</span><b></b></div><div><span>시간</span><b data-par>문제를 고르는 중</b></div><div><span>얻는 것</span><b>'+esc(rw)+'</b></div>'+(tried&&!T?'<div class="last"><span>지난 판</span><b>'+lastOf(fs)+'</b></div>':'')+'</div><div data-boxes></div>'+
       '<details class="more"><summary>공략과 기록</summary><dl><dt>규칙</dt><dd>'+esc(f.rule)+'</dd><dt>그에 대해 아는 것</dt><dd>'+esc(f.fact)+'</dd><dt>실마리</dt><dd>'+esc(f.point)+'</dd>'+zoneOpt+rec+'</dl>'+(T?'':story(id))+'</details>'+
       '</div></div><div class="go"><button class="act main" data-start disabled>겨룬다</button></div>',el=>{
       portrait(el.querySelector("canvas.l"),look(),{full:1,bg0:"#1a1b20",bg1:"#0e0f12",rim:"#8a857b",who:"me",pose:"face"});
@@ -104,12 +104,14 @@ var PLACE=(function(){
     const pz={puz:[...src.puz].map(Number),sol:[...src.sol].map(Number)};
     const bt=BOUT.make({kind:"visit",id,vid:id},pz);
     const first=!(b&&b.first!=null);
-    const rw=o.rematch?"기록만 남는다 (보상은 첫 승리 한 번)":first?"이야기 · 방문록 인장 · 내공 "+VISIT.FIRST_NG+"년":"기록 경신";
+    // 보상 문구는 실제 지급과 같게 (v52.1): 같은 판을 다시 풀면 완주·점수 내공이 없다
+    const again=!o.rematch&&w&&w.plays>0;
+    const rw=o.rematch?"기록만 남는다 · 내공 없음 (완승 인장은 얻을 수 있다)":first?"이야기 · 방문록 인장 · 내공 "+VISIT.FIRST_NG+"년"+(again?" (같은 판이라 완주·점수 내공은 없다)":""):"기록 경신";
     const conds=bt?bt.opt.cond.filter(c=>c.k!=="keepBoxes").map(COND.name).concat(bt.opt.hide?["구역 정보 비공개"]:[]):[];
     show("prep",'<div class="pad"><button class="back" data-back>나루터 객잔</button></div>'+
       '<div class="wrap2"><div><div class="vs"><canvas class="l"></canvas><canvas class="r"></canvas><div class="nm"><span>'+(o.rematch?'다시 겨루기 · ':'손님 · ')+v.kind+'</span><b>'+esc(v.n)+'</b></div></div></div>'+
       '<div class="pad"><p class="say">“'+esc(v.line1)+'”</p><p class="tabout">'+esc(v.about)+'</p>'+
-      '<div class="key3"><div><span>이기는 법</span><b>'+esc(v.win)+'</b></div>'+(conds.length?'<div data-condrow><span>조건</span><b>'+esc(conds.join(" · "))+'</b></div>':'')+
+      '<div class="key3"><div><span>이기는 법</span><b>'+esc(v.win)+'</b></div>'+'<div class="perf"><span>완승</span><b>이기고, 틀린 숫자를 한 번도 놓지 않는다 (직접 고친 것 포함) · 점수·등급과 따로</b></div>'+(conds.length?'<div data-condrow><span>조건</span><b>'+esc(conds.join(" · "))+'</b></div>':'')+
       '<div><span>시간</span><b data-par>'+(bt?timeLine({mode:bt.mode,pace:bt.foe.pace},bt.plan):"이 판은 쓸 수 없다")+'</b></div><div><span>얻는 것</span><b>'+esc(rw)+'</b></div>'+
       (b&&b.tries?'<div class="last"><span>전적</span><b>'+b.wins+'승 '+(b.tries-b.wins)+'패'+(b.best!=null?' · 최고 '+b.best+'점':'')+'</b></div>':'')+'</div>'+
       '<div data-boxes>'+(bt&&bt.keep?'<p class="bhint">그들이 지키는 구역 (판에서도 테두리로 보인다)</p>'+grid(bt.puz,bt.keep.boxes,false):'')+'</div>'+
@@ -150,7 +152,7 @@ var PLACE=(function(){
   function exam(k){
     const S=st.S, E=WORLD.EXAMS[k], T=WORLD.EXAM_TALK, sc=WORLD.SCHOOLS[k], ex=(S.exam||{})[k], first=!(ex&&ex.first!=null);
     if (!GROW.examOpen(S,k)) return TRAINUI.open();
-    const rw=first?esc(E.title)+" 칭호 · 사부의 낙관 · "+ROBES.find(E.outfit).name+" 차림 · 내공 "+GROW.EXAM_NG+"년":"기록만 남는다 (보상은 처음 한 번)";
+    const rw=first?esc(E.title)+" 칭호 · 사부의 낙관 · "+ROBES.find(E.outfit).name+" 차림 · 내공 "+GROW.EXAM_NG+"년":(E.mode==="steps"?"기록만 남는다 · 통과 보상은 이미 받음":"통과 보상은 이미 받음 (판마다 새 판이라 완주·점수 내공은 있다)");
     show("prep",'<div class="pad"><button class="back" data-back>객잔 뒷방</button></div>'+
       '<div class="wrap2"><div><div class="vs exam"><canvas class="l"></canvas><canvas class="r"></canvas><div class="nm"><span>'+esc(sc.n)+' · 사범 시험</span><b>객잔의 사부</b></div></div></div>'+
       '<div class="pad">'+(ex&&ex.tries?'':'<p class="meet">'+esc(T.meet)+'</p>')+'<p class="say">“'+esc(T.line1)+'”</p><p class="tabout">'+esc(E.about)+'</p>'+
