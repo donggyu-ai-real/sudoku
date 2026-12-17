@@ -124,6 +124,28 @@ var PLACE=(function(){
       if (bt) el.querySelector("[data-start]").onclick=()=>PLAY.bout(bt,{vid:id,rematch:o.rematch?1:0});
     });
   }
+  /* v52-d 그때의 나: 저장된 판을 그대로 재생하는 그림자와 추월전. 공식 기록·내공 없음 */
+  function ghost(rid){
+    const r=REPLAYS.get(rid); if (!r) return MISC.records();
+    const puz=r.puzA, sol=GHOST.solve(puz); if (!sol){ UI.toast("이 판은 다시 열 수 없다"); return; }
+    const par=RULES.parOf(puz,2), plan=GHOST.fromLog(puz,r.logA); plan.par=par;
+    const ST=GHOST.stalls(puz,r.logA), top=ST[0];
+    const nm=r.kind==="visit"&&r.vid&&VISIT.V[r.vid]?VISIT.V[r.vid].n:r.foe?WORLD.FOES[r.foe].n:"혼자 풀기";
+    const when=new Date(r.when).toLocaleDateString("ko-KR",{month:"long",day:"numeric"});
+    show("prep",'<div class="pad"><button class="back" data-back>기록</button></div>'+
+      '<div class="wrap2"><div><div class="vs"><canvas class="l"></canvas><canvas class="r ghost"></canvas><div class="nm"><span>'+when+' · '+esc(nm)+'</span><b>그때의 나</b></div></div></div>'+
+      '<div class="pad"><p class="tabout">그때 놓고 지운 순서와 시간을 그림자가 그대로 따른다. 같은 판이다.</p>'+
+      '<div class="key3"><div><span>이기는 법</span><b>그때의 나보다 먼저, 틀린 칸 없이 끝낸다</b></div><div><span>그때</span><b>'+fmt(plan.end)+'에 끝냄 · '+r.score+'점</b></div>'+
+      '<div><span>막혔던 순간</span><b>'+(top?(top.filled+'칸째에서 '+Math.round(top.gap)+'초 멈췄다'+(ST.length>1?' 외 '+(ST.length-1)+'번':'')):'오래 멈춘 순간은 없었다')+'</b></div>'+
+      '<div><span>얻는 것</span><b>막혔던 순간 비교 · 보상 없음</b></div></div>'+
+      '<details class="more"><summary>왜 공식 기록이 아닌가</summary><p class="sm">같은 판을 다시 풀면 기억이 도움이 된다. 그래서 공식 기록·실력 평가·내공에서 뺀다. 이 판은 다시 저장하지 않는다.</p></details>'+
+      '</div></div><div class="go"><button class="act main" data-start>겨룬다</button></div>',el=>{
+      portrait(el.querySelector("canvas.l"),look(),{full:1,bg0:"#1a1b20",bg1:"#0e0f12",rim:"#8a857b",who:"me",pose:"face"});
+      portrait(el.querySelector("canvas.r"),look(),{full:1,flip:1,bg0:"#18191d",bg1:"#0e0f12",rim:"#5d5a54",who:"me",pose:"idle"});
+      el.querySelector("[data-back]").onclick=()=>MISC.records();
+      el.querySelector("[data-start]").onclick=()=>PLAY.start({mode:"race",kind:"ghost",foe:null,who:BOUT.who("me"),rid,puz,sol,par,plan,opt:{cond:[],mid:0,hide:0}});
+    });
+  }
   function soloPrep(){
     const pz=PLAY.pickPuzzle(2), par=RULES.parOf(pz.puz,2);
     PLAY.start({mode:"solo",foe:null,puz:pz.puz,sol:pz.sol,par,plan:null,opt:{}});
@@ -134,5 +156,5 @@ var PLACE=(function(){
     if (f.mode==="clean") return "제한 "+fmt(pl.end)+" · 이 판 보통 풀이 "+fmt(pl.par)+"의 "+f.pace+"배";
     return "그는 "+fmt(pl.end)+"에 끝낸다 · 이 판 보통 풀이 "+fmt(pl.par);
   }
-  return {open,prep,visit,story,timeLine,solo:soloPrep};
+  return {open,prep,visit,ghost,story,timeLine,solo:soloPrep};
 })();

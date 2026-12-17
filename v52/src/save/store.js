@@ -12,6 +12,6 @@ var STORE=(function(){
     loadGame(){ return rd(KG); },
     saveGame(g){ return wr(KG,g); },
     clearGame(){ try{ localStorage.removeItem(KG); }catch(e){} },
-    reset(){ try{ localStorage.removeItem(K); localStorage.removeItem(KG); }catch(e){} }
+    reset(){ try{ localStorage.removeItem(K); localStorage.removeItem(KG); localStorage.removeItem(K+"-replays"); }catch(e){} }
   };
 })();

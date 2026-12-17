@@ -69,7 +69,7 @@ var RESULT=(function(){
   }
   /* 현재 문파 목표 한 줄: 비무 승패·점수와 따로 보여준다 */
   function schoolGoal(R){
-    const S=st.S; if (!S.school) return "";
+    const S=st.S; if (!S.school||R.kind==="ghost") return ""; // 그림자 판은 문파 목표에 넣지 않는다
     const sc=WORLD.SCHOOLS[S.school], my=S.sch[S.school], need=WORLD.DAN[my.dan+1];
     if (!need) return "";
     if (sc.goal.exam) return '<div class="sgoal"><b>'+sc.n+' 목표</b><span>사부의 고급 국면 시험 '+Math.min(my.goal,need.goal)+'/'+need.goal+'</span><small>실전 판은 심검 단 조건에 들어가지 않는다</small></div>';
@@ -78,6 +78,16 @@ var RESULT=(function(){
     if (S.school==="kwae") why="이번 판 시간 점수 "+R.sc.time+"/40"+(hit?"":" · 35 이상이어야 한다");
     else why=hit?"한 번도 고치지 않고 끝냈다":(R.subs?"제출 오답 "+R.subs+"회":"직접 고친 오답 "+R.slips+"회");
     return '<div class="sgoal'+(hit?' hit':'')+'"><b>'+sc.n+' 실전 목표 · '+sc.goal.n+'</b><span>'+why+'</span><small>'+(hit?'달성 · ':'')+'다음 단까지 '+Math.min(my.goal,need.goal)+'/'+need.goal+'</small></div>';
+  }
+  /* v52-d 그때와 이번: 막혔던 순간 중심 */
+  function ghostCmp(R){
+    const r=REPLAYS.get(R.rid); if (!r) return "";
+    const C=GHOST.compare(R.P.puz,r.logA,R.P.log), a=GHOST.splits(R.P.puz,r.logA), b=GHOST.splits(R.P.puz,R.P.log);
+    const rows=C.length?C.map(c=>'<li><span>그때 <b>'+c.filled+'칸째</b>에서 '+dur(c.then.gap)+' 멈췄다</span><span>이번엔 '+(c.now.gap!=null?'<b>'+dur(c.now.gap)+'</b>':'—')+'</span>'+
+      '<small>그때 막힘을 푼 칸 '+cellN(c.cell.i)+'의 '+c.cell.d+' · 그때 '+fmt(c.cell.then)+' → 이번 '+(c.cell.now!=null?fmt(c.cell.now):'이번엔 다른 길로 풀었다')+'</small></li>').join(''):'<li><span>그때도 오래 멈춘 순간은 없었다.</span></li>';
+    const sp=(x,y)=>x!=null&&y!=null?'<b>'+fmt(x)+'</b> → <b>'+fmt(y)+'</b>':'—';
+    return '<div class="gcmp"><h3>막혔던 순간</h3><ul>'+rows+'</ul><div class="gsp"><span>처음 20칸 '+sp(a.first,b.first)+'</span><span>가운데 '+sp(a.mid,b.mid)+'</span><span>마지막 10칸 '+sp(a.last,b.last)+'</span></div>'+
+      '<p class="sm">같은 판을 다시 푼 기록이라 공식 기록·실력 평가에 넣지 않는다.</p></div>';
   }
   function act(el,n,R){
     const f=R.foe;
@@ -88,13 +98,15 @@ var RESULT=(function(){
       if (n.k==="review") return TRAINUI.review((st.S.reviews||[]).find(x=>x.id===n.id));
       if (n.k==="deep") return PLACE.prep(n.foe,n.tier);
       if (n.k==="book") return BOOK.open(n.id);
+      if (n.k==="rec") return MISC.records();
+      if (n.k==="again" && R.kind==="ghost") return PLACE.ghost(R.rid);
       if (n.k==="again" && R.kind==="visit") return PLACE.visit(R.vid,{rematch:R.rematch});
       if (n.k==="again" && R.kind==="deep") return PLACE.prep(f,R.tier);
       if (n.k==="again") return f?PLACE.prep(f,0):PLACE.open("hall");
       return REGION.render();
     };
   }
-  const attr=n=>n.k==="book"?" data-book":n.k==="deep"?" data-deep":n.k==="again"?" data-again":n.k==="cross"?" data-conq":n.k==="home"?" data-home2":n.k==="review"?" data-review":"";
+  const attr=n=>n.k==="rec"?" data-rec":n.k==="book"?" data-book":n.k==="deep"?" data-deep":n.k==="again"?" data-again":n.k==="cross"?" data-conq":n.k==="home"?" data-home2":n.k==="review"?" data-review":"";
   function show_(R){
     const f=oppOf(R), t=talk(R), v=R.v, w=f?v.win:null, W=why(R), sc=R.sc;
     const say=f&&t&&t.lineWin?'<p class="say">“'+esc(w?(v.perfect&&t.linePerfect?t.linePerfect:t.lineWin):t.lineLose)+'”</p>':'';
@@ -107,12 +119,14 @@ var RESULT=(function(){
       '<small>'+(R.P.rev?"제출 때 찾아낸 오답 "+R.P.rev+"개 −"+R.P.rev*8+". ":"")+(R.slips&&R.P.rev<R.slips?"스스로 고친 숫자 "+(R.slips-R.P.rev)+"개는 감점 없음.":"")+'</small></div>'+(R.kind==="foe"&&R.foe?PLACE.story(R.foe):"")+'</details>';
     show("res",'<div class="rtop pad"><button class="back" data-home>나루터 객잔</button></div><div class="wrap2"><div><div class="vs '+(f?(w?"win":"lose"):"solo")+'"><canvas class="l"></canvas>'+(f?'<canvas class="r"></canvas>':'')+'<div class="st">'+(f?(w?seal(boss?"정복":v.perfect?"완승":"격파","big"):seal("패","big dim")):seal(sc.grade,"big"))+'</div></div></div>'+
       '<div class="pad"><div class="verdict '+(f?(w?"win":"lose"):"solo")+'"><span class="vtag">'+tag+'</span><span class="vsc">'+sc.total+' '+sc.grade+'</span></div><h1>'+esc(W.h)+'</h1><p class="why">'+W.p+'</p>'+
+      (R.kind==="ghost"?ghostCmp(R):'')+
       (R.ev.some(e=>e.k==="visitFirst")?'<blockquote class="vstory">'+esc(VISIT.V[R.vid].story)+'</blockquote>':'')+
       (G.gifts?'<div class="rewards">'+G.gifts+'</div>':'')+G.lines+schoolGoal(R)+detail+'</div></div>'+
       '<div class="btns"><button class="act main" data-n1'+attr(nx.main)+'>'+nx.main.t+'</button><button class="act" data-n2'+attr(nx.sub)+'>'+nx.sub.t+'</button></div>',el=>{
       const vs=el.querySelector(".vs"); vs.dataset.style=st.S.school||"jeong";
       portrait(el.querySelector("canvas.l"),look(),{full:1,bg0:w===false?"#16171b":"#22232a",bg1:"#0e0f12",rim:w===false?"#5d5a54":"#b8ad98",who:"me",pose:w===false?"lose":"win"});
-      if (f) portrait(el.querySelector("canvas.r"),f.look,{full:1,flip:1,stage:2,bg0:w?"#1a1416":"#2a1a1b",bg1:"#0e0f12",rim:w?"#4e4643":"#9a5d52",who:f.ghost?"me":(f.id||R.foe),pose:w?"lose":"win"});
+      if (f&&f.ghost) el.querySelector("canvas.r").classList.add("ghost");
+      if (f) portrait(el.querySelector("canvas.r"),f.ghost?look():f.look,{full:1,flip:1,stage:2,bg0:w?"#1a1416":"#2a1a1b",bg1:"#0e0f12",rim:w?"#4e4643":"#9a5d52",who:f.ghost?"me":(f.id||R.foe),pose:w?"lose":"win"});
       setTimeout(()=>vs.classList.add("on"),350);
       el.querySelector("[data-home]").onclick=REGION.render;
       el.querySelector("[data-n1]").onclick=act(el,nx.main,R);

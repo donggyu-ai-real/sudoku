@@ -164,7 +164,7 @@ var PLAY=(function(){
       if (fx.until>t) m='<b>'+fx.msg+'</b>'+(last<=5&&!P.lost?' · 마지막 '+last+'칸':'');
       else if (t>=P.plan.end){ if (!P.lost) P.lost="slow"; m='<b>'+f.n+'</b>'+jo(f.n,"이","가")+' 먼저 검을 거뒀다. 판은 끝까지 풀 수 있다.'; }
       else if (P.lost==="submit"||P.lost==="mid") m="이 비무는 졌다. 판은 끝까지 풀 수 있다.";
-      else m=mine>n?"앞서고 있다. 채운 칸 수일 뿐, 맞았는지는 끝나야 안다.":mine===n?"나란히 가고 있다.":(n-mine)+"칸 뒤져 있다. "+(n/emp<.6?"그는 후반에 느려진다.":"");
+      else m=mine>n?"앞서고 있다. 채운 칸 수일 뿐, 맞았는지는 끝나야 안다.":mine===n?"나란히 가고 있다.":(n-mine)+"칸 뒤져 있다. "+(P.foe==="oneArm"&&!P.tier&&n/emp<.6?"그는 후반에 느려진다.":"");
       h+='<div class="msg">'+m+'</div>';
     }
     if (P.mode==="clean"){

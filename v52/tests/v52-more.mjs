@@ -65,3 +65,30 @@ export async function run({ctx,T,FIX,root}){
   T('쌍둥이: 지킬 구역·계획이 정답표와 무관',JSON.stringify(b1.keep)===JSON.stringify(b2.keep)&&JSON.stringify(b1.plan.ticks)===JSON.stringify(b2.plan.ticks));
   T('조건 있는 손님도 스스로 조건을 지킴 (파발꾼 첫 다섯 수)',(()=>{ const i=bank.ok.v_courier[0], p=[...bank.p[i].slice(0,81)].map(Number), b=BOUT.make({kind:'visit',id:'v_courier'},{puz:p,sol:[...bank.p[i].slice(81)].map(Number)}); return b.plan.ticks.slice(0,5).every(t=>SV.ROW(t.i)>=6); })());
 }
+export async function runD({ctx,T,FIX}){
+  const {GHOST,RIVAL,VERDICT,REPLAYS,SV}=ctx;
+  const pz=FIX[9], em=pz.puz.map((v,i)=>v?-1:i).filter(i=>i>=0);
+  // 지난 판: 10칸 → 40초 멈춤 → 지웠다 다시 → 나머지, 끝
+  const log=[]; let t=0;
+  em.forEach((i,k)=>{ t+=k===10?40:3; if (k===15){ log.push({t,a:'p',i,d:pz.sol[i]%9+1}); t+=1; log.push({t,a:'e',i}); t+=1; } log.push({t,a:'p',i,d:pz.sol[i]}); });
+  log.push({t:t+1,a:'end'});
+  const pl=GHOST.fromLog(pz.puz,log);
+  T('그림자: 끝 시각 = 그때 끝낸 시각',pl.end===t+1);
+  T('그림자: 진행 칸 수는 지웠다 다시 채운 칸을 두 번 세지 않음',pl.ticks.length===em.length&&RIVAL.at(pl,pl.end)===em.length);
+  T('그림자: 진행은 시간순으로 늘기만',pl.ticks.every((x,k)=>!k||x.t>=pl.ticks[k-1].t));
+  const st=GHOST.stalls(pz.puz,log);
+  T('막힘: 40초 멈춤 하나 (10칸째)',st.length===1&&st[0].filled===10&&Math.round(st[0].gap)===40,st.map(s=>[s.filled,s.gap]));
+  const afk=log.map(e=>Object.assign({},e)); afk.forEach(e=>{ if (e.t>=40) e.t+=200; });
+  T('자리 비움(메모·지우기 없이 150초 넘게)은 막힘에서 뺌',GHOST.stalls(pz.puz,afk).every(s=>s.gap<150));
+  const memo=afk.slice(); memo.splice(10,0,{t:afk[9].t+100,a:'n',i:em[10],d:3});
+  T('그 사이 메모를 했으면 막힘으로 침',GHOST.stalls(pz.puz,memo).some(s=>s.gap>150));
+  // 이번 판: 같은 칸 수에서 5초
+  const now=[]; t=0; em.forEach((i,k)=>{ t+=k===10?5:2; now.push({t,a:'p',i,d:pz.sol[i]}); }); now.push({t:t+1,a:'end'});
+  const C=GHOST.compare(pz.puz,log,now);
+  T('비교: 그때 10칸째 40초 → 이번 5초',C.length===1&&C[0].filled===10&&Math.round(C[0].then.gap)===40&&Math.round(C[0].now.gap)===5,JSON.stringify(C));
+  T('비교: 그때 막힘을 푼 칸을 이번에 놓은 시각',C[0].cell.now!=null&&C[0].cell.i===em[10]);
+  const v=VERDICT.judge('race',pz.puz,pz.sol,now,pl,{});
+  T('그림자 추월전 판정: 더 빨리 끝내면 승',v.win);
+  T('답 다시 구하기 (저장본엔 문제만)',FIX.slice(0,10).every(f=>GHOST.solve(f.puz).join('')===f.sol.join('')));
+  const sp=GHOST.splits(pz.puz,now); T('구간 비교 값',sp.first>0&&sp.mid>0&&sp.last>0);
+}

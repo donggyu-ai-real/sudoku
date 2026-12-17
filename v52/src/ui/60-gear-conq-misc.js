@@ -110,13 +110,21 @@ var CONQ=(function(){
 
 var MISC=(function(){
   "use strict";
-  const {show,st,fmt,veil,toast}=UI;
+  const {show,st,fmt,veil,toast,esc}=UI;
   const MN={solo:"혼자 풀기",race:"추월전",clean:"정확성 비무",zone:"구역전"};
+  const KN={deep:"심화",visit:"손님",ghost:"그때의 나",exam:"사범 시험"};
+  function gname(g){ return g.kind==="visit"&&g.vid&&VISIT.V[g.vid]?VISIT.V[g.vid].n:g.kind==="ghost"?"그때의 나":g.kind==="exam"?"객잔의 사부":g.foe?WORLD.FOES[g.foe].n:""; }
   function records(){
-    const G=st.S.games.slice().reverse();
-    show("rec",'<div class="pad"><button class="back" data-back>나루터 객잔</button><h1>기록</h1><p class="sm">구역전은 구역 정보를 미리 볼 수 있어 연습 기록으로만 남는다.</p>'+
-      (G.length?G.map(g=>'<div class="gl"><b>'+(g.foe?WORLD.FOES[g.foe].n+" · ":"")+MN[g.mode]+(g.win===true?" · 승":g.win===false?" · 패":"")+'</b><span class="r">'+g.score+' '+g.grade+'</span><span class="s">'+new Date(g.t).toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"})+' · '+fmt(g.sec)+' · 시간 '+g.time+' 정확도 '+g.acc+' 혼자 힘 '+g.ind+(g.official?'':' · 연습')+'</span></div>').join(""):'<p class="sm" style="margin-top:20px">아직 기록이 없다.</p>')+'</div>',el=>{
+    const G=st.S.games.slice().reverse(), RP=REPLAYS.load().filter(r=>r.kind!=="ghost");
+    const when=t=>new Date(t).toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"});
+    const rp=RP.length?'<h3>그때의 나와 다시 겨루기</h3><p class="sm">끝까지 둔 판은 입력 기록과 함께 남는다(최근 '+REPLAYS.RECENT+'판과 상대별 최고 판). 같은 판을 다시 푸는 것이라 공식 기록에 들어가지 않는다.</p>'+
+      RP.map(r=>{ const nm=r.kind==="visit"&&r.vid&&VISIT.V[r.vid]?VISIT.V[r.vid].n:r.foe?WORLD.FOES[r.foe].n:"혼자 풀기";
+        return '<div class="gl rp"><b>'+esc(nm)+(r.kind==="deep"?' 심화 '+r.tier+'단':'')+(r.win===true?' · 승':r.win===false?' · 패':'')+'</b><span class="r">'+UI.fmt(r.sec)+' · '+r.score+'점</span><span class="s">'+when(r.when)+(r.best?' · 최고':'')+'</span><button class="act" data-ghost="'+r.id+'">그때의 나와</button></div>'; }).join(''):
+      '<p class="sm">v52부터 끝까지 둔 판은 입력 기록이 함께 남아, 그때의 나와 다시 겨룰 수 있다.</p>';
+    show("rec",'<div class="pad"><button class="back" data-back>나루터 객잔</button><h1>기록</h1>'+rp+'<h3>지난 판</h3><p class="sm">구역전과 심화·손님·그때의 나·사범 시험은 공식 기록이 아니다.</p>'+
+      (G.length?G.map(g=>'<div class="gl"><b>'+(g.kind&&KN[g.kind]?KN[g.kind]+" · ":"")+(gname(g)?esc(gname(g))+" · ":"")+MN[g.mode]+(g.win===true?" · 승":g.win===false?" · 패":"")+'</b><span class="r">'+g.score+' '+g.grade+'</span><span class="s">'+when(g.t)+(g.official?'':' · 공식 기록 아님')+'</span></div>').join(''):'<p class="sm">아직 끝낸 판이 없다.</p>')+'</div>',el=>{
       el.querySelector("[data-back]").onclick=REGION.render;
+      el.querySelectorAll("[data-ghost]").forEach(b=>b.onclick=()=>PLACE.ghost(b.dataset.ghost));
     });
   }
   function settings(){

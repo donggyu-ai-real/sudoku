@@ -617,6 +617,15 @@ canvas.av.ghost{filter:grayscale(1) brightness(.8) contrast(.9);opacity:.7}
 .fits button[data-tmp]::after,.gift[data-tmp]::after{content:"원화 준비 중";position:absolute;left:4px;top:4px;font:500 10px var(--sans);color:var(--faint);background:rgba(0,0,0,.6);padding:1px 4px}
 .fits button[data-tmp],.gift[data-tmp]{position:relative}
 img.tmp{opacity:.6;filter:sepia(.4)}
+/* v52-d 그때의 나 */
+.vs canvas.ghost{filter:grayscale(1) brightness(.85);opacity:.72}
+.gcmp{margin:14px 0;padding:12px 14px;background:#17181c;border:1px solid #2e2d2a}
+.gcmp h3{margin:0 0 8px;font:600 15px var(--serif)}
+.gcmp ul{list-style:none;margin:0;padding:0}
+.gcmp li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;padding:6px 0;border-top:1px solid #26262a;font-size:14px}
+.gcmp li:first-child{border-top:0}.gcmp li small{flex-basis:100%;color:var(--soft);font-size:12px}
+.gsp{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:13px;color:var(--soft)}.gsp b{color:var(--ink);font-weight:500}
+.gl.rp{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 10px}.gl.rp .act{grid-row:1/3;grid-column:2;min-height:44px;padding:0 12px}
 
 </style>
 </head>
@@ -1282,6 +1291,75 @@ var BOUT=(function(){
 })();
 if (typeof module!=="undefined") module.exports=BOUT;
 
+/* v52-d 과거의 나와 대결 (순수 함수).
+   - 그림자 = 저장된 판 기록 그대로. 놓고 지운 순서와 시간을 따른다.
+     추월전 진행은 '그 시각까지 한 번이라도 채웠던 칸 수의 최댓값'으로 센다(지웠다 다시 채운 칸을 두 번 세지 않게).
+   - 비교의 중심은 막혔던 순간: 그때 몇 칸째에서 얼마나 멈췄고, 이번엔 같은 칸 수에서 얼마나 걸렸는가.
+   - 같은 퍼즐을 다시 푸는 것이라 공식 실력 평가·내공에서 뺀다. */
+var GHOST=(function(){
+  "use strict";
+  const MIN=25, AFK=150;
+  // 기록을 따라가며 시각별 채운 칸 수
+  function track(puz,log){
+    const g=puz.slice(), out=[]; let n=0;
+    for (const e of log){
+      if (e.a==="p"){ if (!g[e.i]) n++; g[e.i]=e.d; }
+      else if (e.a==="e"){ if (g[e.i]) n--; g[e.i]=0; }
+      else if (e.a==="sub"){ for (const i of e.bad){ if (g[i]) n--; g[i]=0; } }
+      else continue;
+      out.push({t:e.t,n,e});
+    }
+    return out;
+  }
+  /* RIVAL.plan 과 같은 모양: 추월전 판정·머리줄이 그대로 돈다 */
+  function fromLog(puz,log){
+    const tr=track(puz,log), ticks=[]; let mx=0;
+    for (const s of tr) if (s.n>mx){ mx=s.n; ticks.push({t:s.t,i:s.e.i,d:s.e.d,k:"ghost"}); }
+    const end=(log.find(e=>e.a==="end")||log[log.length-1]).t;
+    return {ok:true,ticks,boxAt:Array(9).fill(null),end,pace:1,par:null,k:1,ghost:1};
+  }
+  /* 막힘: 다음 숫자를 놓기까지 MIN초 이상. 그 사이 메모·지우기 없이 AFK초를 넘기면 자리 비움으로 뺀다 */
+  function stalls(puz,log){
+    const tr=track(puz,log), out=[]; let last=0, lastN=0, act=0;
+    for (const e of log){
+      if (e.a==="n"||e.a==="e"){ act=1; continue; }
+      if (e.a!=="p") continue;
+      const gap=e.t-last;
+      if (gap>=MIN && !(gap>AFK && !act)) out.push({at:last,gap,filled:lastN,next:{i:e.i,d:e.d,t:e.t}});
+      last=e.t; act=0; const s=tr.find(x=>x.e===e); lastN=s?s.n:lastN;
+    }
+    return out.sort((a,b)=>b.gap-a.gap);
+  }
+  /* 그때의 막힘마다 이번 판의 같은 자리 */
+  function compare(puz,past,now){
+    const P=stalls(puz,past).slice(0,3), tr=track(puz,now);
+    return P.map(s=>{
+      const k=tr.findIndex(x=>x.n>=s.filled&&(s.filled>0||true)), reach=k>=0?tr[k].t:null;
+      let gapNow=null; if (k>=0){ const nx=tr.slice(k+1).find(x=>x.e.a==="p"); if (nx) gapNow=nx.t-tr[k].t; }
+      const cell=now.find(e=>e.a==="p"&&e.i===s.next.i&&e.d===s.next.d);
+      return {filled:s.filled,then:{at:s.at,gap:s.gap},now:{at:reach,gap:gapNow},cell:{i:s.next.i,d:s.next.d,then:s.next.t,now:cell?cell.t:null}};
+    });
+  }
+  /* 구간 비교: 처음 20칸 / 가운데 / 마지막 10칸에 걸린 시간 */
+  function splits(puz,log){
+    const tr=track(puz,log), empt=puz.filter(v=>!v).length, at=n=>{ const x=tr.find(s=>s.n>=n); return x?x.t:null; };
+    const end=(log.find(e=>e.a==="end")||{}).t, a=at(Math.min(20,empt)), b=at(Math.max(0,empt-10));
+    return {first:a,mid:a!=null&&b!=null?b-a:null,last:b!=null&&end!=null?end-b:null,end};
+  }
+  /* 저장본은 문제만 있다. 답은 다시 풀어서 구한다(기법 풀이 → 안 되면 백트래킹) */
+  function solve(puz){
+    const g=puz.slice(), c=SV.basicCands(g); let guard=0;
+    while (g.indexOf(0)>=0 && guard++<700){ const s=SV.nextStep(g,c); if (!s) break; SV.applyStep(g,c,s); }
+    if (g.indexOf(0)<0) return g;
+    const h=g.slice();
+    const bt=()=>{ let best=-1,bm=0,bc=10; for (let i=0;i<81;i++){ if (h[i]) continue; const m=SV.candOf(h,i), n=SV.pc(m); if (!n) return false; if (n<bc){ bc=n; best=i; bm=m; } }
+      if (best<0) return true; for (const d of SV.digitsOf(bm)){ h[best]=d; if (bt()) return true; } h[best]=0; return false; };
+    return bt()?h:null;
+  }
+  return {MIN,AFK,track,fromLog,stalls,compare,splits,solve};
+})();
+if (typeof module!=="undefined") module.exports=GHOST;
+
 /* 복기 비무 (순수 함수): 플레이 기록에서 실제로 오래 막혔던 국면을 찾는다.
    - 두 번의 숫자 놓기 사이가 MIN초 이상 벌어진 곳.
    - 그 순간 판에 놓인 내 숫자가 모두 맞아야 한다(오답 때문에 모순된 판은 제외).
@@ -1809,6 +1887,7 @@ var GROW=(function(){
     const has=k=>ev.some(e=>e.k===k), f=g.foe?W.FOES[g.foe]:null, win=g.v&&g.v.win;
     const again={k:"again",foe:g.foe,t:f?(win?"기록 경신 도전":"다시 겨룬다"):"한 판 더"};
     const home={k:"home",t:"나루터 객잔으로"};
+    if (g.kind==="ghost") return {main:{k:"again",t:win?"한 번 더 그때의 나와":"다시 그때의 나와"},sub:{k:"rec",t:"기록으로"}};
     if (g.kind==="visit"){
       const ag={k:"again",vid:g.vid,rematch:g.rematch,t:win?"기록 경신 도전":"다시 겨룬다"};
       if (win) return {main:{k:"book",id:g.vid,t:"방문록을 펼친다"},sub:home};
@@ -1903,7 +1982,7 @@ var STORE=(function(){
     loadGame(){ return rd(KG); },
     saveGame(g){ return wr(KG,g); },
     clearGame(){ try{ localStorage.removeItem(KG); }catch(e){} },
-    reset(){ try{ localStorage.removeItem(K); localStorage.removeItem(KG); }catch(e){} }
+    reset(){ try{ localStorage.removeItem(K); localStorage.removeItem(KG); localStorage.removeItem(K+"-replays"); }catch(e){} }
   };
 })();
 
@@ -3104,6 +3183,28 @@ var PLACE=(function(){
       if (bt) el.querySelector("[data-start]").onclick=()=>PLAY.bout(bt,{vid:id,rematch:o.rematch?1:0});
     });
   }
+  /* v52-d 그때의 나: 저장된 판을 그대로 재생하는 그림자와 추월전. 공식 기록·내공 없음 */
+  function ghost(rid){
+    const r=REPLAYS.get(rid); if (!r) return MISC.records();
+    const puz=r.puzA, sol=GHOST.solve(puz); if (!sol){ UI.toast("이 판은 다시 열 수 없다"); return; }
+    const par=RULES.parOf(puz,2), plan=GHOST.fromLog(puz,r.logA); plan.par=par;
+    const ST=GHOST.stalls(puz,r.logA), top=ST[0];
+    const nm=r.kind==="visit"&&r.vid&&VISIT.V[r.vid]?VISIT.V[r.vid].n:r.foe?WORLD.FOES[r.foe].n:"혼자 풀기";
+    const when=new Date(r.when).toLocaleDateString("ko-KR",{month:"long",day:"numeric"});
+    show("prep",'<div class="pad"><button class="back" data-back>기록</button></div>'+
+      '<div class="wrap2"><div><div class="vs"><canvas class="l"></canvas><canvas class="r ghost"></canvas><div class="nm"><span>'+when+' · '+esc(nm)+'</span><b>그때의 나</b></div></div></div>'+
+      '<div class="pad"><p class="tabout">그때 놓고 지운 순서와 시간을 그림자가 그대로 따른다. 같은 판이다.</p>'+
+      '<div class="key3"><div><span>이기는 법</span><b>그때의 나보다 먼저, 틀린 칸 없이 끝낸다</b></div><div><span>그때</span><b>'+fmt(plan.end)+'에 끝냄 · '+r.score+'점</b></div>'+
+      '<div><span>막혔던 순간</span><b>'+(top?(top.filled+'칸째에서 '+Math.round(top.gap)+'초 멈췄다'+(ST.length>1?' 외 '+(ST.length-1)+'번':'')):'오래 멈춘 순간은 없었다')+'</b></div>'+
+      '<div><span>얻는 것</span><b>막혔던 순간 비교 · 보상 없음</b></div></div>'+
+      '<details class="more"><summary>왜 공식 기록이 아닌가</summary><p class="sm">같은 판을 다시 풀면 기억이 도움이 된다. 그래서 공식 기록·실력 평가·내공에서 뺀다. 이 판은 다시 저장하지 않는다.</p></details>'+
+      '</div></div><div class="go"><button class="act main" data-start>겨룬다</button></div>',el=>{
+      portrait(el.querySelector("canvas.l"),look(),{full:1,bg0:"#1a1b20",bg1:"#0e0f12",rim:"#8a857b",who:"me",pose:"face"});
+      portrait(el.querySelector("canvas.r"),look(),{full:1,flip:1,bg0:"#18191d",bg1:"#0e0f12",rim:"#5d5a54",who:"me",pose:"idle"});
+      el.querySelector("[data-back]").onclick=()=>MISC.records();
+      el.querySelector("[data-start]").onclick=()=>PLAY.start({mode:"race",kind:"ghost",foe:null,who:BOUT.who("me"),rid,puz,sol,par,plan,opt:{cond:[],mid:0,hide:0}});
+    });
+  }
   function soloPrep(){
     const pz=PLAY.pickPuzzle(2), par=RULES.parOf(pz.puz,2);
     PLAY.start({mode:"solo",foe:null,puz:pz.puz,sol:pz.sol,par,plan:null,opt:{}});
@@ -3114,7 +3215,7 @@ var PLACE=(function(){
     if (f.mode==="clean") return "제한 "+fmt(pl.end)+" · 이 판 보통 풀이 "+fmt(pl.par)+"의 "+f.pace+"배";
     return "그는 "+fmt(pl.end)+"에 끝낸다 · 이 판 보통 풀이 "+fmt(pl.par);
   }
-  return {open,prep,visit,story,timeLine,solo:soloPrep};
+  return {open,prep,visit,ghost,story,timeLine,solo:soloPrep};
 })();
 
 /* 판 풀기: 실전 규칙은 v41과 같다.
@@ -3283,7 +3384,7 @@ var PLAY=(function(){
       if (fx.until>t) m='<b>'+fx.msg+'</b>'+(last<=5&&!P.lost?' · 마지막 '+last+'칸':'');
       else if (t>=P.plan.end){ if (!P.lost) P.lost="slow"; m='<b>'+f.n+'</b>'+jo(f.n,"이","가")+' 먼저 검을 거뒀다. 판은 끝까지 풀 수 있다.'; }
       else if (P.lost==="submit"||P.lost==="mid") m="이 비무는 졌다. 판은 끝까지 풀 수 있다.";
-      else m=mine>n?"앞서고 있다. 채운 칸 수일 뿐, 맞았는지는 끝나야 안다.":mine===n?"나란히 가고 있다.":(n-mine)+"칸 뒤져 있다. "+(n/emp<.6?"그는 후반에 느려진다.":"");
+      else m=mine>n?"앞서고 있다. 채운 칸 수일 뿐, 맞았는지는 끝나야 안다.":mine===n?"나란히 가고 있다.":(n-mine)+"칸 뒤져 있다. "+(P.foe==="oneArm"&&!P.tier&&n/emp<.6?"그는 후반에 느려진다.":"");
       h+='<div class="msg">'+m+'</div>';
     }
     if (P.mode==="clean"){
@@ -3419,7 +3520,7 @@ var RESULT=(function(){
   }
   /* 현재 문파 목표 한 줄: 비무 승패·점수와 따로 보여준다 */
   function schoolGoal(R){
-    const S=st.S; if (!S.school) return "";
+    const S=st.S; if (!S.school||R.kind==="ghost") return ""; // 그림자 판은 문파 목표에 넣지 않는다
     const sc=WORLD.SCHOOLS[S.school], my=S.sch[S.school], need=WORLD.DAN[my.dan+1];
     if (!need) return "";
     if (sc.goal.exam) return '<div class="sgoal"><b>'+sc.n+' 목표</b><span>사부의 고급 국면 시험 '+Math.min(my.goal,need.goal)+'/'+need.goal+'</span><small>실전 판은 심검 단 조건에 들어가지 않는다</small></div>';
@@ -3428,6 +3529,16 @@ var RESULT=(function(){
     if (S.school==="kwae") why="이번 판 시간 점수 "+R.sc.time+"/40"+(hit?"":" · 35 이상이어야 한다");
     else why=hit?"한 번도 고치지 않고 끝냈다":(R.subs?"제출 오답 "+R.subs+"회":"직접 고친 오답 "+R.slips+"회");
     return '<div class="sgoal'+(hit?' hit':'')+'"><b>'+sc.n+' 실전 목표 · '+sc.goal.n+'</b><span>'+why+'</span><small>'+(hit?'달성 · ':'')+'다음 단까지 '+Math.min(my.goal,need.goal)+'/'+need.goal+'</small></div>';
+  }
+  /* v52-d 그때와 이번: 막혔던 순간 중심 */
+  function ghostCmp(R){
+    const r=REPLAYS.get(R.rid); if (!r) return "";
+    const C=GHOST.compare(R.P.puz,r.logA,R.P.log), a=GHOST.splits(R.P.puz,r.logA), b=GHOST.splits(R.P.puz,R.P.log);
+    const rows=C.length?C.map(c=>'<li><span>그때 <b>'+c.filled+'칸째</b>에서 '+dur(c.then.gap)+' 멈췄다</span><span>이번엔 '+(c.now.gap!=null?'<b>'+dur(c.now.gap)+'</b>':'—')+'</span>'+
+      '<small>그때 막힘을 푼 칸 '+cellN(c.cell.i)+'의 '+c.cell.d+' · 그때 '+fmt(c.cell.then)+' → 이번 '+(c.cell.now!=null?fmt(c.cell.now):'이번엔 다른 길로 풀었다')+'</small></li>').join(''):'<li><span>그때도 오래 멈춘 순간은 없었다.</span></li>';
+    const sp=(x,y)=>x!=null&&y!=null?'<b>'+fmt(x)+'</b> → <b>'+fmt(y)+'</b>':'—';
+    return '<div class="gcmp"><h3>막혔던 순간</h3><ul>'+rows+'</ul><div class="gsp"><span>처음 20칸 '+sp(a.first,b.first)+'</span><span>가운데 '+sp(a.mid,b.mid)+'</span><span>마지막 10칸 '+sp(a.last,b.last)+'</span></div>'+
+      '<p class="sm">같은 판을 다시 푼 기록이라 공식 기록·실력 평가에 넣지 않는다.</p></div>';
   }
   function act(el,n,R){
     const f=R.foe;
@@ -3438,13 +3549,15 @@ var RESULT=(function(){
       if (n.k==="review") return TRAINUI.review((st.S.reviews||[]).find(x=>x.id===n.id));
       if (n.k==="deep") return PLACE.prep(n.foe,n.tier);
       if (n.k==="book") return BOOK.open(n.id);
+      if (n.k==="rec") return MISC.records();
+      if (n.k==="again" && R.kind==="ghost") return PLACE.ghost(R.rid);
       if (n.k==="again" && R.kind==="visit") return PLACE.visit(R.vid,{rematch:R.rematch});
       if (n.k==="again" && R.kind==="deep") return PLACE.prep(f,R.tier);
       if (n.k==="again") return f?PLACE.prep(f,0):PLACE.open("hall");
       return REGION.render();
     };
   }
-  const attr=n=>n.k==="book"?" data-book":n.k==="deep"?" data-deep":n.k==="again"?" data-again":n.k==="cross"?" data-conq":n.k==="home"?" data-home2":n.k==="review"?" data-review":"";
+  const attr=n=>n.k==="rec"?" data-rec":n.k==="book"?" data-book":n.k==="deep"?" data-deep":n.k==="again"?" data-again":n.k==="cross"?" data-conq":n.k==="home"?" data-home2":n.k==="review"?" data-review":"";
   function show_(R){
     const f=oppOf(R), t=talk(R), v=R.v, w=f?v.win:null, W=why(R), sc=R.sc;
     const say=f&&t&&t.lineWin?'<p class="say">“'+esc(w?(v.perfect&&t.linePerfect?t.linePerfect:t.lineWin):t.lineLose)+'”</p>':'';
@@ -3457,12 +3570,14 @@ var RESULT=(function(){
       '<small>'+(R.P.rev?"제출 때 찾아낸 오답 "+R.P.rev+"개 −"+R.P.rev*8+". ":"")+(R.slips&&R.P.rev<R.slips?"스스로 고친 숫자 "+(R.slips-R.P.rev)+"개는 감점 없음.":"")+'</small></div>'+(R.kind==="foe"&&R.foe?PLACE.story(R.foe):"")+'</details>';
     show("res",'<div class="rtop pad"><button class="back" data-home>나루터 객잔</button></div><div class="wrap2"><div><div class="vs '+(f?(w?"win":"lose"):"solo")+'"><canvas class="l"></canvas>'+(f?'<canvas class="r"></canvas>':'')+'<div class="st">'+(f?(w?seal(boss?"정복":v.perfect?"완승":"격파","big"):seal("패","big dim")):seal(sc.grade,"big"))+'</div></div></div>'+
       '<div class="pad"><div class="verdict '+(f?(w?"win":"lose"):"solo")+'"><span class="vtag">'+tag+'</span><span class="vsc">'+sc.total+' '+sc.grade+'</span></div><h1>'+esc(W.h)+'</h1><p class="why">'+W.p+'</p>'+
+      (R.kind==="ghost"?ghostCmp(R):'')+
       (R.ev.some(e=>e.k==="visitFirst")?'<blockquote class="vstory">'+esc(VISIT.V[R.vid].story)+'</blockquote>':'')+
       (G.gifts?'<div class="rewards">'+G.gifts+'</div>':'')+G.lines+schoolGoal(R)+detail+'</div></div>'+
       '<div class="btns"><button class="act main" data-n1'+attr(nx.main)+'>'+nx.main.t+'</button><button class="act" data-n2'+attr(nx.sub)+'>'+nx.sub.t+'</button></div>',el=>{
       const vs=el.querySelector(".vs"); vs.dataset.style=st.S.school||"jeong";
       portrait(el.querySelector("canvas.l"),look(),{full:1,bg0:w===false?"#16171b":"#22232a",bg1:"#0e0f12",rim:w===false?"#5d5a54":"#b8ad98",who:"me",pose:w===false?"lose":"win"});
-      if (f) portrait(el.querySelector("canvas.r"),f.look,{full:1,flip:1,stage:2,bg0:w?"#1a1416":"#2a1a1b",bg1:"#0e0f12",rim:w?"#4e4643":"#9a5d52",who:f.ghost?"me":(f.id||R.foe),pose:w?"lose":"win"});
+      if (f&&f.ghost) el.querySelector("canvas.r").classList.add("ghost");
+      if (f) portrait(el.querySelector("canvas.r"),f.ghost?look():f.look,{full:1,flip:1,stage:2,bg0:w?"#1a1416":"#2a1a1b",bg1:"#0e0f12",rim:w?"#4e4643":"#9a5d52",who:f.ghost?"me":(f.id||R.foe),pose:w?"lose":"win"});
       setTimeout(()=>vs.classList.add("on"),350);
       el.querySelector("[data-home]").onclick=REGION.render;
       el.querySelector("[data-n1]").onclick=act(el,nx.main,R);
@@ -3791,13 +3906,21 @@ var CONQ=(function(){
 
 var MISC=(function(){
   "use strict";
-  const {show,st,fmt,veil,toast}=UI;
+  const {show,st,fmt,veil,toast,esc}=UI;
   const MN={solo:"혼자 풀기",race:"추월전",clean:"정확성 비무",zone:"구역전"};
+  const KN={deep:"심화",visit:"손님",ghost:"그때의 나",exam:"사범 시험"};
+  function gname(g){ return g.kind==="visit"&&g.vid&&VISIT.V[g.vid]?VISIT.V[g.vid].n:g.kind==="ghost"?"그때의 나":g.kind==="exam"?"객잔의 사부":g.foe?WORLD.FOES[g.foe].n:""; }
   function records(){
-    const G=st.S.games.slice().reverse();
-    show("rec",'<div class="pad"><button class="back" data-back>나루터 객잔</button><h1>기록</h1><p class="sm">구역전은 구역 정보를 미리 볼 수 있어 연습 기록으로만 남는다.</p>'+
-      (G.length?G.map(g=>'<div class="gl"><b>'+(g.foe?WORLD.FOES[g.foe].n+" · ":"")+MN[g.mode]+(g.win===true?" · 승":g.win===false?" · 패":"")+'</b><span class="r">'+g.score+' '+g.grade+'</span><span class="s">'+new Date(g.t).toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"})+' · '+fmt(g.sec)+' · 시간 '+g.time+' 정확도 '+g.acc+' 혼자 힘 '+g.ind+(g.official?'':' · 연습')+'</span></div>').join(""):'<p class="sm" style="margin-top:20px">아직 기록이 없다.</p>')+'</div>',el=>{
+    const G=st.S.games.slice().reverse(), RP=REPLAYS.load().filter(r=>r.kind!=="ghost");
+    const when=t=>new Date(t).toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"});
+    const rp=RP.length?'<h3>그때의 나와 다시 겨루기</h3><p class="sm">끝까지 둔 판은 입력 기록과 함께 남는다(최근 '+REPLAYS.RECENT+'판과 상대별 최고 판). 같은 판을 다시 푸는 것이라 공식 기록에 들어가지 않는다.</p>'+
+      RP.map(r=>{ const nm=r.kind==="visit"&&r.vid&&VISIT.V[r.vid]?VISIT.V[r.vid].n:r.foe?WORLD.FOES[r.foe].n:"혼자 풀기";
+        return '<div class="gl rp"><b>'+esc(nm)+(r.kind==="deep"?' 심화 '+r.tier+'단':'')+(r.win===true?' · 승':r.win===false?' · 패':'')+'</b><span class="r">'+UI.fmt(r.sec)+' · '+r.score+'점</span><span class="s">'+when(r.when)+(r.best?' · 최고':'')+'</span><button class="act" data-ghost="'+r.id+'">그때의 나와</button></div>'; }).join(''):
+      '<p class="sm">v52부터 끝까지 둔 판은 입력 기록이 함께 남아, 그때의 나와 다시 겨룰 수 있다.</p>';
+    show("rec",'<div class="pad"><button class="back" data-back>나루터 객잔</button><h1>기록</h1>'+rp+'<h3>지난 판</h3><p class="sm">구역전과 심화·손님·그때의 나·사범 시험은 공식 기록이 아니다.</p>'+
+      (G.length?G.map(g=>'<div class="gl"><b>'+(g.kind&&KN[g.kind]?KN[g.kind]+" · ":"")+(gname(g)?esc(gname(g))+" · ":"")+MN[g.mode]+(g.win===true?" · 승":g.win===false?" · 패":"")+'</b><span class="r">'+g.score+' '+g.grade+'</span><span class="s">'+when(g.t)+(g.official?'':' · 공식 기록 아님')+'</span></div>').join(''):'<p class="sm">아직 끝낸 판이 없다.</p>')+'</div>',el=>{
       el.querySelector("[data-back]").onclick=REGION.render;
+      el.querySelectorAll("[data-ghost]").forEach(b=>b.onclick=()=>PLACE.ghost(b.dataset.ghost));
     });
   }
   function settings(){
