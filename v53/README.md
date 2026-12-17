@@ -1,4 +1,6 @@
-# 강호록 · 나루터 객잔 / v52.1
+# 강호록 · 나루터 객잔 / v53
+
+v53: GPT 원화 40장과 비무 연출(src/ui/95-duelfx.js). 검사와 GPT 구현에서 고친 점 docs/QA-v53.md.
 
 v52.1: 같은 판 반복 내공 수정, 경기 분석(MATCH)·결정적 사건, 완승 안내. 검사 docs/QA-v52.1.md. v53 준비 문서 docs/DESIGN-v53.md · GAMEPLAY-DATA-v53.md · ANIMATION-SPEC-v53.md · ART-REQUESTS-v53.md.
 
@@ -27,6 +29,7 @@ python3 tests/review.py
 node tests/v52.mjs
 node tests/v521.mjs          # v52.1 보상·경기 분석·완승
 python3 tests/v521.py        # v52.1 화면
+python3 tests/v53.py         # v53 원화·비무 연출 (일반 + 움직임 줄이기)
 python3 tests/avatar_fallback.py
 python3 tests/deep.py
 python3 tests/visit.py
