@@ -160,7 +160,8 @@ var PLACE=(function(){
       portrait(el.querySelector("canvas.l"),look(),{full:1,bg0:"#1a1b20",bg1:"#0e0f12",rim:"#8a857b",who:"me",pose:"face"});
       // 원화가 오면: 사부가 처음 검을 드는 자세(fig/master-duel.webp)와 시험 배경(scene/exam.webp). 없으면 마주봄 그림
       ART.img("fig/master-duel.webp").then(im=>portrait(el.querySelector("canvas.r"),WORLD.MASTER.look,{full:1,flip:1,bg0:"#24191a",bg1:"#0e0f12",rim:"#6b5650",who:"master",pose:im?"duel":"face"}));
-      ART.img("scene/exam.webp").then(im=>{ if (im){ const vs=el.querySelector(".vs"); vs.style.backgroundImage="url("+im.src+")"; vs.classList.add("hasbg"); } });
+      // 시험 장면(scene/exam.webp): 마주 앉은 두 사람이 다 보이게 16:9 폭 맞춤으로 대치 그림 위에
+      ART.img("scene/exam.webp").then(im=>{ if (!im) return; const vs=el.querySelector(".vs"), d=document.createElement("div"); d.className="exscene"; d.innerHTML='<img alt="" src="'+im.src+'">'; vs.parentNode.insertBefore(d,vs); vs.classList.add("hasbg"); });
       el.querySelector("[data-back]").onclick=()=>TRAINUI.open();
       const btn=el.querySelector("[data-start]");
       if (E.mode==="steps"){ btn.onclick=()=>EXAM.start(k); return; }

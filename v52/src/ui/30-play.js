@@ -187,7 +187,7 @@ var PLAY=(function(){
         return '<span class="'+c+(P.keep&&P.keep.boxes.indexOf(k)>=0?' kp':'')+(fx.chg&&t-fx.chg[k]<1.2?' claim':'')+'">'+lab+'</span>'; }).join("");
       const tie=a===b&&a>=3?' <em>'+a+' 대 '+b+'</em>':'';
       const kc=P.keep&&cond().find(c=>c.k==="keepBoxes"), kown=kc?P.keep.boxes.filter(k=>live[k]===1).length:0;
-      const keepTxt=kc?' · '+(P.keep.who==="him"?"그가 선포한":"내가 고른")+' 구역 <b>'+kown+'</b>/'+kc.need:'';
+      const keepTxt=kc?' · '+(P.keep.who==="him"?(P.vid==="v_twins"?"그들이 지키는":"그가 선포한"):"내가 고른")+' 구역 <b>'+kown+'</b>/'+kc.need:'';
       h='<div class="zmap"><div class="g">'+g+'</div><div class="t">나 <b>'+a+'</b> · 그 <b>'+b+'</b>'+tie+keepTxt+'<br>'+(fx.until>t?'<b class="fxm">'+fx.msg+'</b>':a>=5?"다섯을 쥐었다. 다 맞게 끝내야 확정.":"흰 칸은 먼저 채운 구역. 끝까지 맞아야 확정.")+'</div></div>';
       if (P.lost==="submit") h+='<div class="msg">이 비무는 졌다. 판은 끝까지 풀 수 있다.</div>';
       draw();

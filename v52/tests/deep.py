@@ -31,7 +31,7 @@ with sync_playwright() as pw:
         end=e("PLAY.P.plan.end"); e(f"__v50.fill({{total:{end*0.5}}})"); p.wait_for_timeout(1500)
         e("document.querySelector('#moment')&&document.querySelector('#moment').click()"); p.wait_for_timeout(300)
         T(f'{w} 결과: 심화 1단 승리',"심화 1단 승리" in p.inner_text('.vtag'),p.inner_text('.vtag'))
-        T(f'{w} 결과: 낙관 받음 줄 + 한자 없는 붓 문양',p.locator('.glines .inkseal svg').count()>=1 and '낙관' in p.inner_text('.glines'))
+        p.wait_for_timeout(600); T(f'{w} 결과: 낙관 받음 줄 (원화가 있으면 원화, 없으면 한자 없는 붓 문양)',p.locator('.glines .inkseal img, .glines .inkseal svg').count()>=1 and '낙관' in p.inner_text('.glines'))
         T(f'{w} 결과: 공식 기록 아님 표시','공식 기록 아님' in p.inner_text('details.more summary'))
         T(f'{w} 다음 행동: 심화 2단으로',p.locator('[data-n1][data-deep]').count()==1 and '2단' in p.inner_text('[data-n1]'))
         T(f'{w} 저장: 심화 1단 깸, 기본 상대 기록 그대로',e("UI.st.S.deep.oneArm.tier")==1 and e("UI.st.S.foes.oneArm.tries")==1)

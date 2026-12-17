@@ -29,7 +29,7 @@ with sync_playwright() as pw:
         T(f'{w} 결과: 칭호·낙관 줄 + 사범 차림 선물','쾌검 사범' in p.inner_text('.glines') and p.locator('.gift [data-wear="kwae4"]').count()==1)
         T(f'{w} 결과: 사부 원화 (승패 그림)',e("document.querySelector('.res canvas.r').dataset.pose")=='lose')
         T(f'{w} 다음: 사부에게',"사부에게" in p.inner_text('[data-n1]'))
-        T(f'{w} 사범 차림: 원화 준비 중 표시(기본 그림)',e("!!document.querySelector('.gift[data-tmp]')"))
+        p.wait_for_timeout(500); T(f'{w} 사범 차림: 원화로 보이고 원화 준비 중 표시 없음',e("!document.querySelector('.gift[data-tmp]')") and e("!!document.querySelector('.gift img[data-skin=kwae4]:not(.tmp)')"))
         # 심검: 국면 비무
         e("(()=>{const S=UI.st.S;S.sch.sim.dan=3;UI.st.set(S)})()"); e("PLACE.exam('sim')"); p.wait_for_selector('[data-start]')
         T(f'{w} 심검 시험 준비: 국면 비무 설명','국면' in p.inner_text('.key3'))

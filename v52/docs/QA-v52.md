@@ -13,7 +13,8 @@
 | `tests/art_swap.py` | 7 통과 | 원화 파일만 넣고 build.py 로 손님·낙관·차림·방문록 종이·사부 결투 자세가 바뀜 |
 | `tests/compat.py v51 v52` | 20 통과 | v51 저장본을 v52로 열고 다시 v51로. v52 필드(deep·visit·exam)와 판 저장 키를 v51이 다시 써도 보존. sdk2 키 그대로. 공개 빌드에 시험용 훅 없음 |
 | `tests/local.py` | 90 통과 | 첫 화면부터 정복·행장·혼자 풀기·새로고침까지 (기존) |
-| `tests/review.py`, `touch.py`, `nav.py`, `art.py`, `art_real.py` | 32 · 18 · 6 · 30 · 38 통과 | 기존 |
+| `tests/review.py`, `touch.py`, `nav.py`, `art.py` | 32 · 18 · 6 · 30 통과 | 기존 (`art.py` 는 원화가 없을 때의 대체 동작) |
+| `tests/art_real.py` (390, 1280) | 74 통과 | 실제 원화: 기존 인물 20장 + v52 원화 38장 읽힘, 지도 손님 3명(터치 영역 겹침 없음·44px 이상·이름표 하나), 손님 8명 대치·판 위 초상, 심화·손님·문파 낙관, 방문록 종이·완승 테두리, 사범 시험 장면·붓 든 사부, 차림 5벌, 임시 문구·붓 문양 SVG 남지 않음. 미리보기 주소로도 실행 |
 | `tests/wardrobe.py`, `firstwin.py`, `gallery.py` | 통과 | 독립 HTML(390·1280) |
 
 ### tests/v52.mjs 주요 항목

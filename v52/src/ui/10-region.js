@@ -102,10 +102,14 @@ var REGION=(function(){
       sc.insertBefore(A.box,sc.querySelector(".ttl")); sc.classList.add("hasart"); SC&&SC.stop(); lay.innerHTML="";
       for (const id in A.spec.spots){ const sp=A.spec.spots[id], p0=A.map(sp.rect[0],sp.rect[1]), p1=A.map(sp.rect[2],sp.rect[3]), lb=A.map(sp.label[0],sp.label[1]); put(id,p0[0],p0[1],p1[0],p1[1],lb[0],lb[1]); }
       // 손님 자리: 인물 위를 누르면 손님 정보창 (장소보다 위에)
-      GU.slice(0,(A.spec.guests||[]).length).forEach((gu,k)=>{ const c=A.spec.guests[k], top=A.map(c.foot[0]-.045,c.foot[1]-c.h), bot=A.map(c.foot[0]+.045,c.foot[1]);
+      // 이름표는 한 명에게만 (여럿이면 '외 n'). 터치 영역은 그림 폭에 맞추고 최소 44px
+      const shown=GU.slice(0,(A.spec.guests||[]).length), lead=Math.max(0,shown.findIndex(x=>!x.seen));
+      shown.forEach((gu,k)=>{ const c=A.spec.guests[k], t=A.map(c.foot[0],c.foot[1]-c.h), f=A.map(c.foot[0],c.foot[1]), fh=f[1]-t[1], fw=Math.max(44,fh*.46), hh=Math.max(44,fh);
         const b=document.createElement("button"); b.className="spot gspot"+(gu.seen?"":" new"); b.dataset.v=gu.id;
-        b.style.cssText="left:"+top[0]+"px;top:"+top[1]+"px;width:"+Math.max(44,bot[0]-top[0])+"px;height:"+Math.max(44,bot[1]-top[1])+"px";
-        b.innerHTML='<span class="lb">'+(gu.seen?esc(VISIT.V[gu.id].n):'손님')+'</span>'; b.setAttribute("aria-label",gu.seen?VISIT.V[gu.id].n:"낯선 손님");
+        b.style.cssText="left:"+(f[0]-fw/2)+"px;top:"+(f[1]-hh)+"px;width:"+fw+"px;height:"+hh+"px";
+        const nm=gu.seen?VISIT.V[gu.id].n:"새 손님";
+        b.innerHTML=k===lead?'<span class="lb">'+esc(nm)+(shown.length>1?' 외 '+(shown.length-1):'')+'</span>':'';
+        b.setAttribute("aria-label",gu.seen?VISIT.V[gu.id].n:"낯선 손님");
         b.onclick=()=>guest(gu.id); lay.appendChild(b); });
     });
     setTimeout(()=>{ if (!sc.classList.contains("hasart") && !lay.children.length) fallback(); },60);

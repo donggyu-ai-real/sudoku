@@ -634,8 +634,11 @@ img.tmp{opacity:.6;filter:sepia(.4)}
 .exres{list-style:none;padding:0;margin:12px 0}.exres li{display:flex;gap:10px;align-items:center;padding:6px 0;border-top:1px solid #26262a;font-size:14px}
 .exres li b{width:56px}.exres li.win span:nth-child(2){color:var(--gold)}.exres li.lose span:nth-child(2){color:#d3796c}.exres li span:last-child{margin-left:auto;color:var(--soft);font-size:12px}
 .act.exb{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:6px}.act.exb.done{border-color:#5a3f2c}
-.vs.exam.hasbg{background-size:cover;background-position:center}
+.exscene{margin:0 0 8px}.exscene img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;object-position:center}
+
 .scr.book.paper{background-size:cover;background-position:center top}
+/* 대치 화면 작은 꼬리표: 밝은 옷 위에서도 읽히게 */
+.prep .vs .nm span{display:inline-block;background:rgba(12,12,14,.78);padding:2px 7px;color:#d06a5c;text-shadow:none}
 
 </style>
 </head>
@@ -2667,7 +2670,7 @@ var ART_MANIFEST={
         cast:{ master:{at:"back",foot:[.25,.30],h:.09}, oneArm:{at:"hall",foot:[.38,.61],h:.13},
                blackHat:{at:"bank",foot:[.80,.57],h:.12}, ferry:{at:"pier",foot:[.59,.86],h:.16}, me:{foot:[.20,.92],h:.24} },
         // v52-c 손님 자리 (객잔 마루 앞, 최대 셋). 손님 원화 fig/v_{id}-{pose}.webp 가 없으면 코드 그림
-        guests:[{foot:[.53,.625],h:.12},{foot:[.60,.65],h:.12},{foot:[.47,.665],h:.12}] },
+        guests:[{foot:[.52,.665],h:.12},{foot:[.645,.672],h:.12},{foot:[.24,.64],h:.12}] },
       // PC 가로 16:9 (2560×1440). 오른쪽 34%는 정보 패널이 덮는다. 장소와 인물은 왼쪽 66% 안에.
       w:{size:[2560,1440], layers:["sky","ridge","inn","inn-glow","river","pier","front"], file:"region/naru/w-{layer}.webp", panel:.34,
         spots:{
@@ -2679,7 +2682,7 @@ var ART_MANIFEST={
         },
         cast:{ master:{at:"back",foot:[.175,.268],h:.09}, oneArm:{at:"hall",foot:[.31,.633],h:.14},
                blackHat:{at:"bank",foot:[.53,.69],h:.13}, ferry:{at:"pier",foot:[.412,.832],h:.17}, me:{foot:[.15,.966],h:.26} },
-        guests:[{foot:[.37,.655],h:.13},{foot:[.41,.675],h:.13},{foot:[.345,.70],h:.13}] }
+        guests:[{foot:[.215,.69],h:.13},{foot:[.335,.712],h:.13},{foot:[.265,.738],h:.13}] }
     }
   },
   // 인물 전신: 1024×1536 투명 PNG, 발끝이 (512,1480). 오른쪽을 보게 그린다(상대는 좌우 반전해서 쓴다).
@@ -3047,10 +3050,14 @@ var REGION=(function(){
       sc.insertBefore(A.box,sc.querySelector(".ttl")); sc.classList.add("hasart"); SC&&SC.stop(); lay.innerHTML="";
       for (const id in A.spec.spots){ const sp=A.spec.spots[id], p0=A.map(sp.rect[0],sp.rect[1]), p1=A.map(sp.rect[2],sp.rect[3]), lb=A.map(sp.label[0],sp.label[1]); put(id,p0[0],p0[1],p1[0],p1[1],lb[0],lb[1]); }
       // 손님 자리: 인물 위를 누르면 손님 정보창 (장소보다 위에)
-      GU.slice(0,(A.spec.guests||[]).length).forEach((gu,k)=>{ const c=A.spec.guests[k], top=A.map(c.foot[0]-.045,c.foot[1]-c.h), bot=A.map(c.foot[0]+.045,c.foot[1]);
+      // 이름표는 한 명에게만 (여럿이면 '외 n'). 터치 영역은 그림 폭에 맞추고 최소 44px
+      const shown=GU.slice(0,(A.spec.guests||[]).length), lead=Math.max(0,shown.findIndex(x=>!x.seen));
+      shown.forEach((gu,k)=>{ const c=A.spec.guests[k], t=A.map(c.foot[0],c.foot[1]-c.h), f=A.map(c.foot[0],c.foot[1]), fh=f[1]-t[1], fw=Math.max(44,fh*.46), hh=Math.max(44,fh);
         const b=document.createElement("button"); b.className="spot gspot"+(gu.seen?"":" new"); b.dataset.v=gu.id;
-        b.style.cssText="left:"+top[0]+"px;top:"+top[1]+"px;width:"+Math.max(44,bot[0]-top[0])+"px;height:"+Math.max(44,bot[1]-top[1])+"px";
-        b.innerHTML='<span class="lb">'+(gu.seen?esc(VISIT.V[gu.id].n):'손님')+'</span>'; b.setAttribute("aria-label",gu.seen?VISIT.V[gu.id].n:"낯선 손님");
+        b.style.cssText="left:"+(f[0]-fw/2)+"px;top:"+(f[1]-hh)+"px;width:"+fw+"px;height:"+hh+"px";
+        const nm=gu.seen?VISIT.V[gu.id].n:"새 손님";
+        b.innerHTML=k===lead?'<span class="lb">'+esc(nm)+(shown.length>1?' 외 '+(shown.length-1):'')+'</span>':'';
+        b.setAttribute("aria-label",gu.seen?VISIT.V[gu.id].n:"낯선 손님");
         b.onclick=()=>guest(gu.id); lay.appendChild(b); });
     });
     setTimeout(()=>{ if (!sc.classList.contains("hasart") && !lay.children.length) fallback(); },60);
@@ -3259,7 +3266,8 @@ var PLACE=(function(){
       portrait(el.querySelector("canvas.l"),look(),{full:1,bg0:"#1a1b20",bg1:"#0e0f12",rim:"#8a857b",who:"me",pose:"face"});
       // 원화가 오면: 사부가 처음 검을 드는 자세(fig/master-duel.webp)와 시험 배경(scene/exam.webp). 없으면 마주봄 그림
       ART.img("fig/master-duel.webp").then(im=>portrait(el.querySelector("canvas.r"),WORLD.MASTER.look,{full:1,flip:1,bg0:"#24191a",bg1:"#0e0f12",rim:"#6b5650",who:"master",pose:im?"duel":"face"}));
-      ART.img("scene/exam.webp").then(im=>{ if (im){ const vs=el.querySelector(".vs"); vs.style.backgroundImage="url("+im.src+")"; vs.classList.add("hasbg"); } });
+      // 시험 장면(scene/exam.webp): 마주 앉은 두 사람이 다 보이게 16:9 폭 맞춤으로 대치 그림 위에
+      ART.img("scene/exam.webp").then(im=>{ if (!im) return; const vs=el.querySelector(".vs"), d=document.createElement("div"); d.className="exscene"; d.innerHTML='<img alt="" src="'+im.src+'">'; vs.parentNode.insertBefore(d,vs); vs.classList.add("hasbg"); });
       el.querySelector("[data-back]").onclick=()=>TRAINUI.open();
       const btn=el.querySelector("[data-start]");
       if (E.mode==="steps"){ btn.onclick=()=>EXAM.start(k); return; }
@@ -3470,7 +3478,7 @@ var PLAY=(function(){
         return '<span class="'+c+(P.keep&&P.keep.boxes.indexOf(k)>=0?' kp':'')+(fx.chg&&t-fx.chg[k]<1.2?' claim':'')+'">'+lab+'</span>'; }).join("");
       const tie=a===b&&a>=3?' <em>'+a+' 대 '+b+'</em>':'';
       const kc=P.keep&&cond().find(c=>c.k==="keepBoxes"), kown=kc?P.keep.boxes.filter(k=>live[k]===1).length:0;
-      const keepTxt=kc?' · '+(P.keep.who==="him"?"그가 선포한":"내가 고른")+' 구역 <b>'+kown+'</b>/'+kc.need:'';
+      const keepTxt=kc?' · '+(P.keep.who==="him"?(P.vid==="v_twins"?"그들이 지키는":"그가 선포한"):"내가 고른")+' 구역 <b>'+kown+'</b>/'+kc.need:'';
       h='<div class="zmap"><div class="g">'+g+'</div><div class="t">나 <b>'+a+'</b> · 그 <b>'+b+'</b>'+tie+keepTxt+'<br>'+(fx.until>t?'<b class="fxm">'+fx.msg+'</b>':a>=5?"다섯을 쥐었다. 다 맞게 끝내야 확정.":"흰 칸은 먼저 채운 구역. 끝까지 맞아야 확정.")+'</div></div>';
       if (P.lost==="submit") h+='<div class="msg">이 비무는 졌다. 판은 끝까지 풀 수 있다.</div>';
       draw();
