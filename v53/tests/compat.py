@@ -62,7 +62,16 @@ try:
     p.goto(O); p.wait_for_timeout(1500)
     p.evaluate("UI.st.set(JSON.parse(JSON.stringify(UI.st.S)))"); p.wait_for_timeout(200)
     raw=p.evaluate("JSON.parse(localStorage.getItem('sdk3-naru'))")
-    T('이전 판이 저장을 다시 써도 v52 필드(deep·visit·exam) 보존',raw.get('deep',{}).get('oneArm',{}).get('tier')==2 and raw.get('visit',{}).get('q')==3 and raw.get('exam',{}).get('kwae',{}).get('tries')==1)
+    oldKnowsVisit=p.evaluate("typeof VISIT!=='undefined'")
+    V=raw.get('visit',{}); W=V.get('wait',[])
+    keep=raw.get('deep',{}).get('oneArm',{}).get('tier')==2 and raw.get('exam',{}).get('kwae',{}).get('tries')==1 and V.get('book',{}).get('v_tea',{}).get('tries')==1 \
+         and any(w.get('id')=='v_tea' and w.get('pi')==5 and w.get('puz')=='0'*81 for w in W)
+    if oldKnowsVisit:
+        # 이전 판도 v52 이상이면 손님 규칙을 안다: 지난 날짜(day 20000)라 오늘 손님이 한 명 도착하며 순서(q)가 한 칸 나아가는 것이 정상 동작.
+        # 데이터 손실 여부는 '기존 값이 그대로 있고, 늘어난 것은 도착 규칙만큼'으로 본다.
+        T('이전 판(v52+)이 저장을 다시 써도 기존 필드 보존, 바뀐 것은 손님 도착 규칙만큼',keep and V.get('q')==3+(len(W)-1) and len(W)<=3 and V.get('day',0)>20000,{'q':V.get('q'),'wait':[w.get('id') for w in W],'day':V.get('day')})
+    else:
+        T('이전 판이 저장을 다시 써도 v52 필드(deep·visit·exam) 보존',keep and V.get('q')==3)
     T('이전 판은 판 저장 키를 건드리지 않음',p.evaluate("(JSON.parse(localStorage.getItem('sdk3-naru-replays'))||[]).length")==1)
     p.goto(N); p.wait_for_timeout(1500)
     T('다시 새 판: 심화 단계·손님 대기 그대로',p.evaluate("UI.st.S.deep&&UI.st.S.deep.oneArm.tier")==2 and p.evaluate("UI.st.S.visit&&UI.st.S.visit.wait.some(w=>w.id==='v_tea'&&w.pi===5)")==True)

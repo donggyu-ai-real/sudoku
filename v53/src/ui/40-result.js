@@ -146,6 +146,10 @@ var RESULT=(function(){
       el.querySelector("[data-home]").onclick=REGION.render;
       el.querySelector("[data-n1]").onclick=act(el,nx.main,R);
       el.querySelector("[data-n2]").onclick=act(el,nx.sub,R);
+      // 모바일에서 아래 고정 버튼 줄이 펼친 점수표를 가리지 않게: 펼치면 버튼 줄 위까지 스크롤 (scroll-padding-bottom 은 CSS)
+      const more=el.querySelector("details.more");
+      if (more) more.addEventListener("toggle",()=>{ if (!more.open) return; const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+        requestAnimationFrame(()=>more.scrollIntoView({block:"nearest",behavior:calm?"auto":"smooth"})); });
       ROBES.load(el); SEAL.load(el);
       el.querySelectorAll("[data-wear]").forEach(b=>b.onclick=()=>{
         const id=b.dataset.wear, skin=ROBES.find(id);

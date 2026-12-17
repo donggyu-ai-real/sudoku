@@ -60,6 +60,11 @@ def run(reduce):
             T(f'{tag} 한 번 누르면 순서 연출 바로 끝 (인장 표시)',e("DUELFX.active")==0 and e("document.querySelector('.res .vs').classList.contains('on')"))
         else:
             T(f'{tag} 움직임 줄이기: 결과에 순서 연출 없음',e("DUELFX.active")==0)
+        if w<500 and not reduce:
+            p.locator('details.more summary').click(); p.wait_for_timeout(900)
+            T(f'{tag} 펼친 점수표가 아래 고정 버튼에 가려지지 않음',e("(()=>{const b=document.querySelector('.res .btns').getBoundingClientRect(),m=document.querySelector('details.more').getBoundingClientRect();return document.querySelector('details.more').open&&(m.bottom<=b.top+1||m.height>b.top)})()"))
+            e("window.scrollTo(0,1e6)"); p.wait_for_timeout(300)
+            T(f'{tag} 맨 아래로 내리면 버튼 줄과 내용이 겹치지 않음',e("document.querySelector('details.more').getBoundingClientRect().bottom<=document.querySelector('.res .btns').getBoundingClientRect().top+1"))
         T(f'{tag} 결과 제목은 "이겼다"',e("document.querySelector('.res .pad h1').innerText").endswith('이겼다'))
         # ── 노파 패배 (같은 대기 판 다시 시작 못 하므로 새 손님 판으로) → 노파 win 자세
         e("(()=>{const S=UI.st.S,d=VISIT.dayNum(new Date()),i=DAILY_BANK.ok.v_tea[1],s=DAILY_BANK.p[i];S.visit.wait=[{id:'v_tea',day:d,pi:i,puz:s.slice(0,81),sol:s.slice(81),seen:1}];UI.st.set(S)})()")
