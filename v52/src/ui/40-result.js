@@ -77,6 +77,8 @@ var RESULT=(function(){
     if (!need) return "";
     if (sc.goal.exam) return '<div class="sgoal"><b>'+sc.n+' 목표</b><span>사부의 고급 국면 시험 '+Math.min(my.goal,need.goal)+'/'+need.goal+'</span><small>실전 판은 심검 단 조건에 들어가지 않는다</small></div>';
     const hit=R.ev.some(e=>e.k==="goal");
+    // v52.1: 같은 판 반복은 목표에 세지 않는다 — 미달처럼 보이지 않게 따로 말한다
+    if (R.ev.some(e=>e.k==="samePuzzle")) return '<div class="sgoal"><b>'+sc.n+' 실전 목표 · '+sc.goal.n+'</b><span>같은 판을 다시 푼 판은 목표에 세지 않는다</span><small>다음 단까지 '+Math.min(my.goal,need.goal)+'/'+need.goal+'</small></div>';
     let why;
     if (S.school==="kwae") why="이번 판 시간 점수 "+R.sc.time+"/40"+(hit?"":" · 35 이상이어야 한다");
     else why=hit?"한 번도 고치지 않고 끝냈다":(R.subs?"제출 오답 "+R.subs+"회":"직접 고친 오답 "+R.slips+"회");
