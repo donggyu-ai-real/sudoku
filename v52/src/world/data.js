@@ -117,8 +117,8 @@ var WORLD=(function(){
   };
   // 심화 3단을 깬 뒤의 칭호
   const TITLES={oneArm:"외팔 검객이 인정한 손",blackHat:"검은 삿갓이 인정한 눈",ferry:"나루의 주인이 인정한 맞수"};
-  // 이번 판에서 화면에 여는 심화 상대 (v52-a: 외팔 검객)
-  const DEEP_LIVE=["oneArm"];
+  // 화면에 여는 심화 상대 (v52-a 외팔 검객 → v52-b 셋 모두)
+  const DEEP_LIVE=["oneArm","blackHat","ferry"];
   /* 사범 시험: 문파 3단 뒤. 사부가 그 문파의 방식으로 겨룬다 */
   const EXAMS={
     kwae:{mode:"race",foe:{pace:.72,tempo:[1,1,1],sel:"plain",seed:53},mid:1,

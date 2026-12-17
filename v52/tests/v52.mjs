@@ -131,6 +131,40 @@ for (const id of ['oneArm','blackHat','ferry']) for (let t=1;t<=3;t++){
   T('깨진 항목만 버리고 나머지를 읽음',REPLAYS.load().length===1);
   mem[REPLAYS.K]='{깨짐'; T('키 전체가 깨지면 빈 목록',REPLAYS.load().length===0);
 }
+
+// ── 9. v52-b: 검은 삿갓·나루의 주인 심화
+{ const scr=pz=>({puz:pz.puz,sol:pz.sol.map(d=>d%9+1)}); // 정답표를 바꿔도 결과가 같아야 한다 = 정답을 보지 않는다
+  let n=0, same=0;
+  for (const pz of FIX){ const a=BOUT.make({kind:'deep',id:'blackHat',tier:2},pz), b=BOUT.make({kind:'deep',id:'blackHat',tier:2},scr(pz)); if (a){ n++; if (b&&JSON.stringify(a.opt.cond)===JSON.stringify(b.opt.cond)) same++; } }
+  T('봉인 숫자: 정답표와 무관하게 문제로만 정함',n>0&&same===n,[n,same]);
+  T('봉인 숫자: 고른 숫자로 찍기 없는 경로가 있는 판만',FIX.every(pz=>{ const b=BOUT.make({kind:'deep',id:'blackHat',tier:2},pz); return !b||COND.feasible(pz.puz,b.opt.cond).ok; }));
+  T('봉인 숫자: 고정 40 중 쓸 수 있는 판',n>=36,n);
+  let hs=0;
+  for (const pz of FIX){ const a=BOUT.make({kind:'deep',id:'ferry',tier:3},pz), b=BOUT.make({kind:'deep',id:'ferry',tier:3},scr(pz));
+    if (a&&b&&JSON.stringify(a.keep)===JSON.stringify(b.keep)&&a.keep.boxes.every(x=>pz.puz.filter((v,i)=>!v&&SV.BOX(i)===x).length>=4)&&JSON.stringify(a.plan.ticks)===JSON.stringify(b.plan.ticks)) hs++; }
+  T('선포 구역: 문제로만 정하고(빈칸 4개 이상), 그의 계획도 정답표와 무관',hs===40,hs);
+  const pz=FIX[7];
+  T('맞수: 고른 구역이 없으면 판을 만들지 않음',BOUT.make({kind:'deep',id:'ferry',tier:2},pz)===null);
+  const m=BOUT.make({kind:'deep',id:'ferry',tier:2,declared:[2,5,8]},pz);
+  const firstBoxes=[...new Set(m.plan.ticks.map(t=>SV.BOX(t.i)))].slice(0,1);
+  T('맞수: 그는 내가 고른 구역부터 노림',m.keep.who==='me'&&[2,5,8].indexOf(m.plan.boxAt.map((t,b)=>[t,b]).filter(x=>x[0]>0).sort((a,b)=>a[0]-b[0])[0][1])>=0);
+  T('맞수: 끝내는 시각 = 기준 × 0.92',Math.abs(m.plan.end-m.par*.92)<.01);
+  // 구역 지정 판정
+  const par=m.par, me=RIVAL.plan(pz.puz,{pace:.6,tempo:[1,1,1],seed:5,sel:'focus',order:[2,5,8,0,1,3,4,6,7]},par);
+  const L=me.ticks.map(x=>({t:x.t,a:'p',i:x.i,d:x.d})).concat([{t:me.end,a:'end'}]);
+  const v=VERDICT.judge('zone',pz.puz,pz.sol,L,m.plan,Object.assign({strict:true},m.opt));
+  const own=[2,5,8].filter(b=>v.boxes[b].mine).length;
+  T('구역 지정: 판정이 실제 소유로 계산',(own>=2)===(v.cond.ok),[own,v.cond.ok]);
+  let tested=false;
+  for (const pc of [.8,.85,.9,.95]){ const mm=RIVAL.plan(pz.puz,{pace:pc,tempo:[1,1,1],seed:5,sel:'focus',order:[2,5,8,0,1,3,4,6,7]},par);
+    const LL=mm.ticks.map(x=>({t:x.t,a:'p',i:x.i,d:x.d})).concat([{t:mm.end,a:'end'}]);
+    const base=VERDICT.judge('zone',pz.puz,pz.sol,LL,m.plan,{strict:true}); const lostB=base.boxes.filter(x=>!x.mine).map(x=>x.b);
+    if (base.win && lostB.length){ const v2=VERDICT.judge('zone',pz.puz,pz.sol,LL,m.plan,{strict:true,cond:[{k:'keepBoxes',boxes:[lostB[0],2,5],need:3}]});
+      T('구역 지정: 다섯 구역을 가져도 지정 구역을 못 가지면 짐',!v2.win&&v2.cause==='cond',[pc,v2.cause]); tested=true; break; } }
+  T('구역 지정 판정 검사가 실제로 돌았다',tested);
+  T('숫자 조사: 7은 · 9는',COND.name({k:'digitSeal',d:7,n:20}).startsWith('숫자 7은')&&COND.name({k:'digitSeal',d:9,n:20}).startsWith('숫자 9는'));
+  T('검은 삿갓 심화: 제한은 모두 기본과 같은 ×1.15',[1,2,3].every(t=>Object.assign({},WORLD.FOES.blackHat,WORLD.TIERS.blackHat[t].foe).pace===1.15));
+}
 export function done(){ console.log(`\n통과 ${ok} · 실패 ${bad}`); process.exit(bad?1:0); }
 const more=path.join(root,'tests/v52-more.mjs');
 if (!fs.existsSync(more)) done();

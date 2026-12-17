@@ -37,6 +37,12 @@ var PLACE=(function(){
   }
   /* 비무 준비: 누구와 · 어떻게 이기나 · 무엇을 얻나 · 시작. 나머지는 펼쳐 보기 */
   let lastTier={};
+  // 구역 고르기·보기 3×3 (빈칸 수는 문제에서 보이는 정보)
+  const BN=["왼쪽 위","가운데 위","오른쪽 위","왼쪽 가운데","정가운데","오른쪽 가운데","왼쪽 아래","가운데 아래","오른쪽 아래"];
+  function grid(puz,on,pickable){
+    return '<div class="bgrid'+(pickable?'':' his')+'">'+[0,1,2,3,4,5,6,7,8].map(b=>{ const n=puz.filter((v,i)=>!v&&SV.BOX(i)===b).length;
+      return '<'+(pickable?'button data-b="'+b+'"':'span')+' class="'+(on.indexOf(b)>=0?'on':'')+'" aria-label="'+BN[b]+'"><b>'+n+'</b><small>빈칸</small></'+(pickable?'button':'span')+'>'; }).join('')+'</div>';
+  }
   /* 준비 화면. tier: 0 기본, 1~3 심화 (기본 상대를 이긴 뒤, WORLD.DEEP_LIVE 에 있는 상대만) */
   function prep(id,tier){
     const S=st.S, f=WORLD.FOES[id], fs=S.foes[id], first=!fs||!fs.met, tried=fs&&fs.tries;
@@ -57,7 +63,7 @@ var PLACE=(function(){
     show("prep",'<div class="pad"><button class="back" data-back>나루터 객잔</button></div>'+
       '<div class="wrap2"><div><div class="vs"><canvas class="l"></canvas><canvas class="r"></canvas><div class="nm"><span>'+(T?"심화 "+tier+"단 · "+T.n:f.kind)+'</span><b>'+f.n+'</b></div></div></div>'+
       '<div class="pad">'+tiers+(first&&!T?'<p class="meet">'+esc(f.meet)+'</p>':'')+(T?'<p class="say">“'+esc(T.line)+'”</p><p class="tabout">'+esc(T.about)+'</p>':(tried?'':'<p class="say">“'+esc(f.line1)+'”</p>'))+
-      '<div class="key3"><div><span>이기는 법</span><b>'+esc(T?T.win:f.win)+'</b></div><div><span>시간</span><b data-par>문제를 고르는 중</b></div><div><span>얻는 것</span><b>'+esc(rw)+'</b></div>'+(tried&&!T?'<div class="last"><span>지난 판</span><b>'+lastOf(fs)+'</b></div>':'')+'</div>'+
+      '<div class="key3"><div><span>이기는 법</span><b>'+esc(T?T.win:f.win)+'</b></div><div data-condrow hidden><span>조건</span><b></b></div><div><span>시간</span><b data-par>문제를 고르는 중</b></div><div><span>얻는 것</span><b>'+esc(rw)+'</b></div>'+(tried&&!T?'<div class="last"><span>지난 판</span><b>'+lastOf(fs)+'</b></div>':'')+'</div><div data-boxes></div>'+
       '<details class="more"><summary>공략과 기록</summary><dl><dt>규칙</dt><dd>'+esc(f.rule)+'</dd><dt>그에 대해 아는 것</dt><dd>'+esc(f.fact)+'</dd><dt>실마리</dt><dd>'+esc(f.point)+'</dd>'+zoneOpt+rec+'</dl>'+(T?'':story(id))+'</details>'+
       '</div></div><div class="go"><button class="act main" data-start disabled>겨룬다</button></div>',el=>{
       portrait(el.querySelector("canvas.l"),look(),{full:1,bg0:"#1a1b20",bg1:"#0e0f12",rim:"#8a857b",who:"me",pose:"face"});
@@ -67,10 +73,25 @@ var PLACE=(function(){
       el.querySelectorAll("[data-tier]").forEach(b=>b.onclick=()=>{ if (+b.dataset.tier!==tier) prep(id,+b.dataset.tier); });
       el.querySelectorAll(".opt").forEach(o=>o.querySelectorAll("button").forEach(b=>b.onclick=()=>{ const S2=JSON.parse(JSON.stringify(st.S)); if(o.dataset.o==="reveal") S2.opt.reveal=+b.dataset.v; else S2.opt.strict=b.dataset.v==="1"; st.set(S2); o.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); }));
       setTimeout(()=>{
-        const bt=BOUT.pick(T?{kind:"deep",id,tier}:{kind:"foe",id},()=>PLAY.pickPuzzle(2));
-        if (!bt){ el.querySelector("[data-par]").textContent="맞는 판을 찾지 못했다. 다시 열어 보라."; return; }
-        el.querySelector("[data-par]").textContent=timeLine({mode:bt.mode,pace:bt.foe.pace},bt.plan); const b=el.querySelector("[data-start]"); b.disabled=false;
-        b.onclick=()=>PLAY.bout(bt);
+        const btn=el.querySelector("[data-start]");
+        const ready=bt=>{
+          if (!bt){ el.querySelector("[data-par]").textContent="맞는 판을 찾지 못했다. 다시 열어 보라."; btn.disabled=true; return; }
+          el.querySelector("[data-par]").textContent=timeLine({mode:bt.mode,pace:bt.foe.pace},bt.plan);
+          if (T){ const cs=bt.opt.cond.filter(c=>c.k!=="keepBoxes"), row=el.querySelector("[data-condrow]");
+            if (cs.length||bt.opt.hide){ row.hidden=false; row.querySelector("b").textContent=cs.map(COND.name).concat(bt.opt.hide?["구역 정보 비공개"]:[]).join(" · "); }
+            if (bt.keep&&bt.keep.who==="him") el.querySelector("[data-boxes]").innerHTML='<p class="bhint">그가 선포한 구역 (판에서도 테두리로 보인다)</p>'+grid(bt.puz,bt.keep.boxes,false); }
+          btn.disabled=false; btn.onclick=()=>PLAY.bout(bt);
+        };
+        // 2단 맞수: 판을 먼저 정하고, 내가 먼저 끝낼 구역 셋을 고른다 (그는 그 구역부터 노린다)
+        if (T && (T.cond||[]).some(c=>c.k==="keepBoxes"&&c.boxes==="mine")){
+          const pz=PLAY.pickPuzzle(2), box=el.querySelector("[data-boxes]"); let pick=[];
+          el.querySelector("[data-par]").textContent="구역 셋을 고르면 정해진다";
+          const draw=()=>{ box.innerHTML='<p class="bhint">먼저 끝낼 구역 셋을 고른다 · '+pick.length+'/3</p>'+grid(pz.puz,pick,true);
+            box.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>{ const k=+b.dataset.b, j=pick.indexOf(k); if (j>=0) pick.splice(j,1); else if (pick.length<3) pick.push(k); draw();
+              if (pick.length===3) ready(BOUT.make({kind:"deep",id,tier,declared:pick.slice()},pz)); else { btn.disabled=true; el.querySelector("[data-par]").textContent="구역 셋을 고르면 정해진다"; } }); };
+          draw(); return;
+        }
+        ready(BOUT.pick(T?{kind:"deep",id,tier}:{kind:"foe",id},()=>PLAY.pickPuzzle(2)));
       },30);
       if (first){ const S2=JSON.parse(JSON.stringify(st.S)); GROW.foeSt(S2,id).met=1; st.set(S2); }
     });

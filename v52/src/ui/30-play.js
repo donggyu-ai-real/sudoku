@@ -184,9 +184,11 @@ var PLAY=(function(){
       const nx=P.plan.boxAt.map((tt,k)=>[tt,k]).filter(x=>x[0]>t&&live[x[1]]===0).sort((p,q)=>p[0]-q[0])[0];
       const g=live.map((z,k)=>{ let lab="", c=z===1?"me":z===-1?"him":"";
         if (!z && rv===2) lab=fmt(P.plan.boxAt[k]-t).slice(1); if (!z && rv===1 && nx && nx[1]===k){ lab=fmt(nx[0]-t).slice(1); c="nx"; }
-        return '<span class="'+c+(fx.chg&&t-fx.chg[k]<1.2?' claim':'')+'">'+lab+'</span>'; }).join("");
+        return '<span class="'+c+(P.keep&&P.keep.boxes.indexOf(k)>=0?' kp':'')+(fx.chg&&t-fx.chg[k]<1.2?' claim':'')+'">'+lab+'</span>'; }).join("");
       const tie=a===b&&a>=3?' <em>'+a+' 대 '+b+'</em>':'';
-      h='<div class="zmap"><div class="g">'+g+'</div><div class="t">나 <b>'+a+'</b> · 그 <b>'+b+'</b>'+tie+'<br>'+(fx.until>t?'<b class="fxm">'+fx.msg+'</b>':a>=5?"다섯을 쥐었다. 다 맞게 끝내야 확정.":"흰 칸은 먼저 채운 구역. 끝까지 맞아야 확정.")+'</div></div>';
+      const kc=P.keep&&cond().find(c=>c.k==="keepBoxes"), kown=kc?P.keep.boxes.filter(k=>live[k]===1).length:0;
+      const keepTxt=kc?' · '+(P.keep.who==="him"?"그가 선포한":"내가 고른")+' 구역 <b>'+kown+'</b>/'+kc.need:'';
+      h='<div class="zmap"><div class="g">'+g+'</div><div class="t">나 <b>'+a+'</b> · 그 <b>'+b+'</b>'+tie+keepTxt+'<br>'+(fx.until>t?'<b class="fxm">'+fx.msg+'</b>':a>=5?"다섯을 쥐었다. 다 맞게 끝내야 확정.":"흰 칸은 먼저 채운 구역. 끝까지 맞아야 확정.")+'</div></div>';
       if (P.lost==="submit") h+='<div class="msg">이 비무는 졌다. 판은 끝까지 풀 수 있다.</div>';
       draw();
     }

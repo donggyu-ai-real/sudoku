@@ -15,12 +15,14 @@
 var COND=(function(){
   "use strict";
   const {ROW,BOX,basicCands}=SV;
+  // 숫자 뒤 조사(일·삼·육·칠·팔 → 은, 이·사·오·구 → 는)
+  const TOPIC=["","은","는","은","는","는","은","은","은","는"];
   const NAME={
     noMemo:c=>"메모 없이",
     fixMax:c=>c.n?"고치기 "+c.n+"번까지":"한 번도 고치지 않고",
     startRows:c=>"처음 "+c.n+"수는 "+rowsName(c.rows),
-    digitSeal:c=>"숫자 "+c.d+"는 다른 칸 "+c.n+"개를 채운 뒤에",
-    keepBoxes:c=>"표시한 구역 "+c.boxes.length+"곳 중 "+c.need+"곳 이상",
+    digitSeal:c=>"숫자 "+c.d+(c.d==="auto"?"":TOPIC[c.d])+" 다른 칸 "+c.n+"개를 채운 뒤에",
+    keepBoxes:c=>(c.boxes==="mine"?"내가 고른":c.boxes==="his"?"그가 선포한":"표시한")+" 구역 셋 중 "+c.need+"곳 이상",
     perfect:c=>"틀린 숫자를 한 번도 놓지 않고"
   };
   function rowsName(r){ const s=r.slice().sort(), top=s[0]===0, bot=s[s.length-1]===8;
@@ -67,7 +69,7 @@ var COND=(function(){
       if (c.k==="startRows" && (act==="place"||act==="undo") && d && !P.g[i] && st.news.length<c.n && c.rows.indexOf(ROW(i))<0)
         return "처음 "+c.n+"수는 "+rowsName(c.rows)+" 둔다 ("+(c.n-st.news.length)+"수 남음)";
       if (c.k==="digitSeal" && (act==="place"||act==="undo") && d===c.d && !sealOpen(P.puz,P.log,c))
-        return "숫자 "+c.d+"는 다른 칸 "+c.n+"개를 채운 뒤에 쓸 수 있다 (지금 "+filledExcept(P.puz,P.g,c.d)+"칸)";
+        return "숫자 "+c.d+TOPIC[c.d]+" 다른 칸 "+c.n+"개를 채운 뒤에 쓸 수 있다 (지금 "+filledExcept(P.puz,P.g,c.d)+"칸)";
     }
     return null;
   }
@@ -80,7 +82,7 @@ var COND=(function(){
       if (c.k==="fixMax") out.push(c.n?"고치기 "+Math.max(0,c.n-st.fixes)+"번 남음":"고치기 없음");
       if (c.k==="startRows" && st.news.length<c.n) out.push(rowsName(c.rows).replace("에","")+" "+(c.n-st.news.length)+"수 더");
       if (c.k==="digitSeal") out.push(sealOpen(P.puz,P.log,c)?c.d+" 열림":c.d+" 봉인 "+filledExcept(P.puz,P.g,c.d)+"/"+c.n);
-      if (c.k==="keepBoxes") out.push("표시 구역 "+c.need+"/"+c.boxes.length);
+      if (c.k==="keepBoxes") out.push("표시 구역 중 "+c.need+"곳 필요");
       if (c.k==="perfect") out.push("틀린 숫자 없이");
     }
     return out.join(" · ");
