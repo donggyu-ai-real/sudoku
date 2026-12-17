@@ -92,3 +92,34 @@ export async function runD({ctx,T,FIX}){
   T('답 다시 구하기 (저장본엔 문제만)',FIX.slice(0,10).every(f=>GHOST.solve(f.puz).join('')===f.sol.join('')));
   const sp=GHOST.splits(pz.puz,now); T('구간 비교 값',sp.first>0&&sp.mid>0&&sp.last>0);
 }
+export async function runE({ctx,T,FIX}){
+  const {GROW,WORLD,BOUT,RIVAL,RULES,TRAIN}=ctx;
+  let S=GROW.fresh(); S.school='kwae'; S.sch.kwae.dan=2;
+  T('사범 시험: 3단 전엔 닫힘',!GROW.examOpen(S,'kwae'));
+  S.sch.kwae.dan=3; T('사범 시험: 3단에 열림',GROW.examOpen(S,'kwae'));
+  S=GROW.choose?GROW.choose(S,'jeong').S:S; T('문파를 바꿔도 쾌검 시험은 열린 채',GROW.examOpen(S,'kwae')&&!GROW.examOpen(S,'jeong'));
+  const sc={total:90,grade:'S',time:38,acc:30,ind:22};
+  const G=(k,win)=>({kind:'exam',school:k,mode:WORLD.EXAMS[k].mode,sc,v:{win,rival:{end:250}},sec:240,stalls:0,slips:0,subs:0,today:'e',when:5});
+  let r=GROW.game(S,G('kwae',false)); S=r.S; T('불합격: 보상 없음, 기록',!r.ev.some(e=>e.k==='examPass')&&S.exam.kwae.tries===1);
+  r=GROW.game(S,G('kwae',true)); S=r.S;
+  T('첫 통과: 칭호·사범 차림·보너스',r.ev.some(e=>e.k==='examPass'&&e.title==='쾌검 사범')&&S.outfits.indexOf('kwae4')>=0&&r.ev.some(e=>e.k==='ng'&&/사범 첫 통과/.test(e.why)));
+  r=GROW.game(S,G('kwae',true)); T('다시 통과: 보상 없음',!r.ev.some(e=>e.k==='examPass')&&r.S.outfits.filter(x=>x==='kwae4').length===1); S=r.S;
+  T('사범 시험 판은 공식 기록 아님',S.games.slice(-1)[0].official===false&&S.games.slice(-1)[0].kind==='exam');
+  r=GROW.game(S,G('jeong',true)); S=r.S;
+  const st=GROW.examSteps(S,'sim',{pass:true,score:60,when:9});
+  T('세 문파 통과: 사부의 이야기 한 번',st.ev.some(e=>e.k==='examAll')&&st.S.exam.all===1&&st.S.outfits.indexOf('sim4')>=0);
+  T('이야기는 다시 나오지 않음',!GROW.examSteps(st.S,'sim',{pass:true,score:60,when:10}).ev.some(e=>e.k==='examAll'));
+  T('저장 검사가 시험 기록·사범 차림을 지우지 않음',GROW.sane(JSON.parse(JSON.stringify(st.S))).exam.sim.first!=null&&GROW.sane(JSON.parse(JSON.stringify(st.S))).outfits.indexOf('sim4')>=0);
+  // 기준: 절대 배율
+  const pz=FIX[11], b=BOUT.make({kind:'exam',school:'kwae'},pz);
+  T('쾌검 시험: 사부 끝 = 기준 × 0.72, 3분의 1 다툼',Math.abs(b.plan.end-b.par*.72)<.01&&b.opt.mid===1&&b.who.id==='master');
+  const j=BOUT.make({kind:'exam',school:'jeong'},pz);
+  T('정검 시험: 제한 = 기준 × 1.00, 완벽 조건',Math.abs(j.plan.end-j.par*1.0)<.01&&j.opt.cond.some(c=>c.k==='perfect'));
+  // 심검 국면 비무: 사부의 가상 시간 분포
+  const F=WORLD.EXAMS.sim.foe, ss=[]; let q=0;
+  for (let k=0;k<30;k++){ const s=TRAIN.start({kind:'deep',count:1},()=>FIX[(q++)%40],100+k); if (s.broken) continue; const par=RULES.parOf(s.puz,2), pl=RIVAL.plan(s.puz,F,par); ss.push(RIVAL.stepSec(s.g,F,pl,s.puz.filter(v=>!v).length)); }
+  ss.sort((a,b)=>a-b); const md=ss[ss.length>>1];
+  console.log('  심검 국면 비무 사부 가상 시간: 중앙 '+md+'초, 범위 '+ss[0]+'~'+ss[ss.length-1]+'초 ('+ss.length+'국면)');
+  T('심검 시험: 사부의 가상 시간 중앙값 12~30초',md>=12&&md<=30,md);
+  T('심검 시험 국면: 구역 숨은 싱글 없음 + 확정 수 있음',(()=>{ q=0; for (let k=0;k<10;k++){ const s=TRAIN.start({kind:'deep',count:1},()=>FIX[(q++)%40],300+k); if (s.broken) continue; const mv=TRAIN.moves(s.g); if (!mv.length||mv.some(m=>m.k==='hb')) return false; } return true; })());
+}

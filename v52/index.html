@@ -626,6 +626,14 @@ img.tmp{opacity:.6;filter:sepia(.4)}
 .gcmp li:first-child{border-top:0}.gcmp li small{flex-basis:100%;color:var(--soft);font-size:12px}
 .gsp{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:13px;color:var(--soft)}.gsp b{color:var(--ink);font-weight:500}
 .gl.rp{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 10px}.gl.rp .act{grid-row:1/3;grid-column:2;min-height:44px;padding:0 12px}
+/* v52-e 사범 시험 */
+.exd{display:flex;align-items:center;gap:6px;margin-bottom:4px}.exd i{width:12px;height:12px;border-radius:50%;border:1px solid #5d5a54}
+.exd i.win{background:var(--gold);border-color:var(--gold)}.exd i.lose{background:#6b2f2a;border-color:#6b2f2a}.exd i.cur{box-shadow:0 0 0 2px rgba(201,168,106,.4)}
+.exd span{font-size:11px;color:var(--soft);margin-left:4px}
+#board .ok{color:var(--gold)!important;background:#2a2418}#board .hint{color:#d3796c!important}
+.exres{list-style:none;padding:0;margin:12px 0}.exres li{display:flex;gap:10px;align-items:center;padding:6px 0;border-top:1px solid #26262a;font-size:14px}
+.exres li b{width:56px}.exres li.win span:nth-child(2){color:var(--gold)}.exres li.lose span:nth-child(2){color:#d3796c}.exres li span:last-child{margin-left:auto;color:var(--soft);font-size:12px}
+.act.exb{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:6px}.act.exb.done{border-color:#5a3f2c}
 
 </style>
 </head>
@@ -1512,13 +1520,17 @@ var WORLD=(function(){
   const TITLES={oneArm:"외팔 검객이 인정한 손",blackHat:"검은 삿갓이 인정한 눈",ferry:"나루의 주인이 인정한 맞수"};
   // 화면에 여는 심화 상대 (v52-a 외팔 검객 → v52-b 셋 모두)
   const DEEP_LIVE=["oneArm","blackHat","ferry"];
+  // 사범 시험 공통 대사·세 문파를 모두 통과한 뒤의 이야기
+  const EXAM_TALK={meet:"찻물이 식도록 사부는 말이 없다. 이윽고 판 하나를 네 쪽으로 밀어 놓는다.",line1:"이번엔 내가 직접 보겠다.",
+    lineWin:"…이제 너에게 가르칠 것이 없구나.",lineLose:"아직이다. 하지만 멀지 않다.",
+    final:"세 번째 시험이 끝난 밤, 사부는 처음으로 자기 이야기를 했다. 젊을 적 강 건너 큰 문파에서 쫓겨났다고. 판을 너무 빨리 풀어서도, 너무 느리게 풀어서도 아니고, 남이 푼 길을 의심하지 않아서였다고. 그 뒤로 이 객잔에서 혼자 판을 펴며 셋을 다 갖춘 제자를 기다렸다고 했다."};
   /* 사범 시험: 문파 3단 뒤. 사부가 그 문파의 방식으로 겨룬다 */
   const EXAMS={
-    kwae:{mode:"race",foe:{pace:.72,tempo:[1,1,1],sel:"plain",seed:53},mid:1,
+    kwae:{n:"쾌검 사범 시험",title:"쾌검 사범",outfit:"kwae4",mode:"race",foe:{pace:.72,tempo:[1,1,1],sel:"plain",seed:53},mid:1,
       win:"처음 3분의 1과 끝, 둘 다 사부보다 먼저",about:"사부는 처음부터 끝까지 한 걸음도 흐트러지지 않는다. 끝내는 시각은 외팔 검객보다 빠르고, 초반에 몰아치지 않는 대신 흔들림도 없다."},
-    jeong:{mode:"clean",foe:{pace:1.0,tempo:[1,1,1],sel:"digit",seed:59},cond:[{k:"perfect"}],
+    jeong:{n:"정검 사범 시험",title:"정검 사범",outfit:"jeong4",mode:"clean",foe:{pace:1.0,tempo:[1,1,1],sel:"digit",seed:59},cond:[{k:"perfect"}],
       win:"보통 풀이 시간 안에, 틀린 숫자를 한 번도 놓지 않고",about:"제한 시간은 이 판의 보통 풀이 시간 그대로다. 고친 숫자도 틀린 숫자로 친다."},
-    sim:{mode:"steps",n:5,need:3,foe:{pace:.8,tempo:[1,1,1],sel:"plain",seed:61},
+    sim:{n:"심검 사범 시험",title:"심검 사범",outfit:"sim4",mode:"steps",n5:5,need:3,foe:{pace:1.4,tempo:[1,1,1],sel:"plain",seed:61},
       win:"어려운 국면 다섯 중 셋을 사부보다 먼저 찾는다",about:"숨은 싱글이 없는 국면만 나온다. 국면마다 사부가 찾는 데 걸리는 시간은 논리 풀이로 계산한 값이다."}
   };
 
@@ -1543,7 +1555,7 @@ var WORLD=(function(){
       gain:"얻는 것: 쌍검객과의 비무, 어깨 겉옷", diff:"난이도: 보통에서 어려움으로",
       places:[{id:"pass",n:"고갯마루",who:[]},{id:"hut",n:"산막",who:[]},{id:"cliff",n:"벼랑길",who:[]}]}
   };
-  return {RANKS,ngTxt,ITEMS,SLOTS,START,SCHOOLS,DAN,FOES,MASTER,REGIONS,TIERS,EXAMS,TITLES,DEEP_LIVE};
+  return {RANKS,ngTxt,ITEMS,SLOTS,START,SCHOOLS,DAN,FOES,MASTER,REGIONS,TIERS,EXAMS,TITLES,DEEP_LIVE,EXAM_TALK};
 })();
 
 /* v52-c 오늘의 방문객 (순수 함수 + 손님 표).
@@ -1775,7 +1787,7 @@ var GROW=(function(){
   function fresh(){
     return {v:2, ng:0, eq:Object.assign({},W.START), inv:Object.values(W.START), school:null,
       sch:{kwae:{dan:0,tr:0,goal:0},jeong:{dan:0,tr:0,goal:0},sim:{dan:0,tr:0,goal:0}},
-      foes:{}, unlock:{}, master:{met:0}, solo:{n:0,best:null,firstS:0}, conq:0, next:null, games:[], day:"", seen:{}, opt:{reveal:1,strict:true}, deep:{}, visit:typeof VISIT!=="undefined"?VISIT.fresh():null, outfits:[]};
+      foes:{}, unlock:{}, master:{met:0}, solo:{n:0,best:null,firstS:0}, conq:0, next:null, games:[], day:"", seen:{}, opt:{reveal:1,strict:true}, deep:{}, exam:{}, visit:typeof VISIT!=="undefined"?VISIT.fresh():null, outfits:[]};
   }
   // 저장본 검사: 빠진 칸은 채우고, 모르는 값은 버린다
   /* 영구 기록: hist(최근 12판)는 보여주기용. 성취는 foes[id]의 firstWin·firstS·perfect·best 와 S.unlock 에 따로 남는다. */
@@ -1821,6 +1833,25 @@ var GROW=(function(){
   const deepSt=(S,id)=>{ S.deep=S.deep||{}; return S.deep[id]||(S.deep[id]=JSON.parse(JSON.stringify(DEEP0))); };
   const deepOpen=(S,id)=>beaten(S,id)&&W.TIERS[id]?Math.min(3,((S.deep&&S.deep[id]&&S.deep[id].tier)|0)+1):0;
   const DEEP_NG=[0,3,4,5];
+  /* v52-e 사범 시험: 그 문파 3단 뒤. 처음 통과에 칭호·낙관·사범 차림·내공 5년. 세 문파를 모두 통과하면 사부의 이야기 */
+  const EXAM_NG=5;
+  const examOpen=(S,k)=>!!(S.sch&&S.sch[k]&&S.sch[k].dan>=3);
+  const examSt=(S,k)=>{ S.exam=S.exam||{}; return S.exam[k]||(S.exam[k]={tries:0,pass:0,first:null,best:null}); };
+  function examRecord(S,k,pass,score,when,ev){
+    const e=examSt(S,k); e.tries++; let ng=0;
+    if (score!=null && (e.best==null||score>e.best)) e.best=score;
+    if (pass){ e.pass++;
+      if (e.first==null){ e.first=when||1; ng=EXAM_NG; const X=W.EXAMS[k]; ev.push({k:"examPass",school:k,title:X.title});
+        S.outfits=S.outfits||[]; if (S.outfits.indexOf(X.outfit)<0){ S.outfits.push(X.outfit); ev.push({k:"outfit",id:X.outfit,why:X.title}); }
+        if (Object.keys(W.EXAMS).every(x=>S.exam[x]&&S.exam[x].first!=null) && !S.exam.all){ S.exam.all=1; ev.push({k:"examAll"}); } } }
+    return ng;
+  }
+  /* 심검 국면 비무처럼 판이 아닌 시험의 결과 */
+  function examSteps(S0,k,r){
+    const S=JSON.parse(JSON.stringify(S0)), ev=[], ng=examRecord(S,k,r.pass,r.score,r.when,ev);
+    if (ng) addNg(S,ng,ev,W.EXAMS[k].title+" 첫 통과 "+ng+"년");
+    return {S,ev};
+  }
   function game(S0,g){
     const S=JSON.parse(JSON.stringify(S0)), ev=[]; const open0=bossOpen(S);
     const kind=g.kind||(g.foe?"foe":"solo"), ghost=kind==="ghost";
@@ -1833,6 +1864,8 @@ var GROW=(function(){
       if (g.v.win){ d.wins[t]++; if (d.best[t]==null||g.sc.total>d.best[t]) d.best[t]=g.sc.total;
         if (d.first[t]==null){ d.first[t]=g.when||Date.now(); if (t>d.tier) d.tier=t; n+=DEEP_NG[t]; parts.push("심화 "+t+"단 첫 승리 "+DEEP_NG[t]+"년"); ev.push({k:"deepClear",foe:g.foe,tier:t});
           if (t===3 && !d.title){ d.title=1; ev.push({k:"title",foe:g.foe,n:W.TITLES[g.foe]}); } } }
+    } else if (kind==="exam"){
+      const bonus=examRecord(S,g.school,!!g.v.win,g.sc.total,g.when,ev); if (bonus){ n+=bonus; parts.push(W.EXAMS[g.school].title+" 첫 통과 "+bonus+"년"); }
     } else if (kind==="visit"){
       const bonus=VISIT.result(S,g,ev); if (bonus){ n+=bonus; parts.push("손님 첫 승리 "+bonus+"년"); }
     } else if (kind==="foe"){
@@ -1887,6 +1920,7 @@ var GROW=(function(){
     const has=k=>ev.some(e=>e.k===k), f=g.foe?W.FOES[g.foe]:null, win=g.v&&g.v.win;
     const again={k:"again",foe:g.foe,t:f?(win?"기록 경신 도전":"다시 겨룬다"):"한 판 더"};
     const home={k:"home",t:"나루터 객잔으로"};
+    if (g.kind==="exam") return win?{main:{k:"train",t:"사부에게"},sub:home}:{main:{k:"again",t:"다시 청한다"},sub:{k:"train",t:"사부에게"}};
     if (g.kind==="ghost") return {main:{k:"again",t:win?"한 번 더 그때의 나와":"다시 그때의 나와"},sub:{k:"rec",t:"기록으로"}};
     if (g.kind==="visit"){
       const ag={k:"again",vid:g.vid,rematch:g.rematch,t:win?"기록 경신 도전":"다시 겨룬다"};
@@ -1938,7 +1972,7 @@ var GROW=(function(){
     for (const id of order) if (!beaten(S,id)){ const f=W.FOES[id]; return {k:"foe",foe:id,t:W.REGIONS.naru.places.find(p=>p.id===f.place).n+"의 "+f.n+"에게 "+jo(f.kind,"을","를")+" 청한다",s:f.fact.split(".")[0]+".",place:f.place}; }
     return {k:"dan",t:W.SCHOOLS[S.school].n+" 2단에 오른다",s:"객잔 뒷방에서 남은 단 조건을 확인한다.",place:"back"};
   }
-  return {deepSt,deepOpen,DEEP_NG,nextAfter,reviewDone,jo,mastery,anyDan2,lockIn,fresh,sane,rankOf,foeSt,beaten,seals,bossOpen,game,training,choose,equip,goal};
+  return {examOpen,examSt,examSteps,EXAM_NG,deepSt,deepOpen,DEEP_NG,nextAfter,reviewDone,jo,mastery,anyDan2,lockIn,fresh,sane,rankOf,foeSt,beaten,seals,bossOpen,game,training,choose,equip,goal};
 })();
 
 // Inventory and combat stats are unchanged. A skin is an independent, reversible choice.
@@ -1947,7 +1981,8 @@ const ROBES=(()=>{
  ['base','떠돌이','첫 여정'],['s_long','나루의 검객','외팔 검객 첫 승리'],['h_veil','검은 그림자','검은 삿갓 첫 승리'],['r_red','강을 건넌 자','나루의 주인 첫 승리'],['h_black','달빛 나그네','혼자 풀기 첫 S'],
  ['s_twin','쾌검 문도','쾌검 3단'],['r_layer','정검 문도','정검 3단'],['s_dark','심검 문도','심검 3단'],
  ['rank2','먼 길의 검객','일류'],['rank3','학의 장포','절정'],['rank4','산수 장포','초절정'],['rank5','백발의 고수','화경'],['rank6','은둔 고수','현경'],
- ['outfit_regular','객잔 단골','방문록 넷'],['outfit_host','객잔의 얼굴','방문록 여덟']
+ ['outfit_regular','객잔 단골','방문록 넷'],['outfit_host','객잔의 얼굴','방문록 여덟'],
+ ['kwae4','쾌검 사범','쾌검 사범 시험'],['jeong4','정검 사범','정검 사범 시험'],['sim4','심검 사범','심검 사범 시험']
  ].map(([id,name,from])=>({id,name,from,file:'fig/'+(id==='base'?'me-idle':id)+'.webp'}))
  const find=id=>list.find(r=>r.id===id)
  // v52: 방문록·사범 차림은 장비가 아니라 S.outfits 에 따로 둔다 (v51은 모르는 차림이라 무시)
@@ -3205,6 +3240,27 @@ var PLACE=(function(){
       el.querySelector("[data-start]").onclick=()=>PLAY.start({mode:"race",kind:"ghost",foe:null,who:BOUT.who("me"),rid,puz,sol,par,plan,opt:{cond:[],mid:0,hide:0}});
     });
   }
+  /* v52-e 사범 시험 준비. 그 문파 3단 뒤에 열린다 */
+  function exam(k){
+    const S=st.S, E=WORLD.EXAMS[k], T=WORLD.EXAM_TALK, sc=WORLD.SCHOOLS[k], ex=(S.exam||{})[k], first=!(ex&&ex.first!=null);
+    if (!GROW.examOpen(S,k)) return TRAINUI.open();
+    const rw=first?esc(E.title)+" 칭호 · 사부의 낙관 · "+ROBES.find(E.outfit).name+" 차림 · 내공 "+GROW.EXAM_NG+"년":"기록만 남는다 (보상은 처음 한 번)";
+    show("prep",'<div class="pad"><button class="back" data-back>객잔 뒷방</button></div>'+
+      '<div class="wrap2"><div><div class="vs exam"><canvas class="l"></canvas><canvas class="r"></canvas><div class="nm"><span>'+esc(sc.n)+' · 사범 시험</span><b>객잔의 사부</b></div></div></div>'+
+      '<div class="pad">'+(ex&&ex.tries?'':'<p class="meet">'+esc(T.meet)+'</p>')+'<p class="say">“'+esc(T.line1)+'”</p><p class="tabout">'+esc(E.about)+'</p>'+
+      '<div class="key3"><div><span>이기는 법</span><b>'+esc(E.win)+'</b></div><div><span>시간</span><b data-par>'+(E.mode==="steps"?"국면마다 사부의 가상 시간 (논리 풀이 비용으로 계산)":"문제를 고르는 중")+'</b></div>'+
+      '<div><span>얻는 것</span><b>'+rw+'</b></div>'+(ex&&ex.tries?'<div class="last"><span>지난 시험</span><b>'+ex.tries+'번 청함 · '+(ex.pass?'통과 '+ex.pass+'번':'아직 통과 못 함')+'</b></div>':'')+'</div>'+
+      '<p class="sm">사범 시험은 공식 기록과 따로다. 져도 다른 진행에는 영향이 없다.</p></div></div><div class="go"><button class="act main" data-start'+(E.mode==="steps"?'':' disabled')+'>청한다</button></div>',el=>{
+      portrait(el.querySelector("canvas.l"),look(),{full:1,bg0:"#1a1b20",bg1:"#0e0f12",rim:"#8a857b",who:"me",pose:"face"});
+      portrait(el.querySelector("canvas.r"),WORLD.MASTER.look,{full:1,flip:1,bg0:"#24191a",bg1:"#0e0f12",rim:"#6b5650",who:"master",pose:"face"});
+      el.querySelector("[data-back]").onclick=()=>TRAINUI.open();
+      const btn=el.querySelector("[data-start]");
+      if (E.mode==="steps"){ btn.onclick=()=>EXAM.start(k); return; }
+      setTimeout(()=>{ const bt=BOUT.pick({kind:"exam",school:k},()=>PLAY.pickPuzzle(2));
+        if (!bt){ el.querySelector("[data-par]").textContent="맞는 판을 찾지 못했다."; return; }
+        el.querySelector("[data-par]").textContent=timeLine({mode:bt.mode,pace:bt.foe.pace},bt.plan); btn.disabled=false; btn.onclick=()=>PLAY.bout(bt,{school:k}); },30);
+    });
+  }
   function soloPrep(){
     const pz=PLAY.pickPuzzle(2), par=RULES.parOf(pz.puz,2);
     PLAY.start({mode:"solo",foe:null,puz:pz.puz,sol:pz.sol,par,plan:null,opt:{}});
@@ -3215,7 +3271,7 @@ var PLACE=(function(){
     if (f.mode==="clean") return "제한 "+fmt(pl.end)+" · 이 판 보통 풀이 "+fmt(pl.par)+"의 "+f.pace+"배";
     return "그는 "+fmt(pl.end)+"에 끝낸다 · 이 판 보통 풀이 "+fmt(pl.par);
   }
-  return {open,prep,visit,ghost,story,timeLine,solo:soloPrep};
+  return {open,prep,visit,ghost,exam,story,timeLine,solo:soloPrep};
 })();
 
 /* 판 풀기: 실전 규칙은 v41과 같다.
@@ -3460,7 +3516,7 @@ var RESULT=(function(){
   const oppOf=R=>R.who||(R.foe?WORLD.FOES[R.foe]:null);
   function talk(R){
     if (R.kind==="visit"&&WORLD.VISITORS) return WORLD.VISITORS[R.vid];
-    if (R.kind==="exam") return WORLD.EXAMS[R.school]||WORLD.MASTER;
+    if (R.kind==="exam") return WORLD.EXAM_TALK;
     return R.foe?WORLD.FOES[R.foe]:null;
   }
   function why(R){
@@ -3513,6 +3569,7 @@ var RESULT=(function(){
       if (e.k==="visitFirst") lines.push(SEAL.html(e.id,{small:1})+'방문록에 <b>'+esc(VISIT.V[e.id].n)+'</b> · 이야기가 열렸다');
       if (e.k==="visitPerfect") lines.push(SEAL.html(e.id,{small:1,perfect:1})+'완승 · 인장에 테두리가 둘렸다');
       if (e.k==="outfit"){ const skin=ROBES.find(e.id); if (skin) gifts.push('<div class="gift"><img alt="" data-skin="'+e.id+'"><div><b>'+skin.name+'</b><p>'+esc(e.why)+'</p><button class="lnk" data-wear="'+e.id+'">지금 입기</button></div></div>'); }
+      if (e.k==="examPass") lines.push(SEAL.html(e.school,{small:1})+'<b>'+esc(e.title)+'</b> · 사부의 낙관을 받았다');
       if (e.k==="deepClear") lines.push(SEAL.html(e.tier,{small:1})+'<b>심화 '+e.tier+'단</b> 첫 승리 · 낙관을 받았다');
       if (e.k==="title") lines.push('칭호 <b>'+esc(e.n)+'</b>');
     }
@@ -3550,6 +3607,7 @@ var RESULT=(function(){
       if (n.k==="deep") return PLACE.prep(n.foe,n.tier);
       if (n.k==="book") return BOOK.open(n.id);
       if (n.k==="rec") return MISC.records();
+      if (n.k==="again" && R.kind==="exam") return PLACE.exam(R.school);
       if (n.k==="again" && R.kind==="ghost") return PLACE.ghost(R.rid);
       if (n.k==="again" && R.kind==="visit") return PLACE.visit(R.vid,{rematch:R.rematch});
       if (n.k==="again" && R.kind==="deep") return PLACE.prep(f,R.tier);
@@ -3564,13 +3622,13 @@ var RESULT=(function(){
     const off=R.kind==="deep"?'심화 기록 · 공식 기록 아님':R.kind==="visit"?'손님 기록 · 공식 기록 아님':R.kind==="exam"?'사범 시험 · 공식 기록 아님':R.kind==="ghost"?'같은 판 다시 풀기 · 공식 기록 아님':R.mode==="zone"?'연습 기록':'공식 기록';
     const nx=GROW.nextAfter(st.S,R,R.ev), G=gainsHtml(R);
     const boss=R.kind==="foe"&&R.foe&&WORLD.FOES[R.foe].boss;
-    const tag=(R.kind==="deep"?"심화 "+R.tier+"단 ":"")+(f?(w?(boss?"정복":v.perfect?"완승":"승리"):"패배"):"완주");
+    const tag=R.kind==="exam"?(w?"사범 시험 통과":"불합격"):(R.kind==="deep"?"심화 "+R.tier+"단 ":"")+(f?(w?(boss?"정복":v.perfect?"완승":"승리"):"패배"):"완주");
     const detail='<details class="more"><summary>점수 '+sc.total+' '+sc.grade+' · '+off+(f?' · 상대와 비교':'')+'</summary>'+say+(W.x||"")+
       '<div class="score"><div class="parts"><span>시간 <b>'+sc.time+'</b>/40</span><span>정확도 <b>'+sc.acc+'</b>/30</span><span>혼자 힘 <b>'+sc.ind+'</b>/30</span></div>'+
       '<small>'+(R.P.rev?"제출 때 찾아낸 오답 "+R.P.rev+"개 −"+R.P.rev*8+". ":"")+(R.slips&&R.P.rev<R.slips?"스스로 고친 숫자 "+(R.slips-R.P.rev)+"개는 감점 없음.":"")+'</small></div>'+(R.kind==="foe"&&R.foe?PLACE.story(R.foe):"")+'</details>';
     show("res",'<div class="rtop pad"><button class="back" data-home>나루터 객잔</button></div><div class="wrap2"><div><div class="vs '+(f?(w?"win":"lose"):"solo")+'"><canvas class="l"></canvas>'+(f?'<canvas class="r"></canvas>':'')+'<div class="st">'+(f?(w?seal(boss?"정복":v.perfect?"완승":"격파","big"):seal("패","big dim")):seal(sc.grade,"big"))+'</div></div></div>'+
       '<div class="pad"><div class="verdict '+(f?(w?"win":"lose"):"solo")+'"><span class="vtag">'+tag+'</span><span class="vsc">'+sc.total+' '+sc.grade+'</span></div><h1>'+esc(W.h)+'</h1><p class="why">'+W.p+'</p>'+
-      (R.kind==="ghost"?ghostCmp(R):'')+
+      (R.kind==="ghost"?ghostCmp(R):'')+(R.ev.some(e=>e.k==="examAll")?'<blockquote class="vstory">'+esc(WORLD.EXAM_TALK.final)+'</blockquote>':'')+
       (R.ev.some(e=>e.k==="visitFirst")?'<blockquote class="vstory">'+esc(VISIT.V[R.vid].story)+'</blockquote>':'')+
       (G.gifts?'<div class="rewards">'+G.gifts+'</div>':'')+G.lines+schoolGoal(R)+detail+'</div></div>'+
       '<div class="btns"><button class="act main" data-n1'+attr(nx.main)+'>'+nx.main.t+'</button><button class="act" data-n2'+attr(nx.sub)+'>'+nx.sub.t+'</button></div>',el=>{
@@ -3673,15 +3731,27 @@ var TRAINUI=(function(){
     show("tr",'<div class="pad"><button class="back" data-back>나루터 객잔</button></div><div class="shead"><img data-schoolart="'+S.school+'" alt=""><div><span class="stag">'+s.tag+'</span><h1>'+s.n+' '+my.dan+'단</h1><p>'+s.titles[my.dan]+'</p></div></div><div class="pad">'+prog+
       '<button class="act main" data-go>'+s.train.n+'</button><p class="sm">'+s.train.rule+'</p>'+
       (s.goal.exam?'<button class="act" data-exam>'+s.goal.exam.n+'</button><p class="sm">'+s.goal.exam.rule+'</p>':'')+
-      '<button class="act" data-zone>구역 선점 연습</button>'+reviewList()+
+      '<button class="act" data-zone>구역 선점 연습</button>'+examBlock()+reviewList()+
       '<details class="more"><summary>다른 길</summary><div class="sch3">'+Object.keys(WORLD.SCHOOLS).filter(k=>k!==S.school).map(card).join("")+'</div></details></div>',el=>{
       el.querySelector("[data-back]").onclick=REGION.render; artOf(el);
       el.querySelector("[data-go]").onclick=()=>session();
       const ex=el.querySelector("[data-exam]"); if (ex) ex.onclick=()=>session(true);
       el.querySelector("[data-zone]").onclick=()=>session({zone:true});
+      el.querySelectorAll("[data-mexam]").forEach(b=>b.onclick=()=>PLACE.exam(b.dataset.mexam));
+      SEAL.load(el);
       el.querySelectorAll("[data-rv]").forEach(b=>b.onclick=()=>review((st.S.reviews||[]).find(x=>x.id===b.dataset.rv)));
       el.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>detail(b.dataset.s,false));
     });
+  }
+  /* v52-e 사범 시험: 3단에 오른 문파마다. 지금 문파가 아직이면 무엇이 필요한지 한 줄 */
+  function examBlock(){
+    const S=st.S, ks=Object.keys(WORLD.EXAMS).filter(k=>GROW.examOpen(S,k)), cur=S.school;
+    let h='<h3 class="rvh">사범 시험</h3>';
+    if (!ks.length) return h+'<p class="sm">'+WORLD.SCHOOLS[cur].n+' 3단에 오르면 사부가 직접 겨뤄 준다.</p>';
+    h+=ks.map(k=>{ const e=(S.exam||{})[k], ok=e&&e.first!=null;
+      return '<button class="act exb'+(ok?' done':'')+'" data-mexam="'+k+'">'+(ok?SEAL.html(k,{small:1}):'')+esc(WORLD.EXAMS[k].n)+(ok?' · 통과':'')+'</button>'; }).join("");
+    if (ks.indexOf(cur)<0) h+='<p class="sm">'+WORLD.SCHOOLS[cur].n+' 사범 시험은 3단에 오르면 열린다.</p>';
+    return h;
   }
   /* 연속 수련 세션. opts: {exam} | {zone} (구역 선점 연습) */
   const gen=()=>PLAY.pickPuzzle(2);
@@ -3794,6 +3864,101 @@ var TRAINUI=(function(){
   return {detail,initiate,review,reviewList,get R(){return R;},rpick,rselect(i){ if(R) R.sel=i; },zone:()=>session({zone:true}),open,menu,session,get T(){return T;},pick,select(i){ if(T) T.sel=i; }};
 })();
 
+/* v52-e 심검 사범 시험: 국면 비무.
+   숨은 싱글이 없는 국면(TRAIN deep) 다섯. 국면마다 사부가 찾는 가상 시간(RIVAL.stepSec, 논리 풀이 비용)이 정해져 있다.
+   그보다 먼저 확정되는 수를 찾으면 그 국면을 이긴다. 확정되지 않는 수를 두면 그 국면을 잃는다(국면 연습이라 바로 알려 준다).
+   셋을 먼저 이기면 통과, 셋을 잃으면 불합격. 공식 기록·점수와 무관하다. */
+var EXAM=(function(){
+  "use strict";
+  const {esc,fmt,show,st,veil,toast,CLK,onLeave,look,portrait}=UI;
+  const {ROW,COL,BOX}=SV;
+  let X=null, tick=0;
+  function build(k){
+    const E=WORLD.EXAMS[k], F=E.foe, pos=[];
+    for (let j=0; pos.length<E.n5 && j<E.n5*4; j++){
+      const s=TRAIN.start({kind:"deep",count:1},()=>PLAY.pickPuzzle(2),(Date.now()+j*7919)>>>0); if (s.broken) continue;
+      const par=RULES.parOf(s.puz,2), pl=RIVAL.plan(s.puz,F,par), emp=s.puz.filter(v=>!v).length;
+      pos.push({g:s.g.slice(),puz:s.puz.slice(),msec:RIVAL.stepSec(s.g,F,pl,emp),res:null,sec:null,move:null});
+    }
+    return pos;
+  }
+  function start(k){
+    X={k,pos:build(k),i:0,sel:-1,t0:0,over:false};
+    if (X.pos.length<WORLD.EXAMS[k].n5){ toast("국면을 만들지 못했다. 다시 청해 보라."); return TRAINUI.open(); }
+    begin();
+  }
+  const won=()=>X.pos.filter(p=>p.res==="win").length, lost=()=>X.pos.filter(p=>p.res==="lose").length;
+  const el=()=>(CLK.now()-X.t0)/1000;
+  function begin(){ X.sel=-1; X.t0=CLK.now(); render(); }
+  function render(){
+    const P=X.pos[X.i], E=WORLD.EXAMS[X.k], need=E.need;
+    show("play exam",'<div class="top"><button class="x" data-x>그만</button><div class="md">'+esc(E.n)+' · 국면 '+(X.i+1)+'/'+X.pos.length+'</div><div class="clk" data-clk>00:00</div></div>'+
+      '<div class="bd"><div class="duel"><canvas class="av me"></canvas><div class="hb hud"><div class="exd">'+X.pos.map((p,j)=>'<i class="'+(p.res||"")+(j===X.i?" cur":"")+'"></i>').join("")+'<span>먼저 '+need+'국면</span></div>'+
+      '<div class="trk him"><span class="nm">사부</span><span class="ln"><i data-mbar></i></span><span class="n" data-mleft>'+P.msec+'초</span></div><div class="msg" data-msg>확정되는 칸 하나를 찾는다. 숨은 싱글은 구역 안에 없다.</div></div><canvas class="av him"></canvas></div>'+
+      '<div id="board"></div></div><div class="side"><div class="keys" data-keys>'+[1,2,3,4,5,6,7,8,9].map(d=>'<button data-d="'+d+'">'+d+'</button>').join("")+'</div></div>',e=>{
+      const b=e.querySelector("#board");
+      for (let i=0;i<81;i++){ const c=document.createElement("div"); c.dataset.i=i; c.onpointerdown=ev=>{ ev.preventDefault(); if (!X.pos[X.i].g[i]&&!X.over){ X.sel=i; draw(); } }; b.appendChild(c); }
+      e.querySelectorAll("[data-d]").forEach(k=>k.onclick=()=>pick(+k.dataset.d));
+      e.querySelector("[data-x]").onclick=()=>veil('<h2>시험을 접을까</h2><p>지금 그만두면 이번 시험은 남지 않는다.</p>',[{t:"계속한다",main:1},{t:"그만둔다",f:()=>{ X=null; TRAINUI.open(); }}]);
+      ART.avatar(e.querySelector(".av.me"),"me"); ART.avatar(e.querySelector(".av.him"),"master");
+      const kd=ev=>{ if (/^[1-9]$/.test(ev.key)) pick(+ev.key); }; addEventListener("keydown",kd);
+      clearInterval(tick); tick=setInterval(hud,200);
+      onLeave(()=>{ clearInterval(tick); removeEventListener("keydown",kd); });
+      draw(); hud();
+    });
+  }
+  function draw(){
+    const P=X.pos[X.i]; document.querySelectorAll("#board [data-i]").forEach(c=>{ const i=+c.dataset.i, v=P.g[i]; let k="c";
+      if (COL(i)%3===2&&COL(i)<8) k+=" br"; if (ROW(i)%3===2&&ROW(i)<8) k+=" bb"; if ((((ROW(i)/3)|0)+((COL(i)/3)|0))%2) k+=" alt";
+      if (P.puz[i]) k+=" gv"; else if (v) k+=" us"; if (i===X.sel) k+=" sel"; if (P.move&&P.move.i===i) k+=P.res==="win"?" ok":" hint";
+      c.className=k; c.textContent=v?String(v):(P.move&&P.move.i===i?String(P.move.d):""); });
+  }
+  function hud(){
+    if (!X||!X.pos[X.i]) return; const P=X.pos[X.i], t=P.res?P.sec:el();
+    const ck=document.querySelector("[data-clk]"); if (ck) ck.textContent=fmt(t);
+    const bar=document.querySelector("[data-mbar]"); if (bar) bar.style.width=Math.min(100,t/P.msec*100)+"%";
+    const ml=document.querySelector("[data-mleft]"); if (ml) ml.textContent=P.res?P.msec+"초":Math.max(0,Math.ceil(P.msec-t))+"초";
+    if (!P.res && !X.over && t>=P.msec) settle("lose","사부가 먼저 찾았다",TRAIN.moves(P.g)[0]);
+  }
+  function pick(d){
+    if (!X||X.over) return; const P=X.pos[X.i]; if (P.res||X.sel<0||P.g[X.sel]) return;
+    const t=el(), ok=TRAIN.moves(P.g).some(m=>m.i===X.sel&&m.d===d);
+    if (ok) settle(t<P.msec?"win":"lose",t<P.msec?"사부보다 먼저 찾았다":"찾았지만 사부가 먼저였다",{i:X.sel,d});
+    else settle("lose","확정되지 않는 수였다",TRAIN.moves(P.g)[0]);
+  }
+  function settle(res,msg,mv){
+    const P=X.pos[X.i]; P.res=res; P.sec=Math.round(el()*10)/10; P.move=mv||null; X.over=true; draw(); hud();
+    const why=mv?TRAIN.why(P.g,mv.i,mv.d):"";
+    const done=won()>=WORLD.EXAMS[X.k].need||lost()>WORLD.EXAMS[X.k].n5-WORLD.EXAMS[X.k].need||X.i>=X.pos.length-1;
+    veil('<h2>'+msg+'</h2><p>'+(res==="win"?fmt(P.sec)+" · 사부는 "+P.msec+"초":"사부는 "+P.msec+"초")+'</p>'+(why?'<p class="sm">'+esc(why)+'</p>':''),[{t:done?"결과를 본다":"다음 국면",main:1,f:()=>{ if (done) finish(); else { X.i++; X.over=false; begin(); } }}]);
+  }
+  function finish(){
+    const E=WORLD.EXAMS[X.k], pass=won()>=E.need, r=GROW.examSteps(st.S,X.k,{pass,score:won()*20,when:Date.now()});
+    st.set(r.S); const rows=X.pos.filter(p=>p.res).map((p,j)=>'<li class="'+p.res+'"><b>국면 '+(j+1)+'</b><span>'+(p.res==="win"?"이김":"짐")+'</span><span>나 '+(p.sec!=null?fmt(p.sec):"—")+' · 사부 '+p.msec+'초</span></li>').join("");
+    const T=WORLD.EXAM_TALK, ev=r.ev, gifts=[], lines=[];
+    ev.forEach(e=>{ if (e.k==="ng") lines.push("내공 +"+e.n+"년"); if (e.k==="examPass") lines.push(SEAL.html(X.k,{small:1})+"<b>"+esc(e.title)+"</b> · 사부의 낙관을 받았다");
+      if (e.k==="outfit"){ const o=ROBES.find(e.id); gifts.push('<div class="gift"><img alt="" data-skin="'+e.id+'"><div><b>'+o.name+'</b><p>'+esc(e.why)+'</p><button class="lnk" data-wear="'+e.id+'">지금 입기</button></div></div>'); }
+      if (e.k==="rank") lines.push("<b>"+WORLD.RANKS[e.r].n+"</b>의 경지"); });
+    const k=X.k, W=won(), L=lost(); X=null;
+    show("res",'<div class="rtop pad"><button class="back" data-home>나루터 객잔</button></div><div class="wrap2"><div><div class="vs '+(pass?"win":"lose")+'"><canvas class="l"></canvas><canvas class="r"></canvas></div></div>'+
+      '<div class="pad"><div class="verdict '+(pass?"win":"lose")+'"><span class="vtag">'+(pass?"사범 시험 통과":"불합격")+'</span><span class="vsc">'+W+' : '+L+'</span></div>'+
+      '<h1>'+(pass?"사부보다 먼저 보았다":"사부가 더 멀리 보았다")+'</h1><p class="say">“'+esc(pass?T.lineWin:T.lineLose)+'”</p><ul class="exres">'+rows+'</ul>'+
+      (ev.some(e=>e.k==="examAll")?'<blockquote class="vstory">'+esc(T.final)+'</blockquote>':'')+(gifts.length?'<div class="rewards">'+gifts.join("")+'</div>':'')+(lines.length?'<ul class="glines">'+lines.map(x=>'<li>'+x+'</li>').join("")+'</ul>':'')+
+      '<p class="sm">사범 시험은 공식 기록·점수와 따로다.</p></div></div>'+
+      '<div class="btns"><button class="act main" data-n1>'+(pass?"사부에게":"다시 청한다")+'</button><button class="act" data-n2>'+(pass?"나루터 객잔으로":"사부에게")+'</button></div>',e=>{
+      portrait(e.querySelector("canvas.l"),look(),{full:1,who:"me",pose:pass?"win":"lose"});
+      portrait(e.querySelector("canvas.r"),WORLD.MASTER.look,{full:1,flip:1,who:"master",pose:pass?"lose":"win"});
+      e.querySelector("[data-home]").onclick=REGION.render;
+      e.querySelector("[data-n1]").onclick=pass?()=>TRAINUI.open():()=>PLACE.exam(k);
+      e.querySelector("[data-n2]").onclick=pass?REGION.render:()=>TRAINUI.open();
+      ROBES.load(e); SEAL.load(e);
+      e.querySelectorAll("[data-wear]").forEach(b=>b.onclick=()=>{ st.set(ROBES.wear(st.S,b.dataset.wear)); b.disabled=true; b.textContent="착용 중"; });
+      if (window.MOMENT) MOMENT.after({ev},e);
+    });
+  }
+  return {start,build,pick,select(i){ if (X) { X.sel=i; draw(); } },get X(){ return X; }};
+})();
+
 /* 행장 · 정복과 갈림길 · 기록과 설정 */
 var GEAR=(function(){
   "use strict";
@@ -3812,6 +3977,7 @@ var GEAR=(function(){
       if (f.boss&&!GROW.bossOpen(S)) return {t:f.n+" 첫 승리 · 선착장은 아직 닫혀 있다 ("+GROW.seals(S).filter(Boolean).length+"/2)"};
       return {t:f.n+" 첫 승리",go:"비무하러 가기",f:()=>PLACE.prep(k)}; }
     for (const k in WORLD.SCHOOLS){ const s=WORLD.SCHOOLS[k]; if (s.items[3]===id) return {t:s.n+" 3단 · 객잔 뒷방의 사부",go:"사부에게",f:()=>TRAINUI.open()}; }
+    for (const k in WORLD.EXAMS) if (WORLD.EXAMS[k].outfit===id){ const ok=GROW.examOpen(S,k); return {t:WORLD.EXAMS[k].n+" 통과 · "+(ok?"지금 청할 수 있다":WORLD.SCHOOLS[k].n+" 3단에 오른 뒤"),go:ok?"사부에게":null,f:ok?()=>TRAINUI.open():null}; }
     if (VISIT&&id===VISIT.OUTFITS[4]) return {t:"방문록에 손님 넷의 첫 승리 · 지금 "+VISIT.firstWins(S)+"명",go:"방문록 보기",f:()=>BOOK.open()};
     if (VISIT&&id===VISIT.OUTFITS[8]) return {t:"방문록에 손님 여덟의 첫 승리 · 지금 "+VISIT.firstWins(S)+"명",go:"방문록 보기",f:()=>BOOK.open()};
     if (id==="h_black") return {t:"객잔 마루에서 혼자 풀기 첫 S",go:"혼자 풀러 가기",f:()=>PLACE.solo()};

@@ -5,9 +5,8 @@ const root=path.resolve(path.dirname(new URL(import.meta.url).pathname),'..');
 const mem={}; let quota=1e9;
 const localStorage={getItem:k=>k in mem?mem[k]:null,setItem:(k,v)=>{ if (String(v).length>quota) { const e=new Error('QuotaExceededError'); e.name='QuotaExceededError'; throw e; } mem[k]=String(v); },removeItem:k=>{ delete mem[k]; }};
 const ctx={console,Math,JSON,Date,localStorage}; vm.createContext(ctx);
-const FILES=['engine/core.js','engine/rules.js','duel/rival.js','duel/verdict.js','duel/cond.js','duel/bout.js','duel/ghost.js','duel/review.js','world/data.js','world/train.js','world/growth.js','world/wardrobe.js','save/replays.js'];
+const FILES=['engine/core.js','engine/rules.js','duel/rival.js','duel/verdict.js','duel/cond.js','duel/bout.js','duel/ghost.js','duel/review.js','world/data.js','world/visitors.js','world/train.js','world/growth.js','world/wardrobe.js','save/replays.js'];
 for (const f of FILES){ const p=path.join(root,'src',f); if (fs.existsSync(p)) vm.runInContext(fs.readFileSync(p,'utf8').replace(/^if \(typeof module.*$/m,''),ctx); }
-for (const f of fs.readdirSync(path.join(root,'src/world')).filter(f=>/^visitors.*\.js$/.test(f))) vm.runInContext(fs.readFileSync(path.join(root,'src/world',f),'utf8').replace(/^if \(typeof module.*$/m,''),ctx);
 const {SV,RULES,RIVAL,VERDICT,COND,BOUT,WORLD,GROW,REPLAYS}=ctx;
 let ok=0,bad=0; const T=(n,c,i)=>{ if (c) ok++; else { bad++; console.log('✗',n,i===undefined?'':i); } };
 export {T};

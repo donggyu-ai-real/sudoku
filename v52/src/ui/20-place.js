@@ -146,6 +146,27 @@ var PLACE=(function(){
       el.querySelector("[data-start]").onclick=()=>PLAY.start({mode:"race",kind:"ghost",foe:null,who:BOUT.who("me"),rid,puz,sol,par,plan,opt:{cond:[],mid:0,hide:0}});
     });
   }
+  /* v52-e 사범 시험 준비. 그 문파 3단 뒤에 열린다 */
+  function exam(k){
+    const S=st.S, E=WORLD.EXAMS[k], T=WORLD.EXAM_TALK, sc=WORLD.SCHOOLS[k], ex=(S.exam||{})[k], first=!(ex&&ex.first!=null);
+    if (!GROW.examOpen(S,k)) return TRAINUI.open();
+    const rw=first?esc(E.title)+" 칭호 · 사부의 낙관 · "+ROBES.find(E.outfit).name+" 차림 · 내공 "+GROW.EXAM_NG+"년":"기록만 남는다 (보상은 처음 한 번)";
+    show("prep",'<div class="pad"><button class="back" data-back>객잔 뒷방</button></div>'+
+      '<div class="wrap2"><div><div class="vs exam"><canvas class="l"></canvas><canvas class="r"></canvas><div class="nm"><span>'+esc(sc.n)+' · 사범 시험</span><b>객잔의 사부</b></div></div></div>'+
+      '<div class="pad">'+(ex&&ex.tries?'':'<p class="meet">'+esc(T.meet)+'</p>')+'<p class="say">“'+esc(T.line1)+'”</p><p class="tabout">'+esc(E.about)+'</p>'+
+      '<div class="key3"><div><span>이기는 법</span><b>'+esc(E.win)+'</b></div><div><span>시간</span><b data-par>'+(E.mode==="steps"?"국면마다 사부의 가상 시간 (논리 풀이 비용으로 계산)":"문제를 고르는 중")+'</b></div>'+
+      '<div><span>얻는 것</span><b>'+rw+'</b></div>'+(ex&&ex.tries?'<div class="last"><span>지난 시험</span><b>'+ex.tries+'번 청함 · '+(ex.pass?'통과 '+ex.pass+'번':'아직 통과 못 함')+'</b></div>':'')+'</div>'+
+      '<p class="sm">사범 시험은 공식 기록과 따로다. 져도 다른 진행에는 영향이 없다.</p></div></div><div class="go"><button class="act main" data-start'+(E.mode==="steps"?'':' disabled')+'>청한다</button></div>',el=>{
+      portrait(el.querySelector("canvas.l"),look(),{full:1,bg0:"#1a1b20",bg1:"#0e0f12",rim:"#8a857b",who:"me",pose:"face"});
+      portrait(el.querySelector("canvas.r"),WORLD.MASTER.look,{full:1,flip:1,bg0:"#24191a",bg1:"#0e0f12",rim:"#6b5650",who:"master",pose:"face"});
+      el.querySelector("[data-back]").onclick=()=>TRAINUI.open();
+      const btn=el.querySelector("[data-start]");
+      if (E.mode==="steps"){ btn.onclick=()=>EXAM.start(k); return; }
+      setTimeout(()=>{ const bt=BOUT.pick({kind:"exam",school:k},()=>PLAY.pickPuzzle(2));
+        if (!bt){ el.querySelector("[data-par]").textContent="맞는 판을 찾지 못했다."; return; }
+        el.querySelector("[data-par]").textContent=timeLine({mode:bt.mode,pace:bt.foe.pace},bt.plan); btn.disabled=false; btn.onclick=()=>PLAY.bout(bt,{school:k}); },30);
+    });
+  }
   function soloPrep(){
     const pz=PLAY.pickPuzzle(2), par=RULES.parOf(pz.puz,2);
     PLAY.start({mode:"solo",foe:null,puz:pz.puz,sol:pz.sol,par,plan:null,opt:{}});
@@ -156,5 +177,5 @@ var PLACE=(function(){
     if (f.mode==="clean") return "제한 "+fmt(pl.end)+" · 이 판 보통 풀이 "+fmt(pl.par)+"의 "+f.pace+"배";
     return "그는 "+fmt(pl.end)+"에 끝낸다 · 이 판 보통 풀이 "+fmt(pl.par);
   }
-  return {open,prep,visit,ghost,story,timeLine,solo:soloPrep};
+  return {open,prep,visit,ghost,exam,story,timeLine,solo:soloPrep};
 })();

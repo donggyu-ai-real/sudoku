@@ -9,7 +9,7 @@ var RESULT=(function(){
   const oppOf=R=>R.who||(R.foe?WORLD.FOES[R.foe]:null);
   function talk(R){
     if (R.kind==="visit"&&WORLD.VISITORS) return WORLD.VISITORS[R.vid];
-    if (R.kind==="exam") return WORLD.EXAMS[R.school]||WORLD.MASTER;
+    if (R.kind==="exam") return WORLD.EXAM_TALK;
     return R.foe?WORLD.FOES[R.foe]:null;
   }
   function why(R){
@@ -62,6 +62,7 @@ var RESULT=(function(){
       if (e.k==="visitFirst") lines.push(SEAL.html(e.id,{small:1})+'방문록에 <b>'+esc(VISIT.V[e.id].n)+'</b> · 이야기가 열렸다');
       if (e.k==="visitPerfect") lines.push(SEAL.html(e.id,{small:1,perfect:1})+'완승 · 인장에 테두리가 둘렸다');
       if (e.k==="outfit"){ const skin=ROBES.find(e.id); if (skin) gifts.push('<div class="gift"><img alt="" data-skin="'+e.id+'"><div><b>'+skin.name+'</b><p>'+esc(e.why)+'</p><button class="lnk" data-wear="'+e.id+'">지금 입기</button></div></div>'); }
+      if (e.k==="examPass") lines.push(SEAL.html(e.school,{small:1})+'<b>'+esc(e.title)+'</b> · 사부의 낙관을 받았다');
       if (e.k==="deepClear") lines.push(SEAL.html(e.tier,{small:1})+'<b>심화 '+e.tier+'단</b> 첫 승리 · 낙관을 받았다');
       if (e.k==="title") lines.push('칭호 <b>'+esc(e.n)+'</b>');
     }
@@ -99,6 +100,7 @@ var RESULT=(function(){
       if (n.k==="deep") return PLACE.prep(n.foe,n.tier);
       if (n.k==="book") return BOOK.open(n.id);
       if (n.k==="rec") return MISC.records();
+      if (n.k==="again" && R.kind==="exam") return PLACE.exam(R.school);
       if (n.k==="again" && R.kind==="ghost") return PLACE.ghost(R.rid);
       if (n.k==="again" && R.kind==="visit") return PLACE.visit(R.vid,{rematch:R.rematch});
       if (n.k==="again" && R.kind==="deep") return PLACE.prep(f,R.tier);
@@ -113,13 +115,13 @@ var RESULT=(function(){
     const off=R.kind==="deep"?'심화 기록 · 공식 기록 아님':R.kind==="visit"?'손님 기록 · 공식 기록 아님':R.kind==="exam"?'사범 시험 · 공식 기록 아님':R.kind==="ghost"?'같은 판 다시 풀기 · 공식 기록 아님':R.mode==="zone"?'연습 기록':'공식 기록';
     const nx=GROW.nextAfter(st.S,R,R.ev), G=gainsHtml(R);
     const boss=R.kind==="foe"&&R.foe&&WORLD.FOES[R.foe].boss;
-    const tag=(R.kind==="deep"?"심화 "+R.tier+"단 ":"")+(f?(w?(boss?"정복":v.perfect?"완승":"승리"):"패배"):"완주");
+    const tag=R.kind==="exam"?(w?"사범 시험 통과":"불합격"):(R.kind==="deep"?"심화 "+R.tier+"단 ":"")+(f?(w?(boss?"정복":v.perfect?"완승":"승리"):"패배"):"완주");
     const detail='<details class="more"><summary>점수 '+sc.total+' '+sc.grade+' · '+off+(f?' · 상대와 비교':'')+'</summary>'+say+(W.x||"")+
       '<div class="score"><div class="parts"><span>시간 <b>'+sc.time+'</b>/40</span><span>정확도 <b>'+sc.acc+'</b>/30</span><span>혼자 힘 <b>'+sc.ind+'</b>/30</span></div>'+
       '<small>'+(R.P.rev?"제출 때 찾아낸 오답 "+R.P.rev+"개 −"+R.P.rev*8+". ":"")+(R.slips&&R.P.rev<R.slips?"스스로 고친 숫자 "+(R.slips-R.P.rev)+"개는 감점 없음.":"")+'</small></div>'+(R.kind==="foe"&&R.foe?PLACE.story(R.foe):"")+'</details>';
     show("res",'<div class="rtop pad"><button class="back" data-home>나루터 객잔</button></div><div class="wrap2"><div><div class="vs '+(f?(w?"win":"lose"):"solo")+'"><canvas class="l"></canvas>'+(f?'<canvas class="r"></canvas>':'')+'<div class="st">'+(f?(w?seal(boss?"정복":v.perfect?"완승":"격파","big"):seal("패","big dim")):seal(sc.grade,"big"))+'</div></div></div>'+
       '<div class="pad"><div class="verdict '+(f?(w?"win":"lose"):"solo")+'"><span class="vtag">'+tag+'</span><span class="vsc">'+sc.total+' '+sc.grade+'</span></div><h1>'+esc(W.h)+'</h1><p class="why">'+W.p+'</p>'+
-      (R.kind==="ghost"?ghostCmp(R):'')+
+      (R.kind==="ghost"?ghostCmp(R):'')+(R.ev.some(e=>e.k==="examAll")?'<blockquote class="vstory">'+esc(WORLD.EXAM_TALK.final)+'</blockquote>':'')+
       (R.ev.some(e=>e.k==="visitFirst")?'<blockquote class="vstory">'+esc(VISIT.V[R.vid].story)+'</blockquote>':'')+
       (G.gifts?'<div class="rewards">'+G.gifts+'</div>':'')+G.lines+schoolGoal(R)+detail+'</div></div>'+
       '<div class="btns"><button class="act main" data-n1'+attr(nx.main)+'>'+nx.main.t+'</button><button class="act" data-n2'+attr(nx.sub)+'>'+nx.sub.t+'</button></div>',el=>{

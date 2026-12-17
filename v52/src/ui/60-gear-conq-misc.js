@@ -16,6 +16,7 @@ var GEAR=(function(){
       if (f.boss&&!GROW.bossOpen(S)) return {t:f.n+" 첫 승리 · 선착장은 아직 닫혀 있다 ("+GROW.seals(S).filter(Boolean).length+"/2)"};
       return {t:f.n+" 첫 승리",go:"비무하러 가기",f:()=>PLACE.prep(k)}; }
     for (const k in WORLD.SCHOOLS){ const s=WORLD.SCHOOLS[k]; if (s.items[3]===id) return {t:s.n+" 3단 · 객잔 뒷방의 사부",go:"사부에게",f:()=>TRAINUI.open()}; }
+    for (const k in WORLD.EXAMS) if (WORLD.EXAMS[k].outfit===id){ const ok=GROW.examOpen(S,k); return {t:WORLD.EXAMS[k].n+" 통과 · "+(ok?"지금 청할 수 있다":WORLD.SCHOOLS[k].n+" 3단에 오른 뒤"),go:ok?"사부에게":null,f:ok?()=>TRAINUI.open():null}; }
     if (VISIT&&id===VISIT.OUTFITS[4]) return {t:"방문록에 손님 넷의 첫 승리 · 지금 "+VISIT.firstWins(S)+"명",go:"방문록 보기",f:()=>BOOK.open()};
     if (VISIT&&id===VISIT.OUTFITS[8]) return {t:"방문록에 손님 여덟의 첫 승리 · 지금 "+VISIT.firstWins(S)+"명",go:"방문록 보기",f:()=>BOOK.open()};
     if (id==="h_black") return {t:"객잔 마루에서 혼자 풀기 첫 S",go:"혼자 풀러 가기",f:()=>PLACE.solo()};

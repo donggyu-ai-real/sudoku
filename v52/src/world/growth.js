@@ -7,7 +7,7 @@ var GROW=(function(){
   function fresh(){
     return {v:2, ng:0, eq:Object.assign({},W.START), inv:Object.values(W.START), school:null,
       sch:{kwae:{dan:0,tr:0,goal:0},jeong:{dan:0,tr:0,goal:0},sim:{dan:0,tr:0,goal:0}},
-      foes:{}, unlock:{}, master:{met:0}, solo:{n:0,best:null,firstS:0}, conq:0, next:null, games:[], day:"", seen:{}, opt:{reveal:1,strict:true}, deep:{}, visit:typeof VISIT!=="undefined"?VISIT.fresh():null, outfits:[]};
+      foes:{}, unlock:{}, master:{met:0}, solo:{n:0,best:null,firstS:0}, conq:0, next:null, games:[], day:"", seen:{}, opt:{reveal:1,strict:true}, deep:{}, exam:{}, visit:typeof VISIT!=="undefined"?VISIT.fresh():null, outfits:[]};
   }
   // 저장본 검사: 빠진 칸은 채우고, 모르는 값은 버린다
   /* 영구 기록: hist(최근 12판)는 보여주기용. 성취는 foes[id]의 firstWin·firstS·perfect·best 와 S.unlock 에 따로 남는다. */
@@ -53,6 +53,25 @@ var GROW=(function(){
   const deepSt=(S,id)=>{ S.deep=S.deep||{}; return S.deep[id]||(S.deep[id]=JSON.parse(JSON.stringify(DEEP0))); };
   const deepOpen=(S,id)=>beaten(S,id)&&W.TIERS[id]?Math.min(3,((S.deep&&S.deep[id]&&S.deep[id].tier)|0)+1):0;
   const DEEP_NG=[0,3,4,5];
+  /* v52-e 사범 시험: 그 문파 3단 뒤. 처음 통과에 칭호·낙관·사범 차림·내공 5년. 세 문파를 모두 통과하면 사부의 이야기 */
+  const EXAM_NG=5;
+  const examOpen=(S,k)=>!!(S.sch&&S.sch[k]&&S.sch[k].dan>=3);
+  const examSt=(S,k)=>{ S.exam=S.exam||{}; return S.exam[k]||(S.exam[k]={tries:0,pass:0,first:null,best:null}); };
+  function examRecord(S,k,pass,score,when,ev){
+    const e=examSt(S,k); e.tries++; let ng=0;
+    if (score!=null && (e.best==null||score>e.best)) e.best=score;
+    if (pass){ e.pass++;
+      if (e.first==null){ e.first=when||1; ng=EXAM_NG; const X=W.EXAMS[k]; ev.push({k:"examPass",school:k,title:X.title});
+        S.outfits=S.outfits||[]; if (S.outfits.indexOf(X.outfit)<0){ S.outfits.push(X.outfit); ev.push({k:"outfit",id:X.outfit,why:X.title}); }
+        if (Object.keys(W.EXAMS).every(x=>S.exam[x]&&S.exam[x].first!=null) && !S.exam.all){ S.exam.all=1; ev.push({k:"examAll"}); } } }
+    return ng;
+  }
+  /* 심검 국면 비무처럼 판이 아닌 시험의 결과 */
+  function examSteps(S0,k,r){
+    const S=JSON.parse(JSON.stringify(S0)), ev=[], ng=examRecord(S,k,r.pass,r.score,r.when,ev);
+    if (ng) addNg(S,ng,ev,W.EXAMS[k].title+" 첫 통과 "+ng+"년");
+    return {S,ev};
+  }
   function game(S0,g){
     const S=JSON.parse(JSON.stringify(S0)), ev=[]; const open0=bossOpen(S);
     const kind=g.kind||(g.foe?"foe":"solo"), ghost=kind==="ghost";
@@ -65,6 +84,8 @@ var GROW=(function(){
       if (g.v.win){ d.wins[t]++; if (d.best[t]==null||g.sc.total>d.best[t]) d.best[t]=g.sc.total;
         if (d.first[t]==null){ d.first[t]=g.when||Date.now(); if (t>d.tier) d.tier=t; n+=DEEP_NG[t]; parts.push("심화 "+t+"단 첫 승리 "+DEEP_NG[t]+"년"); ev.push({k:"deepClear",foe:g.foe,tier:t});
           if (t===3 && !d.title){ d.title=1; ev.push({k:"title",foe:g.foe,n:W.TITLES[g.foe]}); } } }
+    } else if (kind==="exam"){
+      const bonus=examRecord(S,g.school,!!g.v.win,g.sc.total,g.when,ev); if (bonus){ n+=bonus; parts.push(W.EXAMS[g.school].title+" 첫 통과 "+bonus+"년"); }
     } else if (kind==="visit"){
       const bonus=VISIT.result(S,g,ev); if (bonus){ n+=bonus; parts.push("손님 첫 승리 "+bonus+"년"); }
     } else if (kind==="foe"){
@@ -119,6 +140,7 @@ var GROW=(function(){
     const has=k=>ev.some(e=>e.k===k), f=g.foe?W.FOES[g.foe]:null, win=g.v&&g.v.win;
     const again={k:"again",foe:g.foe,t:f?(win?"기록 경신 도전":"다시 겨룬다"):"한 판 더"};
     const home={k:"home",t:"나루터 객잔으로"};
+    if (g.kind==="exam") return win?{main:{k:"train",t:"사부에게"},sub:home}:{main:{k:"again",t:"다시 청한다"},sub:{k:"train",t:"사부에게"}};
     if (g.kind==="ghost") return {main:{k:"again",t:win?"한 번 더 그때의 나와":"다시 그때의 나와"},sub:{k:"rec",t:"기록으로"}};
     if (g.kind==="visit"){
       const ag={k:"again",vid:g.vid,rematch:g.rematch,t:win?"기록 경신 도전":"다시 겨룬다"};
@@ -170,5 +192,5 @@ var GROW=(function(){
     for (const id of order) if (!beaten(S,id)){ const f=W.FOES[id]; return {k:"foe",foe:id,t:W.REGIONS.naru.places.find(p=>p.id===f.place).n+"의 "+f.n+"에게 "+jo(f.kind,"을","를")+" 청한다",s:f.fact.split(".")[0]+".",place:f.place}; }
     return {k:"dan",t:W.SCHOOLS[S.school].n+" 2단에 오른다",s:"객잔 뒷방에서 남은 단 조건을 확인한다.",place:"back"};
   }
-  return {deepSt,deepOpen,DEEP_NG,nextAfter,reviewDone,jo,mastery,anyDan2,lockIn,fresh,sane,rankOf,foeSt,beaten,seals,bossOpen,game,training,choose,equip,goal};
+  return {examOpen,examSt,examSteps,EXAM_NG,deepSt,deepOpen,DEEP_NG,nextAfter,reviewDone,jo,mastery,anyDan2,lockIn,fresh,sane,rankOf,foeSt,beaten,seals,bossOpen,game,training,choose,equip,goal};
 })();

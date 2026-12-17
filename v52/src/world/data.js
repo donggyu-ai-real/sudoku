@@ -119,13 +119,17 @@ var WORLD=(function(){
   const TITLES={oneArm:"외팔 검객이 인정한 손",blackHat:"검은 삿갓이 인정한 눈",ferry:"나루의 주인이 인정한 맞수"};
   // 화면에 여는 심화 상대 (v52-a 외팔 검객 → v52-b 셋 모두)
   const DEEP_LIVE=["oneArm","blackHat","ferry"];
+  // 사범 시험 공통 대사·세 문파를 모두 통과한 뒤의 이야기
+  const EXAM_TALK={meet:"찻물이 식도록 사부는 말이 없다. 이윽고 판 하나를 네 쪽으로 밀어 놓는다.",line1:"이번엔 내가 직접 보겠다.",
+    lineWin:"…이제 너에게 가르칠 것이 없구나.",lineLose:"아직이다. 하지만 멀지 않다.",
+    final:"세 번째 시험이 끝난 밤, 사부는 처음으로 자기 이야기를 했다. 젊을 적 강 건너 큰 문파에서 쫓겨났다고. 판을 너무 빨리 풀어서도, 너무 느리게 풀어서도 아니고, 남이 푼 길을 의심하지 않아서였다고. 그 뒤로 이 객잔에서 혼자 판을 펴며 셋을 다 갖춘 제자를 기다렸다고 했다."};
   /* 사범 시험: 문파 3단 뒤. 사부가 그 문파의 방식으로 겨룬다 */
   const EXAMS={
-    kwae:{mode:"race",foe:{pace:.72,tempo:[1,1,1],sel:"plain",seed:53},mid:1,
+    kwae:{n:"쾌검 사범 시험",title:"쾌검 사범",outfit:"kwae4",mode:"race",foe:{pace:.72,tempo:[1,1,1],sel:"plain",seed:53},mid:1,
       win:"처음 3분의 1과 끝, 둘 다 사부보다 먼저",about:"사부는 처음부터 끝까지 한 걸음도 흐트러지지 않는다. 끝내는 시각은 외팔 검객보다 빠르고, 초반에 몰아치지 않는 대신 흔들림도 없다."},
-    jeong:{mode:"clean",foe:{pace:1.0,tempo:[1,1,1],sel:"digit",seed:59},cond:[{k:"perfect"}],
+    jeong:{n:"정검 사범 시험",title:"정검 사범",outfit:"jeong4",mode:"clean",foe:{pace:1.0,tempo:[1,1,1],sel:"digit",seed:59},cond:[{k:"perfect"}],
       win:"보통 풀이 시간 안에, 틀린 숫자를 한 번도 놓지 않고",about:"제한 시간은 이 판의 보통 풀이 시간 그대로다. 고친 숫자도 틀린 숫자로 친다."},
-    sim:{mode:"steps",n:5,need:3,foe:{pace:.8,tempo:[1,1,1],sel:"plain",seed:61},
+    sim:{n:"심검 사범 시험",title:"심검 사범",outfit:"sim4",mode:"steps",n5:5,need:3,foe:{pace:1.4,tempo:[1,1,1],sel:"plain",seed:61},
       win:"어려운 국면 다섯 중 셋을 사부보다 먼저 찾는다",about:"숨은 싱글이 없는 국면만 나온다. 국면마다 사부가 찾는 데 걸리는 시간은 논리 풀이로 계산한 값이다."}
   };
 
@@ -150,5 +154,5 @@ var WORLD=(function(){
       gain:"얻는 것: 쌍검객과의 비무, 어깨 겉옷", diff:"난이도: 보통에서 어려움으로",
       places:[{id:"pass",n:"고갯마루",who:[]},{id:"hut",n:"산막",who:[]},{id:"cliff",n:"벼랑길",who:[]}]}
   };
-  return {RANKS,ngTxt,ITEMS,SLOTS,START,SCHOOLS,DAN,FOES,MASTER,REGIONS,TIERS,EXAMS,TITLES,DEEP_LIVE};
+  return {RANKS,ngTxt,ITEMS,SLOTS,START,SCHOOLS,DAN,FOES,MASTER,REGIONS,TIERS,EXAMS,TITLES,DEEP_LIVE,EXAM_TALK};
 })();

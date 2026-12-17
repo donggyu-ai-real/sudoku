@@ -47,15 +47,27 @@ var TRAINUI=(function(){
     show("tr",'<div class="pad"><button class="back" data-back>나루터 객잔</button></div><div class="shead"><img data-schoolart="'+S.school+'" alt=""><div><span class="stag">'+s.tag+'</span><h1>'+s.n+' '+my.dan+'단</h1><p>'+s.titles[my.dan]+'</p></div></div><div class="pad">'+prog+
       '<button class="act main" data-go>'+s.train.n+'</button><p class="sm">'+s.train.rule+'</p>'+
       (s.goal.exam?'<button class="act" data-exam>'+s.goal.exam.n+'</button><p class="sm">'+s.goal.exam.rule+'</p>':'')+
-      '<button class="act" data-zone>구역 선점 연습</button>'+reviewList()+
+      '<button class="act" data-zone>구역 선점 연습</button>'+examBlock()+reviewList()+
       '<details class="more"><summary>다른 길</summary><div class="sch3">'+Object.keys(WORLD.SCHOOLS).filter(k=>k!==S.school).map(card).join("")+'</div></details></div>',el=>{
       el.querySelector("[data-back]").onclick=REGION.render; artOf(el);
       el.querySelector("[data-go]").onclick=()=>session();
       const ex=el.querySelector("[data-exam]"); if (ex) ex.onclick=()=>session(true);
       el.querySelector("[data-zone]").onclick=()=>session({zone:true});
+      el.querySelectorAll("[data-mexam]").forEach(b=>b.onclick=()=>PLACE.exam(b.dataset.mexam));
+      SEAL.load(el);
       el.querySelectorAll("[data-rv]").forEach(b=>b.onclick=()=>review((st.S.reviews||[]).find(x=>x.id===b.dataset.rv)));
       el.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>detail(b.dataset.s,false));
     });
+  }
+  /* v52-e 사범 시험: 3단에 오른 문파마다. 지금 문파가 아직이면 무엇이 필요한지 한 줄 */
+  function examBlock(){
+    const S=st.S, ks=Object.keys(WORLD.EXAMS).filter(k=>GROW.examOpen(S,k)), cur=S.school;
+    let h='<h3 class="rvh">사범 시험</h3>';
+    if (!ks.length) return h+'<p class="sm">'+WORLD.SCHOOLS[cur].n+' 3단에 오르면 사부가 직접 겨뤄 준다.</p>';
+    h+=ks.map(k=>{ const e=(S.exam||{})[k], ok=e&&e.first!=null;
+      return '<button class="act exb'+(ok?' done':'')+'" data-mexam="'+k+'">'+(ok?SEAL.html(k,{small:1}):'')+esc(WORLD.EXAMS[k].n)+(ok?' · 통과':'')+'</button>'; }).join("");
+    if (ks.indexOf(cur)<0) h+='<p class="sm">'+WORLD.SCHOOLS[cur].n+' 사범 시험은 3단에 오르면 열린다.</p>';
+    return h;
   }
   /* 연속 수련 세션. opts: {exam} | {zone} (구역 선점 연습) */
   const gen=()=>PLAY.pickPuzzle(2);
