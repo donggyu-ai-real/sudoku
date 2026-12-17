@@ -51,6 +51,7 @@ var ART=(function(){
     });
   }
   /* 실전 머리줄의 작은 초상: 전신 원화의 머리·어깨만 잘라 그린다. 원화가 없으면 코드 인물 */
+  const AVCROP={v_twins:{w:.94},v_tea:{w:.61,x:.39}};
   function avatar(cv,who){
     if (!cv) return;
     // 그림자(과거의 나)는 내 그림을 먹빛으로 흐리게. 손님·사부·상대는 BOUT.who 로 모습을 찾는다
@@ -61,7 +62,9 @@ var ART=(function(){
     (who==="me"?img(file).then(b=>b||img(fill(M.fig.file,{who:"me",pose:"idle"}))):img(file)).then(b=>{ if (!b) return;
       const r=cv.getBoundingClientRect(), D=Math.min(2,devicePixelRatio||1), W=r.width||36, H=r.height||36;
       cv.width=W*D; cv.height=H*D; const g=cv.getContext("2d"); g.setTransform(D,0,0,D,0,0);
-      const iw=b.naturalWidth, ih=b.naturalHeight, sw=iw*.46, sx=(iw-sw)/2, sy=ih*.02;
+      // 상반신 자르기: 기본은 가운데 46%. 그림 폭이 넓은 두 손님만 따로 (GPT avatar-check 시안)
+      //  쌍둥이 자객: 두 사람이 다 들어오게 94% · 찻잎 파는 노파: 얼굴이 오른쪽에 있어 오른쪽 61%
+      const iw=b.naturalWidth, ih=b.naturalHeight, sw=iw*(AVCROP[who]?AVCROP[who].w:.46), sx=AVCROP[who]&&AVCROP[who].x!=null?iw*AVCROP[who].x:(iw-sw)/2, sy=ih*.02;
       g.save(); if (who!=="me"||ghost){ g.translate(W,0); g.scale(-1,1); } g.drawImage(b,sx,sy,sw,sw*H/W,0,0,W,H); g.restore();
       cv.dataset.art="1"; used.add("av-"+who);
     });
