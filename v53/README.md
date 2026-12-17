@@ -1,5 +1,7 @@
 # 강호록 · 나루터 객잔 / v53
 
+작업 방식(검사 범위, 화면 확인, 결과물, 보고): WORKFLOW.md
+
 v53: GPT 원화 40장과 비무 연출(src/ui/95-duelfx.js). 검사와 GPT 구현에서 고친 점 docs/QA-v53.md.
 
 v52.1: 같은 판 반복 내공 수정, 경기 분석(MATCH)·결정적 사건, 완승 안내. 검사 docs/QA-v52.1.md. v53 준비 문서 docs/DESIGN-v53.md · GAMEPLAY-DATA-v53.md · ANIMATION-SPEC-v53.md · ART-REQUESTS-v53.md.
