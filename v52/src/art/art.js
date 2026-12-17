@@ -58,7 +58,7 @@ var ART=(function(){
     const lk=who==="me"?UI.look():BOUT.who(who).look;
     INK.portrait(cv,lk,{clear:1,flip:who!=="me"||ghost});
     const file=who==="me"?ROBES.find(ROBES.current(UI.st.S)).file:fill(M.fig.file,{who,pose:"idle"});
-    img(file).then(b=>{ if (!b) return;
+    (who==="me"?img(file).then(b=>b||img(fill(M.fig.file,{who:"me",pose:"idle"}))):img(file)).then(b=>{ if (!b) return;
       const r=cv.getBoundingClientRect(), D=Math.min(2,devicePixelRatio||1), W=r.width||36, H=r.height||36;
       cv.width=W*D; cv.height=H*D; const g=cv.getContext("2d"); g.setTransform(D,0,0,D,0,0);
       const iw=b.naturalWidth, ih=b.naturalHeight, sw=iw*.46, sx=(iw-sw)/2, sy=ih*.02;
@@ -67,7 +67,7 @@ var ART=(function(){
     });
   }
   /* 지역 배경. el: 장면 칸(.scene). 그림이 있으면 레이어·인물·터치 영역을 얹고 true. */
-  function regionLayers(el,rid,cast){
+  function regionLayers(el,rid,cast,guests){
     const R=M.region[rid]; if (!R) return Promise.resolve(null);
     // 모바일/PC 는 화면 배치(1000px 기준)로 정한다. 장면 칸 비율로 정하면 모바일이 PC 그림을 찾는 경우가 생긴다
     const pc=matchMedia("(min-width:1000px)").matches;
@@ -95,7 +95,7 @@ var ART=(function(){
         const skin=who==="me"?ROBES.current(UI.st.S):"base";
         const src=who==="me"?ROBES.find(skin).file:fill(M.fig.file,{who,pose:"idle"});
         d.dataset.skinId=skin;
-        img(src).then(b=>{
+        (who==="me"?img(src).then(b=>b||img(fill(M.fig.file,{who:"me",pose:"idle"}))):img(src)).then(b=>{
           // 인물 원화가 없으면 그 자리에 코드 인물을 세운다 (GPT 수정안 반영: 배경만 있어도 사람이 사라지지 않게)
           if (!b){ const cv=document.createElement("canvas"); cv.className="ink"; d.appendChild(cv);
             const lk=who==="me"?UI.look():BOUT.who(who).look;
@@ -104,6 +104,12 @@ var ART=(function(){
           const add=src=>{ const i=document.createElement("img"); i.src=src; i.alt=""; d.appendChild(i); };
           add(b.src);
           used.add("cast-"+who); });
+        box.appendChild(d); });
+      // v52-c 손님: 원화가 없으면 코드 그림 (파일만 넣으면 바뀐다)
+      (guests||[]).slice(0,(spec.guests||[]).length).forEach((gu,k)=>{ const c=spec.guests[k], hh=c.h/M.fig.foot[1], d=document.createElement("div");
+        d.className="who who-guest"+(gu.seen?"":" new"); d.dataset.v=gu.id; d.style.cssText="left:"+(c.foot[0]*100)+"%;top:"+((c.foot[1]-c.h)*100)+"%;height:"+(hh*100)+"%";
+        img(fill(M.fig.file,{who:gu.id,pose:"idle"})).then(b=>{ if (b){ const i=document.createElement("img"); i.src=b.src; i.alt=""; d.appendChild(i); used.add("cast-"+gu.id); return; }
+          const cv=document.createElement("canvas"); cv.className="ink"; d.appendChild(cv); requestAnimationFrame(()=>INK.portrait(cv,BOUT.who(gu.id).look,{clear:true,big:true,flip:true})); used.add("cast-ink-"+gu.id); });
         box.appendChild(d); });
       return {box,kind,spec,map:(x,y)=>[left+x*w,top+y*h]};
     });

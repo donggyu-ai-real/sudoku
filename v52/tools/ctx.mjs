@@ -6,4 +6,4 @@ export function load(files){
   for (const f of files) vm.runInContext(fs.readFileSync(path.join(root,'src',f),'utf8').replace(/^if \(typeof module.*$/m,'')+'\n;globalThis.__x=1',ctx);
   return ctx;
 }
-export const ENGINE=['engine/core.js','engine/rules.js','duel/rival.js','duel/verdict.js','duel/cond.js','world/data.js','duel/bout.js'];
+export const ENGINE=['engine/core.js','engine/rules.js','duel/rival.js','duel/verdict.js','duel/cond.js','world/data.js','duel/bout.js','world/visitors.js'];

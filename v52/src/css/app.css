@@ -576,3 +576,32 @@ canvas.av.ghost{filter:grayscale(1) brightness(.8) contrast(.9);opacity:.7}
 .bgrid.his>.on{border-color:#c0574a;background:#2a1a1b}
 .bhint{font-size:13px;color:var(--soft);margin:8px 0 0}
 .zmap .g span.kp{box-shadow:inset 0 0 0 2px var(--gold)}
+/* v52-c 손님 · 방문록 */
+.guests{display:block;width:100%;text-align:left;background:#211a16;border:1px solid #5a3f2c;color:var(--ink);padding:10px 12px;margin-bottom:10px;min-height:48px}
+.guests b{display:block;font:600 15px var(--serif)}.guests span{font-size:12px;color:var(--soft)}
+.guests.new{border-color:var(--gold);box-shadow:0 0 0 1px rgba(201,168,106,.3)}
+.scene .who-guest canvas,.scene .who-guest img{height:100%;display:block}
+.scene .who-guest.new{animation:gArr 1.4s ease-out 1}
+@keyframes gArr{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.scene .who-guest.new{animation:none}}
+.spot.gspot .lb{position:absolute;left:50%;top:-4px;transform:translate(-50%,-100%);white-space:nowrap}
+.spot.gspot.new .lb{color:var(--gold)}
+.gsheet{display:flex;gap:14px;align-items:flex-start}.gsheet canvas{width:84px;height:96px;flex:none}
+.gsheet h2{margin:0 0 4px}.gsheet .arr{font-family:var(--serif);line-height:1.7;margin:0 0 6px;color:var(--ink)}
+.gbtn{display:flex;gap:8px;margin-top:14px}.gbtn .act{flex:1}
+.gnote{margin-top:8px}
+.vstory{margin:14px 0;padding:12px 14px;border-left:2px solid var(--red2);background:#17181c;font-family:var(--serif);line-height:1.8;color:var(--ink)}
+.book h1 small{font:500 14px var(--sans);color:var(--soft);margin-left:6px}
+.bgoal{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}.bgoal span{font-size:12px;padding:4px 8px;border:1px solid #34322d;color:var(--soft)}.bgoal span.got{border-color:var(--gold);color:var(--gold)}
+.bgrid8{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+@media(min-width:700px){.bgrid8{grid-template-columns:repeat(4,1fr)}}
+.bcard{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;background:#17181c;border:1px solid #2e2d2a;color:var(--ink);min-height:150px}
+.bcard canvas{width:72px;height:80px}
+.bcard b{font:600 14px var(--serif)}.bcard small{font-size:11px;color:var(--soft);text-align:center}
+.bcard.unknown canvas{filter:brightness(0) contrast(1);opacity:.55}.bcard.unknown b{color:var(--faint)}
+.bcard.won,.bcard.perfect{border-color:#5a3f2c}
+.bcard .inkseal{position:absolute;top:6px;right:6px}
+.brec{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px;margin:8px 0 12px}.brec dt{color:var(--soft)}
+.fits button[data-tmp]::after,.gift[data-tmp]::after{content:"원화 준비 중";position:absolute;left:4px;top:4px;font:500 10px var(--sans);color:var(--faint);background:rgba(0,0,0,.6);padding:1px 4px}
+.fits button[data-tmp],.gift[data-tmp]{position:relative}
+img.tmp{opacity:.6;filter:sepia(.4)}

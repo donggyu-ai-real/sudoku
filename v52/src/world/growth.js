@@ -7,7 +7,7 @@ var GROW=(function(){
   function fresh(){
     return {v:2, ng:0, eq:Object.assign({},W.START), inv:Object.values(W.START), school:null,
       sch:{kwae:{dan:0,tr:0,goal:0},jeong:{dan:0,tr:0,goal:0},sim:{dan:0,tr:0,goal:0}},
-      foes:{}, unlock:{}, master:{met:0}, solo:{n:0,best:null,firstS:0}, conq:0, next:null, games:[], day:"", seen:{}, opt:{reveal:1,strict:true}, deep:{}};
+      foes:{}, unlock:{}, master:{met:0}, solo:{n:0,best:null,firstS:0}, conq:0, next:null, games:[], day:"", seen:{}, opt:{reveal:1,strict:true}, deep:{}, visit:typeof VISIT!=="undefined"?VISIT.fresh():null, outfits:[]};
   }
   // 저장본 검사: 빠진 칸은 채우고, 모르는 값은 버린다
   /* 영구 기록: hist(최근 12판)는 보여주기용. 성취는 foes[id]의 firstWin·firstS·perfect·best 와 S.unlock 에 따로 남는다. */
@@ -65,6 +65,8 @@ var GROW=(function(){
       if (g.v.win){ d.wins[t]++; if (d.best[t]==null||g.sc.total>d.best[t]) d.best[t]=g.sc.total;
         if (d.first[t]==null){ d.first[t]=g.when||Date.now(); if (t>d.tier) d.tier=t; n+=DEEP_NG[t]; parts.push("심화 "+t+"단 첫 승리 "+DEEP_NG[t]+"년"); ev.push({k:"deepClear",foe:g.foe,tier:t});
           if (t===3 && !d.title){ d.title=1; ev.push({k:"title",foe:g.foe,n:W.TITLES[g.foe]}); } } }
+    } else if (kind==="visit"){
+      const bonus=VISIT.result(S,g,ev); if (bonus){ n+=bonus; parts.push("손님 첫 승리 "+bonus+"년"); }
     } else if (kind==="foe"){
       const f=foeSt(S,g.foe); f.met=1; f.tries++;
       f.hist.push({t:g.when||0,win:!!g.v.win,score:g.sc.total,grade:g.sc.grade,key:keyOf(g)}); if (f.hist.length>12) f.hist.shift();
@@ -117,6 +119,11 @@ var GROW=(function(){
     const has=k=>ev.some(e=>e.k===k), f=g.foe?W.FOES[g.foe]:null, win=g.v&&g.v.win;
     const again={k:"again",foe:g.foe,t:f?(win?"기록 경신 도전":"다시 겨룬다"):"한 판 더"};
     const home={k:"home",t:"나루터 객잔으로"};
+    if (g.kind==="visit"){
+      const ag={k:"again",vid:g.vid,rematch:g.rematch,t:win?"기록 경신 도전":"다시 겨룬다"};
+      if (win) return {main:{k:"book",id:g.vid,t:"방문록을 펼친다"},sub:home};
+      return {main:ag,sub:home};
+    }
     if (g.kind==="deep"){
       const ag={k:"again",foe:g.foe,tier:g.tier,t:win?"이 단계 기록 경신":"다시 겨룬다"};
       if (win && g.tier<3 && deepOpen(S,g.foe)>g.tier) return {main:{k:"deep",foe:g.foe,tier:g.tier+1,t:"심화 "+(g.tier+1)+"단으로"},sub:ag};

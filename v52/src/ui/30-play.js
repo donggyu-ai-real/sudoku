@@ -219,7 +219,7 @@ var PLAY=(function(){
     const v=P.mode==="solo"?{win:null}:VERDICT.judge(P.mode,P.puz,P.sol,P.log,P.plan,P.opt);
     const r=VERDICT.replay(P.puz,P.sol,P.log);
     const kind=P.kind||(P.foe?"foe":"solo");
-    const g={kind,tier:P.tier|0,vid:P.vid||null,rid:P.rid||null,who:opp(),mode:P.mode,foe:P.foe,sc,v,sec:t,stalls:stalls(P.log),slips:r.slips.length,subs:r.subs.length,today:UI.today(),when:P.when};
+    const g={kind,tier:P.tier|0,vid:P.vid||null,rid:P.rid||null,rematch:P.rematch|0,school:P.school||null,who:opp(),mode:P.mode,foe:P.foe,sc,v,sec:t,stalls:stalls(P.log),slips:r.slips.length,subs:r.subs.length,today:UI.today(),when:P.when};
     g.review=kind==="ghost"?null:reviewOf();
     // 판 저장 (그림자 대결은 저장하지 않는다). 실패해도 진행·보상은 그대로
     if (kind!=="ghost" && typeof REPLAYS!=="undefined"){ try{ const w=REPLAYS.add(REPLAYS.entry(P,{sec:Math.round(t*10)/10,score:sc.total,win:v.win})); g.saved=w.kept; if (!w.kept) toast("저장 공간이 모자라 이번 판의 입력 기록은 남기지 못했다"); }catch(e){ g.saved=false; } }

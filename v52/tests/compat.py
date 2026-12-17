@@ -65,7 +65,7 @@ try:
     T('이전 판이 저장을 다시 써도 v52 필드(deep·visit·exam) 보존',raw.get('deep',{}).get('oneArm',{}).get('tier')==2 and raw.get('visit',{}).get('q')==3 and raw.get('exam',{}).get('kwae',{}).get('tries')==1)
     T('이전 판은 판 저장 키를 건드리지 않음',p.evaluate("(JSON.parse(localStorage.getItem('sdk3-naru-replays'))||[]).length")==1)
     p.goto(N); p.wait_for_timeout(1500)
-    T('다시 새 판: 심화 단계·손님 대기 그대로',p.evaluate("UI.st.S.deep&&UI.st.S.deep.oneArm.tier")==2 and p.evaluate("UI.st.S.visit&&UI.st.S.visit.wait.length")==1)
+    T('다시 새 판: 심화 단계·손님 대기 그대로',p.evaluate("UI.st.S.deep&&UI.st.S.deep.oneArm.tier")==2 and p.evaluate("UI.st.S.visit&&UI.st.S.visit.wait.some(w=>w.id==='v_tea'&&w.pi===5)")==True)
     T('공개 빌드에 자동 입력 장치 없음',p.evaluate("typeof window.__v50")=='undefined')
     b.close()
 finally:

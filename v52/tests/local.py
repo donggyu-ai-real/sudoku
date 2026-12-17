@@ -88,7 +88,7 @@ def run(pw,w,h):
     T(f'{tag} 정확성 비무 완승 → 따로 기록',e('__v50.S.games.at(-1).perfect')==1 and e('__v50.S.foes.blackHat.perfect')!=None and '완승' in p.inner_text('.res h1'))
     click('[data-home]'); p.wait_for_timeout(400); shot('16-region-boss',True)
     T(f'{tag} 목표가 나루의 주인으로','나루의 주인' in p.inner_text('.goal'))
-    T(f'{tag} 장면 위 장소 4곳 (정복 전 갈림길 없음)',p.locator('.scene .spot').count()==4)
+    T(f'{tag} 장면 위 장소 4곳 (정복 전 갈림길 없음)',p.locator('.scene .spot[data-p]').count()==4)
     T(f'{tag} 선착장 영역 열림',p.locator('.scene .spot[data-p="pier"].lock').count()==0)
     # 문파를 심검으로 바꿔도 보스가 열려 있고, 심검 고급 국면 시험이 돈다
     spot('back')

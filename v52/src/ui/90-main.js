@@ -36,6 +36,7 @@
     trainSolve(miss){ const T=TRAINUI.T; let m=miss||0, guard=0; while (T && !T.over && !T.s.done && guard++<200){ const s=T.s, mv=TRAIN.moves(s.g).filter(x=>s.kind!=="box"||SV.BOX(x.i)===s.box)[0];
       if (m>0){ const bad=[...Array(81).keys()].find(i=>!s.g[i]&&!TRAIN.moves(s.g).some(x=>x.i===i)); if (bad!=null){ TRAINUI.select(bad); TRAINUI.pick(1); m--; if (T.over) break; continue; } }
       if (!mv) break; UI.CLK.skew+=5000; TRAINUI.select(mv.i); TRAINUI.pick(mv.d); } },
+    days(n){ UI.dayShift=n; },
     reset(){ STORE.reset(); st.set(GROW.fresh()); }
   };
   boot();

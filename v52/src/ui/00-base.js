@@ -48,6 +48,8 @@ var UI=(function(){
   }
   function sheetOff(){ const w=document.getElementById("sheet"); if (w) w.remove(); }
   let tLast="";
+  // 오늘 날짜 번호 (기기 지역 날짜). dayShift 는 검사용(__v50.days)으로만 바뀐다
+  let dayShift=0; const day=()=>VISIT.dayNum(new Date(Date.now()+dayShift*864e5));
   function toast(t,ms){ const e=document.getElementById("toast"); if (!(t===tLast&&!e.hidden)){ e.innerHTML=t; tLast=t; } e.hidden=false; clearTimeout(tT); tT=setTimeout(()=>{ e.hidden=true; tLast=""; },ms||2400); }
   function toastOff(){ const e=document.getElementById("toast"); if (e){ e.hidden=true; tLast=""; clearTimeout(tT); } }
   // PC 뒤 배경: 넓은 화면에서 지역 화면 말고는 흐린 강 풍경을 깐다
@@ -61,5 +63,5 @@ var UI=(function(){
   // 원화가 있으면 원화, 없거나 못 읽으면 코드 그림 (ART.portrait)
   function portrait(cv,lk,o){ requestAnimationFrame(()=>ART.portrait(cv,lk,o||{})); }
   const seal=(t,c)=>'<span class="seal '+(c||"")+'">'+t+'</span>';
-  return {sheet,sheetOff,popSkip,$,$$,esc,fmt,jo,today,CLK,st,look:lookOf,syncLook,show,onLeave,veil,toast,portrait,seal,get cur(){return cur;}};
+  return {day,set dayShift(n){dayShift=n;},get dayShift(){return dayShift;},sheet,sheetOff,popSkip,$,$$,esc,fmt,jo,today,CLK,st,look:lookOf,syncLook,show,onLeave,veil,toast,portrait,seal,get cur(){return cur;}};
 })();

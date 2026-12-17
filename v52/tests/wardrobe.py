@@ -24,7 +24,7 @@ with sync_playwright() as pw:
   p.evaluate("""()=>{const s=JSON.parse(localStorage['sdk3-naru-preview54']);s.ng=300;s.inv=Object.keys(WORLD.ITEMS);localStorage['sdk3-naru-preview54']=JSON.stringify(s)}""")
   p.reload();p.click('[data-b=gear]')
   assert p.locator('.fits [data-id]:not(.lk)').count()==13
-  for k in p.locator('[data-id]').evaluate_all('(ns)=>ns.map(x=>x.dataset.id)'):
+  for k in p.locator('.fits [data-id]:not(.lk)').evaluate_all('(ns)=>ns.map(x=>x.dataset.id)'):
    p.locator('[data-id='+k+']').evaluate('n=>n.click()')
    p.wait_for_selector('.fig canvas[data-skin-id='+k+'][data-art="1"]')
   p.click('[data-id=r_red]');p.evaluate('scrollTo(0,0)');p.wait_for_timeout(400)

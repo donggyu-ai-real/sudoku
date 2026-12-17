@@ -25,8 +25,16 @@ var REGION=(function(){
     const rk=GROW.rankOf(S.ng), sc=S.school?WORLD.SCHOOLS[S.school]:null;
     return '<b>'+WORLD.RANKS[rk].n+'</b>'+SKYFX.badge(S)+'<span>내공 '+WORLD.ngTxt(S.ng)+'</span>'+(sc?'<span>'+sc.n+' '+sc.titles[S.sch[S.school].dan]+'</span>':'');
   }
+  // v52-c: 날짜가 바뀌었으면 손님이 온다 (VISIT.arrive 가 하루 한 명·대기 셋 규칙을 지킨다)
+  function arrivals(){
+    if (typeof DAILY_BANK==="undefined"||!DAILY_BANK) return null;
+    const A=VISIT.arrive(st.S,UI.day(),DAILY_BANK); if (!A.ev.length) return null;
+    st.set(A.S); return A.ev[0].id;
+  }
+  const guestsOf=S=>(S.visit&&S.visit.wait)||[];
   function render(){
-    const S=st.S, R=WORLD.REGIONS.naru, g=GROW.goal(S), rk=GROW.rankOf(S.ng);
+    const came=arrivals();
+    const S=st.S, R=WORLD.REGIONS.naru, g=GROW.goal(S), rk=GROW.rankOf(S.ng), GU=guestsOf(S);
     const order=["hall","back","bank","pier"].map(id=>R.places.find(p=>p.id===id));
     const nodes=order.map(p=>{
       const foes=p.who.filter(w=>WORLD.FOES[w]), done=foes.length&&foes.every(w=>GROW.beaten(S,w));
@@ -35,9 +43,9 @@ var REGION=(function(){
     }).join("")+(S.conq?'<button class="node'+(g.k==="cross"?" rec":"")+'" data-p="fork"><h3>강 건너 · 갈림길'+(g.k==="cross"?'<span class="tag">지금</span>':'')+'</h3></button>':'');
     const html='<div class="scene"><canvas></canvas><div class="ttl"><h1>'+R.n+'</h1><p>난이도 '+R.lvN+'<span class="in"> · '+esc(R.intro)+'</span></p></div>'+
       '<div class="me">'+status(S)+'</div></div>'+
-      '<div class="side"><div class="goal"><div class="k">지금</div><h2>'+esc(g.t)+'</h2><p>'+esc(g.s)+'</p>'+(ACT[g.k]?'<button class="act main" data-go>'+ACT[g.k]+'</button>':'')+'</div>'+
+      '<div class="side">'+(GU.length?'<button class="guests'+(GU.some(x=>!x.seen)?' new':'')+'" data-guests><b>'+(GU.some(x=>!x.seen)?'객잔에 손님이 들었다':'손님이 기다린다')+'</b><span>'+GU.map(x=>x.seen?esc(VISIT.V[x.id].n):'낯선 손님').join(' · ')+'</span></button>':'')+'<div class="goal"><div class="k">지금</div><h2>'+esc(g.t)+'</h2><p>'+esc(g.s)+'</p>'+(ACT[g.k]?'<button class="act main" data-go>'+ACT[g.k]+'</button>':'')+'</div>'+
       '<details class="places"><summary>장소 '+(order.length+(S.conq?1:0))+'곳</summary><div class="route">'+nodes+'</div></details>'+
-      '<div class="bar"><button data-b="gear"><b>행장</b></button><button data-b="rec">기록</button><button data-b="set">설정</button></div></div>';
+      '<div class="bar"><button data-b="gear"><b>행장</b></button><button data-b="book">방문록</button><button data-b="rec">기록</button><button data-b="set">설정</button></div></div>';
     show("reg",html,el=>{
       const cv=el.querySelector("canvas");
       SC=INK.mrScene(cv,"hub"); const foeId=g.foe||(g.k==="boss"?"ferry":null);
@@ -51,6 +59,9 @@ var REGION=(function(){
       if (matchMedia("(min-width:1000px)").matches) el.querySelector("details.places").open=true;
       el.querySelector('[data-b="gear"]').onclick=()=>GEAR.open();
       el.querySelector('[data-b="rec"]').onclick=()=>MISC.records();
+      el.querySelector('[data-b="book"]').onclick=()=>BOOK.open();
+      const gb2=el.querySelector("[data-guests]"); if (gb2) gb2.onclick=()=>{ const W=guestsOf(st.S); if (W.length===1) guest(W[0].id); else guestList(); };
+      if (came) UI.toast("객잔에 손님이 들었다");
       el.querySelector('[data-b="set"]').onclick=()=>MISC.settings();
     });
   }
@@ -84,11 +95,18 @@ var REGION=(function(){
     };
     // 원화가 있으면 원화 기준
     const present=["master"].concat(["oneArm","blackHat","ferry"].filter(id=>!(id==="ferry"&&!GROW.bossOpen(st.S)&&!st.S.conq)));
-    ART.regionLayers(sc,"naru",present).then(A=>{
+    const GU=guestsOf(st.S);
+    ART.regionLayers(sc,"naru",present,GU).then(A=>{
       if (!A || !document.body.contains(sc)) return fallback();
       const old=sc.querySelector(".art"); if (old) old.remove();
       sc.insertBefore(A.box,sc.querySelector(".ttl")); sc.classList.add("hasart"); SC&&SC.stop(); lay.innerHTML="";
       for (const id in A.spec.spots){ const sp=A.spec.spots[id], p0=A.map(sp.rect[0],sp.rect[1]), p1=A.map(sp.rect[2],sp.rect[3]), lb=A.map(sp.label[0],sp.label[1]); put(id,p0[0],p0[1],p1[0],p1[1],lb[0],lb[1]); }
+      // 손님 자리: 인물 위를 누르면 손님 정보창 (장소보다 위에)
+      GU.slice(0,(A.spec.guests||[]).length).forEach((gu,k)=>{ const c=A.spec.guests[k], top=A.map(c.foot[0]-.045,c.foot[1]-c.h), bot=A.map(c.foot[0]+.045,c.foot[1]);
+        const b=document.createElement("button"); b.className="spot gspot"+(gu.seen?"":" new"); b.dataset.v=gu.id;
+        b.style.cssText="left:"+top[0]+"px;top:"+top[1]+"px;width:"+Math.max(44,bot[0]-top[0])+"px;height:"+Math.max(44,bot[1]-top[1])+"px";
+        b.innerHTML='<span class="lb">'+(gu.seen?esc(VISIT.V[gu.id].n):'손님')+'</span>'; b.setAttribute("aria-label",gu.seen?VISIT.V[gu.id].n:"낯선 손님");
+        b.onclick=()=>guest(gu.id); lay.appendChild(b); });
     });
     setTimeout(()=>{ if (!sc.classList.contains("hasart") && !lay.children.length) fallback(); },60);
   }
@@ -110,5 +128,26 @@ var REGION=(function(){
       el.querySelector("[data-detail]").onclick=()=>{ UI.sheetOff(); PLACE.open(pid); };
     });
   }
-  return {render,sheet,goAct};
+  /* 손님 정보창: 처음엔 상황 묘사만, 다가가면 이름·방식·조건 */
+  function guest(id){
+    const S=st.S, w=guestsOf(S).find(x=>x.id===id), v=VISIT.V[id], met=!!(w&&w.seen);
+    if (!w) return;
+    UI.sheet('<div class="gsheet"><canvas data-av="'+id+'"></canvas><div><h2>'+(met?esc(v.n):'낯선 손님')+'</h2><p class="arr">'+esc(v.arrive)+'</p>'+
+      (met?'<p class="sm">'+v.kind+' · '+esc(v.win)+'</p>':'')+'</div></div>'+
+      '<div class="gbtn"><button class="act main" data-meet>'+(met?'겨룬다':'다가간다')+'</button><button class="act" data-later>나중에 다시 만난다</button></div>'+
+      '<p class="sm gnote">나중에 고르면 이 손님은 다음 차례에 새 판을 들고 다시 온다.</p>',el=>{
+      ART.avatar(el.querySelector("canvas[data-av]"),id);
+      el.querySelector("[data-meet]").onclick=()=>{ UI.sheetOff(); st.set(VISIT.meet(st.S,id)); PLACE.visit(id); };
+      el.querySelector("[data-later]").onclick=()=>{ UI.sheetOff(); st.set(VISIT.later(st.S,id)); UI.toast((met?v.n:"손님")+jo2(met?v.n:"손님")+" 다음에 다시 온다고 했다"); render(); };
+    });
+  }
+  const jo2=w=>{ const c=w.charCodeAt(w.length-1)-0xAC00; return c>=0&&c<11172&&c%28?"은":"는"; };
+  function guestList(){
+    const W=guestsOf(st.S);
+    UI.sheet('<h2>기다리는 손님</h2>'+W.map(w=>'<div class="prow"><canvas data-av="'+w.id+'"></canvas><div><b>'+(w.seen?esc(VISIT.V[w.id].n):'낯선 손님')+'</b><small>'+(w.seen?VISIT.V[w.id].kind:'아직 말을 걸지 않았다')+'</small></div><button class="act" data-g="'+w.id+'">'+(w.seen?'만난다':'다가간다')+'</button></div>').join(''),el=>{
+      el.querySelectorAll("canvas[data-av]").forEach(cv=>ART.avatar(cv,cv.dataset.av));
+      el.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{ UI.sheetOff(); guest(b.dataset.g); });
+    });
+  }
+  return {render,sheet,goAct,guest,guestList,arrivals};
 })();

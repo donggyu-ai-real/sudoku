@@ -96,6 +96,34 @@ var PLACE=(function(){
       if (first){ const S2=JSON.parse(JSON.stringify(st.S)); GROW.foeSt(S2,id).met=1; st.set(S2); }
     });
   }
+  /* v52-c 손님 준비. 퍼즐은 도착할 때 정해 저장된 것(자정을 넘겨도 같음). rematch: 방문록에서 다시 겨루기(이겼던 판, 기록만) */
+  function visit(id,o){
+    o=o||{}; const S=st.S, v=VISIT.V[id], Vs=S.visit||VISIT.fresh(), w=(Vs.wait||[]).find(x=>x.id===id), b=Vs.book&&Vs.book[id];
+    const src=o.rematch?(b&&b.puz?{puz:b.puz,sol:b.sol}:null):w;
+    if (!src) return REGION.render();
+    const pz={puz:[...src.puz].map(Number),sol:[...src.sol].map(Number)};
+    const bt=BOUT.make({kind:"visit",id,vid:id},pz);
+    const first=!(b&&b.first!=null);
+    const rw=o.rematch?"기록만 남는다 (보상은 첫 승리 한 번)":first?"이야기 · 방문록 인장 · 내공 "+VISIT.FIRST_NG+"년":"기록 경신";
+    const conds=bt?bt.opt.cond.filter(c=>c.k!=="keepBoxes").map(COND.name).concat(bt.opt.hide?["구역 정보 비공개"]:[]):[];
+    show("prep",'<div class="pad"><button class="back" data-back>나루터 객잔</button></div>'+
+      '<div class="wrap2"><div><div class="vs"><canvas class="l"></canvas><canvas class="r"></canvas><div class="nm"><span>'+(o.rematch?'다시 겨루기 · ':'손님 · ')+v.kind+'</span><b>'+esc(v.n)+'</b></div></div></div>'+
+      '<div class="pad"><p class="say">“'+esc(v.line1)+'”</p><p class="tabout">'+esc(v.about)+'</p>'+
+      '<div class="key3"><div><span>이기는 법</span><b>'+esc(v.win)+'</b></div>'+(conds.length?'<div data-condrow><span>조건</span><b>'+esc(conds.join(" · "))+'</b></div>':'')+
+      '<div><span>시간</span><b data-par>'+(bt?timeLine({mode:bt.mode,pace:bt.foe.pace},bt.plan):"이 판은 쓸 수 없다")+'</b></div><div><span>얻는 것</span><b>'+esc(rw)+'</b></div>'+
+      (b&&b.tries?'<div class="last"><span>전적</span><b>'+b.wins+'승 '+(b.tries-b.wins)+'패'+(b.best!=null?' · 최고 '+b.best+'점':'')+'</b></div>':'')+'</div>'+
+      '<div data-boxes>'+(bt&&bt.keep?'<p class="bhint">그들이 지키는 구역 (판에서도 테두리로 보인다)</p>'+grid(bt.puz,bt.keep.boxes,false):'')+'</div>'+
+      '<details class="more"><summary>기록</summary><dl><dt>기록</dt><dd>손님 기록으로만 남는다(공식 기록 아님). 점수는 같은 방식으로 매긴다.</dd>'+
+      (o.rematch?'':'<dt>이 판</dt><dd>손님이 온 날 정해진 판이다. 지면 같은 판으로 다시 겨룰 수 있다.</dd>')+'</dl></details>'+
+      (o.rematch?'':'<button class="lnk" data-later>나중에 다시 만난다</button>')+
+      '</div></div><div class="go"><button class="act main" data-start'+(bt?'':' disabled')+'>겨룬다</button></div>',el=>{
+      portrait(el.querySelector("canvas.l"),look(),{full:1,bg0:"#1a1b20",bg1:"#0e0f12",rim:"#8a857b",who:"me",pose:"face"});
+      portrait(el.querySelector("canvas.r"),v.look,{full:1,flip:1,bg0:"#24191a",bg1:"#0e0f12",rim:"#6b5650",who:id,pose:"face"});
+      el.querySelector("[data-back]").onclick=REGION.render;
+      const lt=el.querySelector("[data-later]"); if (lt) lt.onclick=()=>{ st.set(VISIT.later(st.S,id)); REGION.render(); };
+      if (bt) el.querySelector("[data-start]").onclick=()=>PLAY.bout(bt,{vid:id,rematch:o.rematch?1:0});
+    });
+  }
   function soloPrep(){
     const pz=PLAY.pickPuzzle(2), par=RULES.parOf(pz.puz,2);
     PLAY.start({mode:"solo",foe:null,puz:pz.puz,sol:pz.sol,par,plan:null,opt:{}});
@@ -106,5 +134,5 @@ var PLACE=(function(){
     if (f.mode==="clean") return "제한 "+fmt(pl.end)+" · 이 판 보통 풀이 "+fmt(pl.par)+"의 "+f.pace+"배";
     return "그는 "+fmt(pl.end)+"에 끝낸다 · 이 판 보통 풀이 "+fmt(pl.par);
   }
-  return {open,prep,story,timeLine,solo:soloPrep};
+  return {open,prep,visit,story,timeLine,solo:soloPrep};
 })();

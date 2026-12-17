@@ -19,7 +19,9 @@ var ART_MANIFEST={
         },
         // 발끝 좌표는 GPT 모바일 배경(m-sky) 1차 시안에 맞춘 값
         cast:{ master:{at:"back",foot:[.25,.30],h:.09}, oneArm:{at:"hall",foot:[.38,.61],h:.13},
-               blackHat:{at:"bank",foot:[.80,.57],h:.12}, ferry:{at:"pier",foot:[.59,.86],h:.16}, me:{foot:[.20,.92],h:.24} }},
+               blackHat:{at:"bank",foot:[.80,.57],h:.12}, ferry:{at:"pier",foot:[.59,.86],h:.16}, me:{foot:[.20,.92],h:.24} },
+        // v52-c 손님 자리 (객잔 마루 앞, 최대 셋). 손님 원화 fig/v_{id}-{pose}.webp 가 없으면 코드 그림
+        guests:[{foot:[.53,.625],h:.12},{foot:[.60,.65],h:.12},{foot:[.47,.665],h:.12}] },
       // PC 가로 16:9 (2560×1440). 오른쪽 34%는 정보 패널이 덮는다. 장소와 인물은 왼쪽 66% 안에.
       w:{size:[2560,1440], layers:["sky","ridge","inn","inn-glow","river","pier","front"], file:"region/naru/w-{layer}.webp", panel:.34,
         spots:{
@@ -30,7 +32,8 @@ var ART_MANIFEST={
           fork:{rect:[.46,.18,.64,.34], label:[.56,.216]}
         },
         cast:{ master:{at:"back",foot:[.175,.268],h:.09}, oneArm:{at:"hall",foot:[.31,.633],h:.14},
-               blackHat:{at:"bank",foot:[.53,.69],h:.13}, ferry:{at:"pier",foot:[.412,.832],h:.17}, me:{foot:[.15,.966],h:.26} }}
+               blackHat:{at:"bank",foot:[.53,.69],h:.13}, ferry:{at:"pier",foot:[.412,.832],h:.17}, me:{foot:[.15,.966],h:.26} },
+        guests:[{foot:[.37,.655],h:.13},{foot:[.41,.675],h:.13},{foot:[.345,.70],h:.13}] }
     }
   },
   // 인물 전신: 1024×1536 투명 PNG, 발끝이 (512,1480). 오른쪽을 보게 그린다(상대는 좌우 반전해서 쓴다).

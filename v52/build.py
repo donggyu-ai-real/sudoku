@@ -3,8 +3,16 @@ import os,glob
 here=os.path.dirname(os.path.abspath(__file__))
 rd=lambda p: open(os.path.join(here,p),encoding='utf-8').read()
 JS=['src/engine/core.js','src/engine/rules.js','src/duel/rival.js','src/duel/verdict.js','src/duel/cond.js','src/duel/bout.js','src/duel/review.js',
-    'src/world/data.js','src/world/train.js','src/world/growth.js','src/world/wardrobe.js','src/save/store.js','src/save/replays.js','src/draw/ink.js','src/art/manifest.js','src/art/art.js']+sorted(glob.glob(os.path.join(here,'src/ui/*.js')))
+    'src/world/data.js','src/world/visitors.js','src/world/train.js','src/world/growth.js','src/world/wardrobe.js','src/save/store.js','src/save/replays.js','src/draw/ink.js','src/art/manifest.js','src/art/art.js']+sorted(glob.glob(os.path.join(here,'src/ui/*.js')))
 js='\n'.join(rd(os.path.relpath(f,here)) for f in JS).replace('if (typeof module!=="undefined") module.exports=SV;','')
+# v52-c: 오늘의 방문객 퍼즐 묶음을 번들에 넣는다 (웹판·독립 HTML 모두 네트워크 없이)
+import json as _j
+_bp=os.path.join(here,'assets','daily','l2.json')
+if os.path.exists(_bp):
+ _b=_j.load(open(_bp,encoding='utf-8')); _b.pop('gen',None)
+ js='var DAILY_BANK='+_j.dumps(_b,separators=(',',':'))+';\n'+js
+else:
+ js='var DAILY_BANK=null;\n'+js
 # QA only. Neither distributed page includes assisted input.
 import sys
 if '--qa' not in sys.argv:

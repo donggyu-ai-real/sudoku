@@ -60,7 +60,7 @@ try:
         e=p.evaluate
         T(f'{w} 지역: 원화 레이어 사용',e('document.querySelector(".scene").classList.contains("hasart")'))
         T(f'{w} 깨진 레이어(front)는 빠지고 나머지만',e('document.querySelectorAll(".scene .art .ly").length')==2)
-        T(f'{w} 원화 좌표로 장소 4곳',p.locator('.scene .spot').count()==4)
+        T(f'{w} 원화 좌표로 장소 4곳',p.locator('.scene .spot[data-p]').count()==4)
         inside=e('[...document.querySelectorAll(".scene .spot")].every(b=>{const r=b.getBoundingClientRect();return r.left>=-1&&r.right<=innerWidth+1&&r.top>=-1})')
         T(f'{w} 장소 영역이 화면 안',inside)
         if w>=1000: T(f'{w} PC: 장소가 오른쪽 정보 패널에 가리지 않음',e('[...document.querySelectorAll(".scene .spot")].every(b=>b.getBoundingClientRect().right<=innerWidth-430+2)'))
@@ -81,7 +81,7 @@ try:
         p.goto('http://127.0.0.1:8765/index.html?wear=1'); p.wait_for_timeout(1200)
         T(f'{w} 평면 장비 겹침은 폐기: ?wear=1 이어도 몸 한 장',e('document.querySelectorAll(".scene .art .who-me img").length')==1)
         p.goto('http://127.0.0.1:8765/index.html?art=0'); p.wait_for_timeout(1000)
-        T(f'{w} ?art=0 이면 코드 그림만',not e('document.querySelector(".scene").classList.contains("hasart")') and p.locator('.scene .spot').count()==4)
+        T(f'{w} ?art=0 이면 코드 그림만',not e('document.querySelector(".scene").classList.contains("hasart")') and p.locator('.scene .spot[data-p]').count()==4)
         T(f'{w} 페이지 오류 없음',not err,err[:2])
         p.close()
     b.close()
