@@ -150,7 +150,11 @@ v52.1에서 한 정의로 통일했다.
 | tests/compat.py (v51 → v52.1) | 20 통과 |
 | tests/layout.py | 모든 폭에서 겹침 없음 |
 
-미리보기 배포 검사 결과는 같은 커밋의 미리보기 주소에서 다시 확인한다(맨 아래).
+미리보기 배포(https://deploy-preview-3--sudokudk.netlify.app/v52/, 커밋 42ba9d0):
+- `tests/art_real.py` 74 통과
+- 배포본에서 GPT 재현 순서를 다시 돌려 내공 8 → 0 → 0 확인
+- 페이지 오류 없음, 검사용 장치(`__v50`) 없음, `qa.html` 404
+- 운영(sudokudk.netlify.app)은 v52 경로 404, `MATCH` 없음. main은 055e100 그대로
 
 ## 7. 확인하지 못한 것
 - 실제 휴대폰 실기기(iOS Safari·안드로이드 크롬) 확인은 하지 않았다. 자동 검사는 크로미움 390×844, 1280×800이다.
