@@ -20,6 +20,7 @@ var BOOK=(function(){
       '<p class="sm">객잔에 들른 손님의 기록. 이긴 손님의 이야기와 인장이 남는다. 손님 판은 공식 기록이 아니다.</p>'+
       '<div class="bgoal">'+goal+'</div><div class="bgrid8">'+VISIT.ROSTER.map(card).join('')+'</div></div>',el=>{
       el.querySelector("[data-back]").onclick=REGION.render;
+      ART.img("fx/guestbook-paper.webp").then(im=>{ if (im){ const sc=el.closest(".scr")||el; sc.style.backgroundImage="url("+im.src+")"; sc.classList.add("paper"); } });
       el.querySelectorAll("canvas[data-av]").forEach(cv=>ART.avatar(cv,cv.dataset.av));
       SEAL.load(el);
       el.querySelectorAll(".bcard[data-id]").forEach(c=>c.onclick=()=>detail(c.dataset.id));

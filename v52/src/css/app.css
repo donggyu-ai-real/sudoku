@@ -622,3 +622,5 @@ img.tmp{opacity:.6;filter:sepia(.4)}
 .exres{list-style:none;padding:0;margin:12px 0}.exres li{display:flex;gap:10px;align-items:center;padding:6px 0;border-top:1px solid #26262a;font-size:14px}
 .exres li b{width:56px}.exres li.win span:nth-child(2){color:var(--gold)}.exres li.lose span:nth-child(2){color:#d3796c}.exres li span:last-child{margin-left:auto;color:var(--soft);font-size:12px}
 .act.exb{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:6px}.act.exb.done{border-color:#5a3f2c}
+.vs.exam.hasbg{background-size:cover;background-position:center}
+.scr.book.paper{background-size:cover;background-position:center top}

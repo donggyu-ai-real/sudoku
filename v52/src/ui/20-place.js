@@ -158,7 +158,9 @@ var PLACE=(function(){
       '<div><span>얻는 것</span><b>'+rw+'</b></div>'+(ex&&ex.tries?'<div class="last"><span>지난 시험</span><b>'+ex.tries+'번 청함 · '+(ex.pass?'통과 '+ex.pass+'번':'아직 통과 못 함')+'</b></div>':'')+'</div>'+
       '<p class="sm">사범 시험은 공식 기록과 따로다. 져도 다른 진행에는 영향이 없다.</p></div></div><div class="go"><button class="act main" data-start'+(E.mode==="steps"?'':' disabled')+'>청한다</button></div>',el=>{
       portrait(el.querySelector("canvas.l"),look(),{full:1,bg0:"#1a1b20",bg1:"#0e0f12",rim:"#8a857b",who:"me",pose:"face"});
-      portrait(el.querySelector("canvas.r"),WORLD.MASTER.look,{full:1,flip:1,bg0:"#24191a",bg1:"#0e0f12",rim:"#6b5650",who:"master",pose:"face"});
+      // 원화가 오면: 사부가 처음 검을 드는 자세(fig/master-duel.webp)와 시험 배경(scene/exam.webp). 없으면 마주봄 그림
+      ART.img("fig/master-duel.webp").then(im=>portrait(el.querySelector("canvas.r"),WORLD.MASTER.look,{full:1,flip:1,bg0:"#24191a",bg1:"#0e0f12",rim:"#6b5650",who:"master",pose:im?"duel":"face"}));
+      ART.img("scene/exam.webp").then(im=>{ if (im){ const vs=el.querySelector(".vs"); vs.style.backgroundImage="url("+im.src+")"; vs.classList.add("hasbg"); } });
       el.querySelector("[data-back]").onclick=()=>TRAINUI.open();
       const btn=el.querySelector("[data-start]");
       if (E.mode==="steps"){ btn.onclick=()=>EXAM.start(k); return; }

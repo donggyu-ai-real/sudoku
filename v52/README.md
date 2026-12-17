@@ -1,4 +1,6 @@
-# 강호록 · 나루터 객잔 / v51
+# 강호록 · 나루터 객잔 / v52
+
+v51.1을 바탕으로 한 v52. 설계·구현 결과 docs/V52-CONTENT.md, 검사 docs/QA-v52.md, 원화 경로 docs/ART-REQUESTS-v52.md.
 
 v50.4(두 번째 원화판)를 바탕으로 한 v51. 설계와 완료 현황은 docs/DESIGN-v51.md, v52 설계·구현 계획은 docs/V52-CONTENT.md, 원화 현황과 요청은 docs/ART-REQUESTS-v51.md · docs/ART-REQUESTS-v52.md.
 
@@ -20,17 +22,25 @@ python3 -m http.server 8050 --bind 127.0.0.1
 python3 qa.py
 python3 tests/local.py
 python3 tests/review.py
+node tests/v52.mjs
+python3 tests/deep.py
+python3 tests/visit.py
+python3 tests/ghost.py
+python3 tests/exam.py
+python3 tests/art_swap.py
 python3 tests/touch.py
 python3 tests/nav.py
 python3 tests/art.py        # 가짜 그림으로 대체 동작 확인
 python3 tests/art_real.py   # 실제 원화 사용 확인 (주소를 주면 미리보기도)
-python3 tests/compat.py ../v50 .
+python3 tests/compat.py ../v51 .
 python3 tests/firstwin.py
 python3 tests/wardrobe.py
 python3 tests/layout.py
 python3 tests/gallery.py
 node tests/pure.mjs /path/to/v41/src/parts/js/01-play.js
 node tests/balance.mjs [200]   # 구역전 밸런스 보고서(회귀 검사 아님). 숫자를 주면 새 퍼즐
+node tools/deep-sim.mjs [200]  # 심화·사범 시험 밸런스 보고서
+node tools/daily.mjs --check   # 방문객 퍼즐 묶음 다시 검증 (묶음은 고정, 다시 만들지 않음)
 ```
 
 v41 파일을 지정하지 않으면 점수 대조만 생략한다. 테스트는 자동 입력과 가상 시간으로 실행하므로 사람의 플레이 기록으로 해석하지 않는다.
