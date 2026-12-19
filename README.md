@@ -1,4 +1,13 @@
-# 강호록 · 나루터 객잔 / v53
+# 강호록 · 나루터 객잔 / v54 정식 출시 후보
+
+v53 을 본편으로 두고 v41(숫자 노트)의 자유 스도쿠·기법 배우기·60초 드릴·약점 복습·코치 분석·실력 통계·로그인 동기화·회사 모드·설정·PWA 를 옮겼다.
+이식표 docs/v54/PORT-TABLE.md, 전환·되돌리기 docs/v54/DEPLOY.md, 백업 docs/v54/BACKUP.md, 검사 결과 docs/v54/QA-v54.md, 작업 안내 AGENTS.md.
+
+운영 묶음: `python3 release.py` → release/ (Netlify 가 이 폴더만 공개한다).
+
+---
+
+## 이전 판 기록
 
 작업 방식(검사 범위, 화면 확인, 결과물, 보고): WORKFLOW.md
 
