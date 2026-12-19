@@ -3,19 +3,28 @@
   "use strict";
   const {st,veil}=UI;
   function boot(){
+    try{ SETTINGS.applyAll(); }catch(e){}
+    try{ SYNC.init(); }catch(e){}
+    const fg=FREE.load();
+    if (fg && fg.puz && !fg.over && !STORE.loadGame()){
+      NAV.go("kang");
+      veil('<h2>풀던 판이 있다</h2><p>자유 스도쿠 · '+LEG.LVN[fg.level]+(fg.casual?' · 자유 연습':' · 실전')+' · '+UI.fmt(fg.ms/1000)+'까지 풀었다. 시간은 멈춰 있었다.</p>',[{t:"이어서 푼다",main:1,f:()=>{ NAV.cur="su"; FREE.resume(fg); }},{t:"나중에"}]);
+      return;
+    }
     const g=STORE.loadGame();
     if (g && g.puz && !g.over){
-      REGION.render();
+      NAV.go("kang");
       veil('<h2>풀던 판이 있다</h2><p>'+(g.who||g.foe?GROW.jo((g.who||WORLD.FOES[g.foe]).n,"과","와")+"의 비무":"혼자 풀기")+' · '+UI.fmt(g.ms/1000)+'까지 풀었다. 시간은 멈춰 있었다.</p>',[{t:"이어서 푼다",main:1,f:()=>PLAY.resume(g)},{t:"버린다",f:()=>STORE.clearGame()}]);
       return;
     }
-    if (!st.S.seen.intro) INTRO.show(); else REGION.render();
+    if (!st.S.seen.intro) INTRO.show(); else NAV.go("kang");
   }
   addEventListener("popstate",()=>{
     if (UI.popSkip()) return;
     const v=document.getElementById("veil");
     if (PLAY.P && !PLAY.P.over && UI.cur==="play"){ try{ history.pushState({v50:"sub"},""); }catch(e){} if (v.hidden) PLAY.quit(); return; }
-    v.hidden=true; REGION.render();
+    if (FREE.F && !FREE.F.over && UI.cur==="play"){ try{ history.pushState({v50:"sub"},""); }catch(e){} if (v.hidden) FREE.quit(); return; }
+    v.hidden=true; const top=/^(reg|hub-)/.test(UI.cur||""); if (top) NAV.go("kang"); else NAV.home();
   });
   // 자동 검증용. 화면 버튼은 실제로 누르고, 숫자 입력만 이 훅으로 빠르게 넣는다.
   window.__v50={
@@ -37,6 +46,14 @@
       if (m>0){ const bad=[...Array(81).keys()].find(i=>!s.g[i]&&!TRAIN.moves(s.g).some(x=>x.i===i)); if (bad!=null){ TRAINUI.select(bad); TRAINUI.pick(1); m--; if (T.over) break; continue; } }
       if (!mv) break; UI.CLK.skew+=5000; TRAINUI.select(mv.i); TRAINUI.pick(mv.d); } },
     days(n){ UI.dayShift=n; },
+    // v54 자유 스도쿠: 판을 채운다(order 없으면 빈칸 순서). total: 걸릴 초, wrong: 틀리게 놓았다가 고칠 칸 수, sub: 틀린 채로 둘 칸 수
+    get F(){ return FREE.F; },
+    ffill(o){ o=o||{}; const F=FREE.F, emp=[]; for (let i=0;i<81;i++) if(!F.val[i]) emp.push(i); let ord=(o.order||emp).filter(i=>!F.val[i]); if (o.count) ord=ord.slice(0,o.count);
+      const per=(o.total||300)/Math.max(1,ord.length);
+      ord.forEach((i,k)=>{ if (!FREE.F) return; UI.CLK.skew+=per*1000; FREE.select(i);
+        if (k<(o.wrong||0)){ FREE.press(F.sol[i]%9+1); FREE.press(F.sol[i]); }
+        else if (k>=ord.length-(o.sub||0)) FREE.press(F.sol[i]%9+1);
+        else FREE.press(F.sol[i]); }); },
     reset(){ STORE.reset(); st.set(GROW.fresh()); }
   };
   boot();
