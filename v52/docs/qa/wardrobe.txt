@@ -1,2 +1,0 @@
-390 legacy, lock, save, badge, isolated keys, 13 skins, no QA hooks passed
-1280 legacy, lock, save, badge, isolated keys, 13 skins, no QA hooks passed
