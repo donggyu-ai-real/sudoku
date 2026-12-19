@@ -5,7 +5,7 @@ var REGION=(function(){
   let SC=null;
   function whoLine(id){
     const S=st.S;
-    if (id==="table"){ const b=S.solo.best; return '<span>혼자 풀기 <i>일반 실전 · 공식 기록'+(b!=null?' · 최고 '+b:'')+'</i></span>'; }
+    if (id==="table"){ const b=S.solo.best; return '<span>혼자 풀기 <i>자유 스도쿠 · 공식 기록'+(b!=null?' · 최고 '+b:'')+'</i></span>'; }
     if (id==="master"){ const sc=S.school?WORLD.SCHOOLS[S.school]:null; return '<span>객잔의 사부 <i>'+(sc?sc.n+" "+S.sch[S.school].dan+"단":"문파를 정하지 않음")+'</i></span>'; }
     const f=WORLD.FOES[id], fs=S.foes[id];
     const lock=f.boss&&!GROW.bossOpen(S);
@@ -45,7 +45,7 @@ var REGION=(function(){
       '<div class="me">'+status(S)+'</div></div>'+
       '<div class="side">'+(GU.length?'<button class="guests'+(GU.some(x=>!x.seen)?' new':'')+'" data-guests><b>'+(GU.some(x=>!x.seen)?'객잔에 손님이 들었다':'손님이 기다린다')+'</b><span>'+GU.map(x=>x.seen?esc(VISIT.V[x.id].n):'낯선 손님').join(' · ')+'</span></button>':'')+'<div class="goal"><div class="k">지금</div><h2>'+esc(g.t)+'</h2><p>'+esc(g.s)+'</p>'+(ACT[g.k]?'<button class="act main" data-go>'+ACT[g.k]+'</button>':'')+'</div>'+
       '<details class="places"><summary>장소 '+(order.length+(S.conq?1:0))+'곳</summary><div class="route">'+nodes+'</div></details>'+
-      '<div class="bar"><button data-b="gear"><b>행장</b></button><button data-b="book">방문록</button><button data-b="rec">기록</button><button data-b="set">설정</button></div></div>';
+      '</div>';
     show("reg",html,el=>{
       const cv=el.querySelector("canvas");
       SC=INK.mrScene(cv,"hub"); const foeId=g.foe||(g.k==="boss"?"ferry":null);
@@ -57,12 +57,8 @@ var REGION=(function(){
       el.querySelectorAll(".route [data-p]").forEach(b=>b.onclick=()=>go(b.dataset.p));
       const gb=el.querySelector("[data-go]"); if (gb) gb.onclick=()=>goAct(g);
       if (matchMedia("(min-width:1000px)").matches) el.querySelector("details.places").open=true;
-      el.querySelector('[data-b="gear"]').onclick=()=>GEAR.open();
-      el.querySelector('[data-b="rec"]').onclick=()=>MISC.records();
-      el.querySelector('[data-b="book"]').onclick=()=>BOOK.open();
       const gb2=el.querySelector("[data-guests]"); if (gb2) gb2.onclick=()=>{ const W=guestsOf(st.S); if (W.length===1) guest(W[0].id); else guestList(); };
       if (came) UI.toast("객잔에 손님이 들었다");
-      el.querySelector('[data-b="set"]').onclick=()=>MISC.settings();
     });
   }
   /* 장면 위 터치 영역 (공간형 지도 준비).

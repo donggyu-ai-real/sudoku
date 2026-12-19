@@ -52,7 +52,7 @@ var GEAR=(function(){
         get.hidden=!w.f; if (w.f){ get.textContent=w.go; get.onclick=w.f; }
       };
       ROBES.load(el); draw();
-      el.querySelector('[data-back]').onclick=REGION.render;
+      el.querySelector('[data-back]').onclick=NAV.home;
       el.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{ if (b.classList.contains('lk')) return preview(b.dataset.id); st.set(ROBES.wear(st.S,b.dataset.id)); draw(); });
       el.querySelectorAll('[data-belt]').forEach(b=>b.onclick=()=>{ st.set(GROW.equip(st.S,b.dataset.belt)); draw(); });
     });
@@ -84,7 +84,7 @@ var CONQ=(function(){
       el.querySelectorAll("canvas[data-bg]").forEach(cv=>{ requestAnimationFrame(()=>INK.regionThumb(cv,cv.dataset.bg,"open"));
         ART.src("fork",{id:cv.closest("[data-w]").dataset.w}).then(im=>{ if (!im) return; const i=document.createElement("img"); i.alt=""; i.src=im.src; cv.classList.add("hide"); cv.after(i); }); });
       el.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>travel(b.dataset.w));
-      el.querySelector("[data-back]").onclick=REGION.render;
+      el.querySelector("[data-back]").onclick=NAV.home;
     });
   }
   function travel(k){
@@ -103,7 +103,7 @@ var CONQ=(function(){
     show("arr",'<div class="pad"><button class="back" data-back>나루터 객잔으로 돌아간다</button><h1 class="sf" style="font-size:30px;margin:8px 0 4px">'+R.n+'</h1><p>'+R.offer+'</p><p class="sm">'+R.diff+' · '+R.gain+'</p>'+
       '<div class="places">'+R.places.map(p=>'<div>'+p.n+' <small>· 아직 길이 닫혀 있다</small></div>').join("")+'</div>'+
       '<p class="sm" style="margin-top:18px">이 길은 아직 이어지지 않았다. 고른 길은 기억해 둔다.</p></div>',el=>{
-      el.querySelector("[data-back]").onclick=REGION.render;
+      el.querySelector("[data-back]").onclick=NAV.home;
     });
   }
   return {conquer,fork,travel,arrive};
@@ -115,7 +115,8 @@ var MISC=(function(){
   const MN={solo:"혼자 풀기",race:"추월전",clean:"정확성 비무",zone:"구역전"};
   const KN={deep:"심화",visit:"손님",ghost:"그때의 나",exam:"사범 시험"};
   function gname(g){ return g.kind==="visit"&&g.vid&&VISIT.V[g.vid]?VISIT.V[g.vid].n:g.kind==="ghost"?"그때의 나":g.kind==="exam"?"객잔의 사부":g.foe?WORLD.FOES[g.foe].n:""; }
-  function records(){
+  function records(){ return STATS.duels(); }
+  function records_v53(){
     const G=st.S.games.slice().reverse(), RP=REPLAYS.load().filter(r=>r.kind!=="ghost");
     const when=t=>new Date(t).toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"});
     const rp=RP.length?'<h3>그때의 나와 다시 겨루기</h3><p class="sm">끝까지 둔 판은 입력 기록과 함께 남는다(최근 '+REPLAYS.RECENT+'판과 상대별 최고 판). 같은 판을 다시 푸는 것이라 공식 기록에 들어가지 않는다.</p>'+
@@ -124,13 +125,14 @@ var MISC=(function(){
       '<p class="sm">끝까지 둔 판은 입력 기록이 함께 남아, 그때의 나와 다시 겨룰 수 있다. 아직 남은 판이 없다.</p>';
     show("rec",'<div class="pad"><button class="back" data-back>나루터 객잔</button><h1>기록</h1>'+rp+'<h3>지난 판</h3><p class="sm">구역전과 심화·손님·그때의 나·사범 시험은 공식 기록이 아니다.</p>'+
       (G.length?G.map(g=>'<div class="gl"><b>'+(g.kind&&KN[g.kind]?KN[g.kind]+" · ":"")+(gname(g)?esc(gname(g))+" · ":"")+MN[g.mode]+(g.win===true?" · 승":g.win===false?" · 패":"")+'</b><span class="r">'+g.score+' '+g.grade+'</span><span class="s">'+when(g.t)+(g.official?'':' · 공식 기록 아님')+'</span></div>').join(''):'<p class="sm">아직 끝낸 판이 없다.</p>')+'</div>',el=>{
-      el.querySelector("[data-back]").onclick=REGION.render;
+      el.querySelector("[data-back]").onclick=NAV.home;
       el.querySelectorAll("[data-ghost]").forEach(b=>b.onclick=()=>PLACE.ghost(b.dataset.ghost));
     });
   }
-  function settings(){
+  function settings(){ return SETTINGS.open(); }
+  function settings_v53(){
     show("rec",'<div class="pad"><button class="back" data-back>나루터 객잔</button><h1>설정</h1><p class="sm">진행은 이 기기의 브라우저에 저장된다.</p><button class="act" data-reset style="margin-top:20px">진행을 처음부터</button><p class="sm" style="margin-top:20px">첫 번째 여정 · 나루터 객잔</p></div>',el=>{
-      el.querySelector("[data-back]").onclick=REGION.render;
+      el.querySelector("[data-back]").onclick=NAV.home;
       el.querySelector("[data-reset]").onclick=()=>veil('<h2>처음부터 다시</h2><p>내공·장비·문파·기록이 모두 지워진다. 되돌릴 수 없다.</p>',[{t:"지운다",main:1,f:()=>{ STORE.reset(); st.set(GROW.fresh()); toast("처음으로 돌아갔다."); INTRO.show(); }},{t:"그대로 둔다"}]);
     });
   }
@@ -144,7 +146,7 @@ var INTRO=(function(){
     show("cq",'<canvas class="bgc"></canvas><div class="ov"><p class="sm" style="letter-spacing:.2em">첫 번째 여정</p><h1>나루터 객잔</h1><div class="lines"><p>강을 건너는 배는 하루 한 번 뜬다.</p><p>뱃사공은 나루의 주인에게 인정받은 사람만 태운다.</p><p>객잔에는 사부가 있고, 손님들이 판을 편다.</p></div><button class="act main" data-go style="margin-top:14px">객잔으로 들어간다</button></div>',el=>{
       const sc=INK.mrScene(el.querySelector("canvas.bgc"),"hub"); sc.set({region:2,rank:0,me:UI.look(),foe:null}); sc.start(); onLeave(()=>sc.stop());setBackdrop(el,"scene/intro",sc);
       el.querySelectorAll(".lines p").forEach((p,k)=>setTimeout(()=>p.classList.add("on"),300+k*700));
-      el.querySelector("[data-go]").onclick=()=>{ const S=JSON.parse(JSON.stringify(st.S)); S.seen.intro=1; st.set(S); REGION.render(); };
+      el.querySelector("[data-go]").onclick=()=>{ const S=JSON.parse(JSON.stringify(st.S)); S.seen.intro=1; st.set(S); NAV.home(); };
     });
   }
   return {show:show_};

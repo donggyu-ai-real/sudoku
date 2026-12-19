@@ -82,9 +82,9 @@ var EXAM=(function(){
       '<div class="btns"><button class="act main" data-n1>'+(pass?"사부에게":"다시 청한다")+'</button><button class="act" data-n2>'+(pass?"나루터 객잔으로":"사부에게")+'</button></div>',e=>{
       portrait(e.querySelector("canvas.l"),look(),{full:1,who:"me",pose:pass?"win":"lose"});
       portrait(e.querySelector("canvas.r"),WORLD.MASTER.look,{full:1,flip:1,who:"master",pose:pass?"lose":"win"});
-      e.querySelector("[data-home]").onclick=REGION.render;
+      e.querySelector("[data-home]").onclick=NAV.home;
       e.querySelector("[data-n1]").onclick=pass?()=>TRAINUI.open():()=>PLACE.exam(k);
-      e.querySelector("[data-n2]").onclick=pass?REGION.render:()=>TRAINUI.open();
+      e.querySelector("[data-n2]").onclick=pass?NAV.home:()=>TRAINUI.open();
       ROBES.load(e); SEAL.load(e);
       e.querySelectorAll("[data-wear]").forEach(b=>b.onclick=()=>{ st.set(ROBES.wear(st.S,b.dataset.wear)); b.disabled=true; b.textContent="착용 중"; });
       if (window.MOMENT) MOMENT.after({ev},e);

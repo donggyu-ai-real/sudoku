@@ -20,6 +20,7 @@ var UI=(function(){
     if (leave){ try{ leave(); }catch(e){} leave=null; }
     toastOff(); sheetOff(); cur=name; const a=app(); a.className=""; a.innerHTML='<section class="scr '+name+'">'+html+'</section>'; window.scrollTo(0,0);
     document.body.dataset.scr=name; pcbg(name); nav(name);
+    try{ NAV.sync(name); a.querySelectorAll("button.back,[data-home]").forEach(b=>{ if (b.textContent==="나루터 객잔") b.textContent=NAV.label(); }); }catch(e){}
     if (after) after(a.firstChild);
   }
   const onLeave=f=>{ leave=f; };
@@ -50,7 +51,7 @@ var UI=(function(){
   let tLast="";
   // 오늘 날짜 번호 (기기 지역 날짜). dayShift 는 검사용(__v50.days)으로만 바뀐다
   let dayShift=0; const day=()=>VISIT.dayNum(new Date(Date.now()+dayShift*864e5));
-  function toast(t,ms){ const e=document.getElementById("toast"); if (!(t===tLast&&!e.hidden)){ e.innerHTML=t; tLast=t; } e.hidden=false; clearTimeout(tT); tT=setTimeout(()=>{ e.hidden=true; tLast=""; },ms||2400); }
+  function toast(t,ms){ if (window.LEG&&LEG.opts.office) return; const e=document.getElementById("toast"); if (!(t===tLast&&!e.hidden)){ e.innerHTML=t; tLast=t; } e.hidden=false; clearTimeout(tT); tT=setTimeout(()=>{ e.hidden=true; tLast=""; },ms||2400); }
   function toastOff(){ const e=document.getElementById("toast"); if (e){ e.hidden=true; tLast=""; clearTimeout(tT); } }
   // PC 뒤 배경: 넓은 화면에서 지역 화면 말고는 흐린 강 풍경을 깐다
   let PCB=null;

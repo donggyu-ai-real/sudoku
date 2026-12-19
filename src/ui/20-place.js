@@ -15,7 +15,7 @@ var PLACE=(function(){
       return '<div class="person"><canvas data-lk="'+w+'"></canvas><div><h3>'+f.n+'</h3><div class="kd">'+f.kind+'</div><p>'+esc(f.rule)+'</p><div class="rec">'+recLine(w)+'</div>'+(lock?'<p class="faint">아직 상대해 주지 않는다. 외팔 검객 격파 · 검은 삿갓 격파 · 어느 문파든 2단 중 둘 ('+GROW.seals(S).filter(Boolean).length+'/2)</p>':'<button class="act" data-foe="'+w+'">마주 앉는다</button>')+'</div></div>';
     }).join("");
     show("place",'<div class="hd"><button class="back" data-back>나루터 객잔</button><h1>'+p.n+'</h1><p class="desc">'+esc(p.desc)+'</p></div><div style="margin-top:16px">'+people+'</div>',el=>{
-      el.querySelector("[data-back]").onclick=REGION.render;
+      el.querySelector("[data-back]").onclick=NAV.home;
       ART.src("place",{id:pid}).then(im=>{ if (!im||!document.body.contains(el)) return; const i=document.createElement("img"); i.className="hero"; i.alt=""; i.src=im.src; el.querySelector(".hd").appendChild(i); });
       el.querySelectorAll("canvas[data-lk]").forEach(cv=>{ const k=cv.dataset.lk; const lk=k==="me"?look():k==="master"?WORLD.MASTER.look:WORLD.FOES[k].look; portrait(cv,lk,{big:1,flip:k==="me"?0:1,who:k,pose:"idle"}); });
       el.querySelectorAll("[data-foe]").forEach(b=>b.onclick=()=>prep(b.dataset.foe));
@@ -69,7 +69,7 @@ var PLACE=(function(){
       portrait(el.querySelector("canvas.l"),look(),{full:1,bg0:"#1a1b20",bg1:"#0e0f12",rim:"#8a857b",who:"me",pose:"face"});
       portrait(el.querySelector("canvas.r"),f.look,{full:1,flip:1,bg0:"#24191a",bg1:"#0e0f12",rim:"#6b5650",who:id,pose:"face"});
       SEAL.load(el);
-      el.querySelector("[data-back]").onclick=REGION.render;
+      el.querySelector("[data-back]").onclick=NAV.home;
       el.querySelectorAll("[data-tier]").forEach(b=>b.onclick=()=>{ if (+b.dataset.tier!==tier) prep(id,+b.dataset.tier); });
       el.querySelectorAll(".opt").forEach(o=>o.querySelectorAll("button").forEach(b=>b.onclick=()=>{ const S2=JSON.parse(JSON.stringify(st.S)); if(o.dataset.o==="reveal") S2.opt.reveal=+b.dataset.v; else S2.opt.strict=b.dataset.v==="1"; st.set(S2); o.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); }));
       setTimeout(()=>{
@@ -100,7 +100,7 @@ var PLACE=(function(){
   function visit(id,o){
     o=o||{}; const S=st.S, v=VISIT.V[id], Vs=S.visit||VISIT.fresh(), w=(Vs.wait||[]).find(x=>x.id===id), b=Vs.book&&Vs.book[id];
     const src=o.rematch?(b&&b.puz?{puz:b.puz,sol:b.sol}:null):w;
-    if (!src) return REGION.render();
+    if (!src) return NAV.home();
     const pz={puz:[...src.puz].map(Number),sol:[...src.sol].map(Number)};
     const bt=BOUT.make({kind:"visit",id,vid:id},pz);
     const first=!(b&&b.first!=null);
@@ -121,8 +121,8 @@ var PLACE=(function(){
       '</div></div><div class="go"><button class="act main" data-start'+(bt?'':' disabled')+'>겨룬다</button></div>',el=>{
       portrait(el.querySelector("canvas.l"),look(),{full:1,bg0:"#1a1b20",bg1:"#0e0f12",rim:"#8a857b",who:"me",pose:"face"});
       portrait(el.querySelector("canvas.r"),v.look,{full:1,flip:1,bg0:"#24191a",bg1:"#0e0f12",rim:"#6b5650",who:id,pose:"face"});
-      el.querySelector("[data-back]").onclick=REGION.render;
-      const lt=el.querySelector("[data-later]"); if (lt) lt.onclick=()=>{ st.set(VISIT.later(st.S,id)); REGION.render(); };
+      el.querySelector("[data-back]").onclick=NAV.home;
+      const lt=el.querySelector("[data-later]"); if (lt) lt.onclick=()=>{ st.set(VISIT.later(st.S,id)); NAV.home(); };
       if (bt) el.querySelector("[data-start]").onclick=()=>PLAY.bout(bt,{vid:id,rematch:o.rematch?1:0});
     });
   }
@@ -172,10 +172,8 @@ var PLACE=(function(){
         el.querySelector("[data-par]").textContent=timeLine({mode:bt.mode,pace:bt.foe.pace},bt.plan); btn.disabled=false; btn.onclick=()=>PLAY.bout(bt,{school:k}); },30);
     });
   }
-  function soloPrep(){
-    const pz=PLAY.pickPuzzle(2), par=RULES.parOf(pz.puz,2);
-    PLAY.start({mode:"solo",foe:null,puz:pz.puz,sol:pz.sol,par,plan:null,opt:{}});
-  }
+  // v54: 혼자 풀기는 수련의 자유 스도쿠와 같은 것이다(중복 정리). 난이도를 골라 상대 없이 푼다
+  function soloPrep(){ NAV.cur="su"; FREE.menu(); }
   /* 시간 문구 하나로 통일 (준비·실전·결과 모두 plan.end 를 쓴다).
      기준 시간 = 이 판의 채점 기준(par), 상대 기록·제한 = par × pace */
   function timeLine(f,pl){
