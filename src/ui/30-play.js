@@ -36,20 +36,22 @@ var PLAY=(function(){
   const ev=(a,i,d,x)=>{ const e=Object.assign({t:Math.round(sec()*1000)/1000,a},i!=null?{i}:{},d!=null?{d}:{},x||{}); P.log.push(e); return e; };
   function render(){
     const f=opp();
-    const html='<div class="top"><button class="x" data-x>그만</button><div class="md">'+(f?f.n+" · ":"")+MODEN[P.mode]+'</div><div class="clk" data-clk>00:00</div></div>'+
+    const html='<div class="top"><button class="x" data-x>그만</button><div class="md">'+(f?f.n+" · ":"")+MODEN[P.mode]+'</div><div class="clk" data-clk>00:00</div>'+(LEG.opts.office?'<button class="x" data-boss>업무</button>':'')+'</div>'+
       '<div class="bd">'+(f?'<div class="duel" data-duel><canvas class="av me"></canvas><div class="hb hud" data-hud></div><canvas class="av him"></canvas></div>':'<div class="hud" data-hud></div>')+'<div id="board"></div></div>'+
       '<div class="side">'+(f?'<div class="duel pc" data-duel2><canvas class="av me"></canvas><div class="hb hud" data-hud2></div><canvas class="av him"></canvas></div>':'<div class="hud pc" data-hud2></div>')+'<div class="keys" data-keys>'+[1,2,3,4,5,6,7,8,9].map(d=>'<button data-d="'+d+'">'+d+'</button>').join("")+'</div>'+
       '<div class="tools"><button data-t="memo">메모</button><button data-t="erase">지우기</button><button data-t="undo">되돌리기</button></div></div><div class="foot"></div>';
     show("play",html,el=>{
       const b=el.querySelector("#board"); cells=[];
-      for (let i=0;i<81;i++){ const c=document.createElement("div"); c.dataset.i=i; c.onpointerdown=e=>{ e.preventDefault(); P.sel=i; draw(); }; b.appendChild(c); cells.push(c); }
+      for (let i=0;i<81;i++){ const c=document.createElement("div"); c.dataset.i=i; c.onpointerdown=e=>{ e.preventDefault(); if (LEG.opts.dfirst&&P.fd&&!P.puz[i]&&P.g[i]!==P.fd){ P.sel=i; press(P.fd); P.sel=-1; draw(); return; } P.sel=i; draw(); }; b.appendChild(c); cells.push(c); }
       el.querySelectorAll("[data-d]").forEach(k=>k.onclick=()=>press(+k.dataset.d));
       el.querySelector('[data-t="memo"]').onclick=toggleMemo;
       el.querySelector('[data-t="erase"]').onclick=erase;
       el.querySelector('[data-t="undo"]').onclick=undo;
       el.querySelector("[data-x]").onclick=quit;
+      const bb=el.querySelector("[data-boss]"); if (bb) bb.onclick=()=>OFFICE.toggle();
       const kd=e=>{ if (!P||P.over||document.getElementById("veil").hidden===false) return;
-        if (/^[1-9]$/.test(e.key)) press(+e.key); else if (e.key==="Backspace"||e.key==="Delete"||e.key==="0") erase();
+        const dg=/^(Digit|Numpad)([1-9])$/.exec(e.code||""), dk=dg?+dg[2]:/^[1-9]$/.test(e.key)?+e.key:0;   // 한글 입력 상태에서도 숫자 인식 (v41 과 같음)
+        if (dk) press(dk); else if (e.key==="Backspace"||e.key==="Delete"||e.key==="0") erase();
         else if (e.key==="n"||e.key===" "){ toggleMemo(); e.preventDefault(); } else if (e.key==="z"&&(e.ctrlKey||e.metaKey)) undo();
         else if (e.key.startsWith("Arrow")){ const s=P.sel<0?40:P.sel, r=ROW(s), c=COL(s); const m={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[e.key]; P.sel=((r+m[0]+9)%9)*9+(c+m[1]+9)%9; draw(); e.preventDefault(); } };
       addEventListener("keydown",kd);
@@ -97,6 +99,7 @@ var PLAY=(function(){
     const cnt=Array(10).fill(0); P.g.forEach(v=>cnt[v]++);
     document.querySelectorAll("[data-d]").forEach(b=>b.classList.toggle("dn",cnt[+b.dataset.d]>=9));
     const kk=document.querySelector("[data-keys]"); kk&&kk.classList.toggle("memo",P.memo);
+    document.querySelectorAll("[data-d]").forEach(b=>b.classList.toggle("on",!!P.fd&&P.fd===+b.dataset.d&&P.sel<0));
     const mb=document.querySelector('[data-t="memo"]'); mb&&mb.classList.toggle("on",P.memo);
     if (cond().length && typeof COND!=="undefined"){
       mb&&mb.classList.toggle("off",cond().some(c=>c.k==="noMemo"));
@@ -105,11 +108,11 @@ var PLAY=(function(){
   }
   function snapCell(i){ P.hist.push({i,v:P.g[i],n:P.notes[i]}); if (P.hist.length>200) P.hist.shift(); }
   function press(d){
-    if (!P||P.over) return; const i=P.sel; if (i<0||P.puz[i]) return;
+    if (!P||P.over) return; const i=P.sel; if (i<0||P.puz[i]){ if (LEG.opts.dfirst){ P.fd=P.fd===d?0:d; draw(); } return; }
     if (P.memo){ if (P.g[i]) return; if (blocked("memo")) return; snapCell(i); P.notes[i]^=1<<d; ev("n",i,d); draw(); save(); return; }
     if (P.g[i]===d) return;
     if (blocked("place",i,d)) return;
-    snapCell(i); P.g[i]=d; P.notes[i]=0; ev("p",i,d); after();
+    snapCell(i); P.g[i]=d; P.notes[i]=0; ev("p",i,d); SFX.write(); after();
   }
   function erase(){
     if (!P||P.over) return; const i=P.sel; if (i<0||P.puz[i]) return;
@@ -206,7 +209,7 @@ var PLAY=(function(){
     if (el2 && el2.innerHTML!==h) el2.innerHTML=h;
   }
   function quit(force){
-    const go=()=>{ P.over=true; STORE.clearGame(); P=null; REGION.render(); };
+    const go=()=>{ P.over=true; STORE.clearGame(); P=null; NAV.home(); };
     if (force===true) return go();
     pause();
     veil('<h2>판을 접을까</h2><p>지금 그만두면 이 판은 기록에 남지 않고 내공도 오르지 않는다.</p>',[{t:"계속 푼다",main:1,f:()=>begin()},{t:"그만둔다",f:go}]);
@@ -235,8 +238,12 @@ var PLAY=(function(){
     // 판 저장 (그림자 대결은 저장하지 않는다). 실패해도 진행·보상은 그대로
     if (kind!=="ghost" && typeof REPLAYS!=="undefined"){ try{ const w=REPLAYS.add(REPLAYS.entry(P,{sec:Math.round(t*10)/10,score:sc.total,win:v.win})); g.saved=w.kept; if (!w.kept) toast("저장 공간이 모자라 이번 판의 입력 기록은 남기지 못했다"); }catch(e){ g.saved=false; } }
     const res=GROW.game(st.S,g); const before=st.S; st.set(res.S);
+    // v54: 공식 비무는 풀이 기록·레이팅(숫자 노트 기록)에도 남기고, 모든 비무는 결과에서 코치 분석으로 이어진다
+    g.coachSrc={puz:P.puz,sol:P.sol,log:P.log,sec:t,sc,rev:P.rev||0,level:2};
+    const gl=res.S.games[res.S.games.length-1];
+    if (gl&&gl.official){ try{ const R=COACH.fromDuel(g.coachSrc); g.rec=LEG.record({level:2,sec:Math.round(t),mis:R.mis,rev:P.rev||0,hints:0,used:{},sc,puz:R.puz,sol:R.sol,log:R.log,src:"duel",who:(opp()||{}).n||""}); }catch(e){ g.rec=null; } }
     if (kind!=="solo") emit("decided",{win:!!v.win,perfect:!!v.perfect,cause:v.cause||null,key:MA&&MA.key?MA.key.k:null,first:res.ev.some(e=>e.k==="firstWin"||e.k==="visitFirst")});
     RESULT.show(Object.assign({P,before,ev:res.ev},g));
   }
-  return {quit,start,bout,resume,pickPuzzle,sec,get P(){return P;},set forced(x){forced=x;},press,erase,undo,select(i){P.sel=i;},draw};
+  return {pause,cont:begin,quit,start,bout,resume,pickPuzzle,sec,get P(){return P;},set forced(x){forced=x;},press,erase,undo,select(i){P.sel=i;},draw};
 })();
