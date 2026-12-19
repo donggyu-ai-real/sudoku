@@ -3,7 +3,7 @@ import os,glob
 here=os.path.dirname(os.path.abspath(__file__))
 rd=lambda p: open(os.path.join(here,p),encoding='utf-8').read()
 JS=['src/engine/core.js','src/engine/rules.js','src/duel/rival.js','src/duel/verdict.js','src/duel/cond.js','src/duel/bout.js','src/duel/ghost.js','src/duel/match.js','src/duel/review.js',
-    'src/world/data.js','src/world/visitors.js','src/world/train.js','src/world/growth.js','src/world/wardrobe.js','src/save/store.js','src/save/replays.js','src/draw/ink.js','src/art/manifest.js','src/art/art.js']+sorted(glob.glob(os.path.join(here,'src/ui/*.js')))
+    'src/legacy/v41data.js','src/world/data.js','src/world/visitors.js','src/world/train.js','src/world/growth.js','src/world/wardrobe.js','src/save/store.js','src/save/replays.js','src/save/legacy.js','src/free/coach.js','src/draw/ink.js','src/art/manifest.js','src/art/art.js']+sorted(glob.glob(os.path.join(here,'src/ui/*.js')))
 js='\n'.join(rd(os.path.relpath(f,here)) for f in JS).replace('if (typeof module!=="undefined") module.exports=SV;','')
 # v52-c: 오늘의 방문객 퍼즐 묶음을 번들에 넣는다 (웹판·독립 HTML 모두 네트워크 없이)
 import json as _j
@@ -32,5 +32,8 @@ A=os.path.join(here,'assets'); files=[]
 for root,_,fs in os.walk(A):
     for f in fs:
         if f.lower().endswith(('.png','.webp','.jpg','.jpeg','.svg')): files.append(os.path.relpath(os.path.join(root,f),A).replace(os.sep,'/'))
-json.dump({"files":sorted(files)},open(os.path.join(A,'index.json'),'w'),ensure_ascii=False)
+# v54: 파일마다 내용 해시를 붙인다. ART 가 ?v=해시 로 받아서, 같은 이름의 그림을 바꿔도 휴대폰 캐시가 새 그림을 받는다
+import hashlib
+ver={f:hashlib.sha256(open(os.path.join(A,f),'rb').read()).hexdigest()[:10] for f in files}
+json.dump({"files":sorted(files),"v":ver},open(os.path.join(A,'index.json'),'w'),ensure_ascii=False)
 print('assets/index.json',len(files),'files')
