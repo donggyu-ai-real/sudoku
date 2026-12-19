@@ -747,6 +747,7 @@ html:has(> body[data-scr=res]){scroll-padding-bottom:96px}
 .boss .bb .zm u{display:inline-block;width:90px;height:2px;background:#999;position:relative}
 .boss .bb .zm u b{position:absolute;left:44px;top:-4px;width:3px;height:10px;background:#555}
 @media (max-width:900px){ .boss .bt .bsr,.boss .rg:nth-child(n+5),.boss .bb .acc,.boss .bb .vw{display:none} }
+@media (max-width:600px){ .boss .bm{overflow-x:auto;scrollbar-width:none} .boss .bm::-webkit-scrollbar{display:none} .boss .bm span,.boss .bb>*{flex:none;white-space:nowrap} .boss .bb{overflow:hidden} }
 
 
 /* ===== v54: 하단 메뉴 · 설정 단추 ===== */
@@ -926,7 +927,7 @@ body.tabbed .reg .side{padding-bottom:8px}
 .learn .core{padding-left:12px;border-left:2px solid var(--gold);color:var(--soft);font-size:14px}
 .learn p{line-height:1.7}
 .lq{width:min(100vw - 20px,470px);margin:8px auto;font-size:14.5px;line-height:1.6}
-.lbd,.db{width:min(100vw - 20px,470px);margin:0 auto}
+.lbd,.db,#board.lbd,#board.db{width:min(100vw - 20px,470px);margin:0 auto}
 .lbd .c,.db .c{font-size:min(6.2vw,28px)}
 .lbd .nt{position:absolute;inset:2px;display:grid;grid-template-columns:repeat(3,1fr);font:500 min(2.5vw,11px)/1 var(--sans);color:#6f6a62}
 .lbd .nt span{display:grid;place-items:center}
