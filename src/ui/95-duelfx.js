@@ -8,7 +8,7 @@ var DUELFX=(function(){
   "use strict";
   const app=document.getElementById("app"); if (!app || app.dataset.duelfx) return null;
   app.dataset.duelfx="1";
-  const calm=matchMedia("(prefers-reduced-motion: reduce)"), still=()=>calm.matches;
+  const calm=matchMedia("(prefers-reduced-motion: reduce)"), still=()=>calm.matches||!!(window.LEG&&(LEG.opts.fxlite||LEG.opts.office));  // v54: 설정의 움직임 줄이기·회사 모드도 같다
   const MOODY=["oneArm","blackHat","ferry","master"]; // 표정 원화가 있는 상대 (손님은 기본 초상만)
   const HOLD=600;      // 같은 상태가 이만큼 이어져야 표정을 바꾼다 (엎치락뒤치락에 얼굴이 깜빡이지 않게)
   const GAP=2600;      // 선 효과 최소 간격 (기존 flash 알림 길이와 같음)
