@@ -25,7 +25,7 @@ var TRAINUI=(function(){
     show("init",'<div class="ibg"><img data-schoolart="'+k+'" alt=""></div><div class="ov"><span class="vseal">'+s.n+'</span><p class="ik">첫 칭호</p><h1>'+s.n+' '+s.titles[1]+'</h1><p class="il">'+s.line+'</p><p class="id">'+s.first+'</p><button class="act main" data-go>첫 수련 시작</button><button class="lnk" data-later>나중에</button></div>',el=>{
       artOf(el); requestAnimationFrame(()=>el.classList.add("on"));
       el.querySelector("[data-go]").onclick=()=>session();
-      el.querySelector("[data-later]").onclick=REGION.render;
+      el.querySelector("[data-later]").onclick=NAV.home;
     });
   }
   function open(){
@@ -33,7 +33,7 @@ var TRAINUI=(function(){
     if (!S.school){
       show("tr",'<div class="pad"><button class="back" data-back>나루터 객잔</button><h1>세 갈래 길</h1><p class="sm">무엇을 먼저 기를지 고른다. 어느 길도 판을 쉽게 만들어 주지는 않는다.</p><div class="sch3">'+
         Object.keys(WORLD.SCHOOLS).map(card).join("")+'</div></div>',el=>{
-        el.querySelector("[data-back]").onclick=REGION.render; artOf(el);
+        el.querySelector("[data-back]").onclick=NAV.home; artOf(el);
         el.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>detail(b.dataset.s,true));
       });
       return;
@@ -47,12 +47,13 @@ var TRAINUI=(function(){
     show("tr",'<div class="pad"><button class="back" data-back>나루터 객잔</button></div><div class="shead"><img data-schoolart="'+S.school+'" alt=""><div><span class="stag">'+s.tag+'</span><h1>'+s.n+' '+my.dan+'단</h1><p>'+s.titles[my.dan]+'</p></div></div><div class="pad">'+prog+
       '<button class="act main" data-go>'+s.train.n+'</button><p class="sm">'+s.train.rule+'</p>'+
       (s.goal.exam?'<button class="act" data-exam>'+s.goal.exam.n+'</button><p class="sm">'+s.goal.exam.rule+'</p>':'')+
-      '<button class="act" data-zone>구역 선점 연습</button>'+examBlock()+reviewList()+
+      '<button class="act" data-zone>구역 선점 연습</button>'+examBlock()+'<h3 class="rvh">더 닦을 것</h3><button class="act" data-drill>60초 드릴 · 박스·줄·칸 숫자</button><button class="act" data-learn>사부의 가르침 · 초식과 기법</button><button class="act" data-weak>약점 복습 · 복기 비무</button>'+
       '<details class="more"><summary>다른 길</summary><div class="sch3">'+Object.keys(WORLD.SCHOOLS).filter(k=>k!==S.school).map(card).join("")+'</div></details></div>',el=>{
-      el.querySelector("[data-back]").onclick=REGION.render; artOf(el);
+      el.querySelector("[data-back]").onclick=NAV.home; artOf(el);
       el.querySelector("[data-go]").onclick=()=>session();
       const ex=el.querySelector("[data-exam]"); if (ex) ex.onclick=()=>session(true);
       el.querySelector("[data-zone]").onclick=()=>session({zone:true});
+      el.querySelector("[data-drill]").onclick=()=>DRILL.open(); el.querySelector("[data-learn]").onclick=()=>LEARN.list(); el.querySelector("[data-weak]").onclick=()=>WEAK.open();
       el.querySelectorAll("[data-mexam]").forEach(b=>b.onclick=()=>PLACE.exam(b.dataset.mexam));
       SEAL.load(el);
       el.querySelectorAll("[data-rv]").forEach(b=>b.onclick=()=>review((st.S.reviews||[]).find(x=>x.id===b.dataset.rv)));
@@ -160,7 +161,7 @@ var TRAINUI=(function(){
       st.set(GROW.reviewDone(st.S,R.rv.id,{ok:true,sec:t,peek:!!R.peek}));
       const rs=R.rv.rsec, cmp=R.peek?"풀이 근거를 보고 찾았다.":rs?(t<=rs?"가상 기록보다 "+Math.max(0,Math.round(rs-t))+"초 빨랐다.":"가상 기록보다 "+Math.round(t-rs)+"초 늦었다."):"";
       const more=(st.S.reviews||[]).filter(x=>!x.cleared&&x.id!==R.rv.id);
-      veil('<h2>'+fmt(t)+'에 찾았다</h2><p>'+cmp+'</p><p><small>'+why+'</small></p><p><small>복기는 공식 기록·내공과 따로다.</small></p>',[more.length?{t:"다른 국면",main:1,f:()=>review(more[0])}:{t:"사부에게",main:1,f:menu},{t:"나루터 객잔으로",f:REGION.render}]);
+      veil('<h2>'+fmt(t)+'에 찾았다</h2><p>'+cmp+'</p><p><small>'+why+'</small></p><p><small>복기는 공식 기록·내공과 따로다.</small></p>',[more.length?{t:"다른 국면",main:1,f:()=>review(more[0])}:{t:"사부에게",main:1,f:menu},{t:"나루터 객잔으로",f:NAV.home}]);
       return;
     }
     R.miss++; toast("아직 확정할 근거가 없는 수다."); rdraw();
