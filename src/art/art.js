@@ -9,19 +9,19 @@ var ART=(function(){
   const off=/[?&]art=0\b/.test(location.search);
   // The old wear overlays are retired. Use one painted outfit per character.
   const wearOn=false;
-  let idx=null, idxP=null;
+  let idx=null, idxP=null, ver={};
   const fill=(t,o)=>t.replace(/\{(\w+)\}/g,(m,k)=>o[k]);
   function index(){
     if (idxP) return idxP;
     if (off) return idxP=Promise.resolve(new Set());
-    idxP=fetch(M.base+"index.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(j=>{ idx=j&&Array.isArray(j.files)?new Set(j.files):null; return idx; }).catch(()=>null);
+    idxP=fetch(M.base+"index.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(j=>{ idx=j&&Array.isArray(j.files)?new Set(j.files):null; ver=(j&&j.v)||{}; return idx; }).catch(()=>null);
     return idxP;
   }
   function img(rel){
     if (cache.has(rel)) return cache.get(rel);
     const p=index().then(ix=>{
       if (off || (ix && !ix.has(rel))) return null;
-      return new Promise(res=>{ const im=new Image(); im.decoding="async"; im.onload=()=>res(im.naturalWidth?im:null); im.onerror=()=>res(null); im.src=M.base+rel; });
+      return new Promise(res=>{ const im=new Image(); im.decoding="async"; im.onload=()=>res(im.naturalWidth?im:null); im.onerror=()=>res(null); im.src=M.base+rel+(ver[rel]?"?v="+ver[rel]:""); });
     });
     cache.set(rel,p); return p;
   }

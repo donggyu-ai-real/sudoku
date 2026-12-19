@@ -1,0 +1,53 @@
+# 운영 묶음만 공개한다: release.py 가 index.html 등을 release/ 에 모은다(검사 장치·tests·docs 제외)
+[build]
+  publish = "release"
+  command = "python3 release.py release"
+
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/config.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/manifest.webmanifest"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/assets/index.json"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+# 검사용 파일과 작업 문서는 공개하지 않는다
+[[redirects]]
+  from = "/qa.html"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/tests/*"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/tools/*"
+  to = "/404"
+  status = 404
+  force = true
