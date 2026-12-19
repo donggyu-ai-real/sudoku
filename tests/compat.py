@@ -38,7 +38,9 @@ try:
     p.evaluate("localStorage.setItem('sdk3-naru',JSON.stringify(Object.assign(JSON.parse(localStorage.getItem('sdk3-naru')),{outfit:'rank6'})))"); p.reload(); p.wait_for_timeout(1200)
     T('저장본을 고쳐 얻지 않은 차림을 넣어도 표시 안 됨',p.evaluate("ROBES.current(UI.st.S)")!='rank6')
     # 행장에서 실제로 갈아입기
-    p.locator('[data-b="gear"]').click(); p.wait_for_timeout(800)
+    if p.locator('#tabs [data-tab="hang"]').count(): p.locator('#tabs [data-tab="hang"]').click(); p.wait_for_timeout(300); p.locator('[data-r="gear"]').click()   # v54 메뉴
+    else: p.locator('[data-b="gear"]').click()
+    p.wait_for_timeout(800)
     p.locator('.fits [data-id="r_red"]').click(); p.wait_for_timeout(300)
     T('행장: 잠긴 차림은 입지 않고 얻는 곳만 보여 줌',p.evaluate('ROBES.current(UI.st.S)')!='r_red' and '나루의 주인' in p.inner_text('[data-sub]'))
     p.locator('.fits [data-id="s_long"]').click(); p.wait_for_timeout(500)

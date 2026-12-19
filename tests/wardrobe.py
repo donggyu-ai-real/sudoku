@@ -12,7 +12,7 @@ with sync_playwright() as pw:
   p.evaluate("""()=>{const s=JSON.parse(localStorage['sdk3-naru-preview54']);s.inv.push('s_long','b_knot');s.eq.sword='s_long';s.ng=30;delete s.outfit;localStorage['sdk3-naru-preview54']=JSON.stringify(s)}""")
   p.reload()
   p.wait_for_selector('.who-me[data-skin-id=s_long] img')
-  p.locator('[data-b=gear]').click()
+  p.click('#tabs [data-tab=hang]');p.click('[data-r=gear]')
   assert p.locator('.fits [data-id]:not(.lk)').count()==3
   p.click('[data-id=r_red]');assert 'r_red'!=p.evaluate("JSON.parse(localStorage['sdk3-naru-preview54']).outfit")
   assert '나루의 주인' in p.inner_text('[data-sub]') and not p.locator('.fig .pv').is_hidden()
@@ -20,9 +20,9 @@ with sync_playwright() as pw:
   p.reload()
   p.wait_for_selector('.who-me[data-skin-id=rank2] img')
   assert p.locator('.scene .badge').inner_text()=='흰 매듭'
-  assert p.evaluate("Object.keys(localStorage).every(k=>k.startsWith('sdk3-naru-preview54'))")
+  assert p.evaluate("Object.keys(localStorage).every(k=>k.startsWith('sdk3-naru-preview54')||k.startsWith('sdk2-'))")  # v54: 풀이 기록 저장소(sdk2-)
   p.evaluate("""()=>{const s=JSON.parse(localStorage['sdk3-naru-preview54']);s.ng=300;s.inv=Object.keys(WORLD.ITEMS);localStorage['sdk3-naru-preview54']=JSON.stringify(s)}""")
-  p.reload();p.click('[data-b=gear]')
+  p.reload();p.click('#tabs [data-tab=hang]');p.click('[data-r=gear]')
   assert p.locator('.fits [data-id]:not(.lk)').count()==13
   for k in p.locator('.fits [data-id]:not(.lk)').evaluate_all('(ns)=>ns.map(x=>x.dataset.id)'):
    p.locator('[data-id='+k+']').evaluate('n=>n.click()')

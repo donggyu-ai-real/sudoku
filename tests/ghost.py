@@ -22,7 +22,7 @@ with sync_playwright() as pw:
         e("document.querySelector('#moment')&&document.querySelector('#moment').click()"); p.wait_for_timeout(200)
         n0=e(f"JSON.parse(localStorage.getItem('{K}-replays')||'[]').length")
         T(f'{w} 끝낸 판이 입력 기록과 함께 저장',n0==1)
-        e("MISC.records()"); p.wait_for_timeout(400)
+        e("STATS.past()"); p.wait_for_timeout(400)
         T(f'{w} 기록 화면: 그때의 나와 다시 겨루기',p.locator('[data-ghost]').count()==1)
         p.locator('[data-ghost]').click(); p.wait_for_selector('[data-start]')
         T(f'{w} 준비: 그때 막혔던 순간','칸째에서' in p.inner_text('.key3') and '멈췄다' in p.inner_text('.key3'))

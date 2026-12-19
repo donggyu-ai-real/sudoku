@@ -65,7 +65,7 @@ with sync_playwright() as pw:
         # 나중에
         p.locator('[data-later]').click(); p.wait_for_timeout(600)
         T(f'{w} 나중에: 대기에서 빠지고 다음 순서',e("UI.st.S.visit.wait.some(x=>x.id==='v_monk')")==False and e("UI.st.S.visit.next[0]")=='v_monk')
-        T(f'{w} 방문록 버튼',p.locator('[data-b="book"]').count()==1)
+        T(f'{w} 방문록: 행장 탭에서',(p.locator('#tabs [data-tab="hang"]').click(),p.wait_for_timeout(300),p.locator('[data-r="book"]').count()==1)[-1])
         T(f'{w} 가로 넘침 없음',e('document.documentElement.scrollWidth')<=w+1)
         T(f'{w} 페이지 오류 없음',not err,err[:2])
         p.close()
