@@ -10,6 +10,7 @@ var MOMENT=(function(){
     return null;
   }
   function show(m){
+    if (window.LEG&&LEG.opts.office) return;   // 회사 모드에서는 연출 화면을 띄우지 않는다
     const old=document.getElementById("moment"); if (old) old.remove();
     const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
     let title, sub, line;

@@ -118,7 +118,7 @@ var RESULT=(function(){
       if (n.k==="again" && R.kind==="visit") return PLACE.visit(R.vid,{rematch:R.rematch});
       if (n.k==="again" && R.kind==="deep") return PLACE.prep(f,R.tier);
       if (n.k==="again") return f?PLACE.prep(f,0):PLACE.open("hall");
-      return REGION.render();
+      return NAV.home();
     };
   }
   const attr=n=>n.k==="rec"?" data-rec":n.k==="book"?" data-book":n.k==="deep"?" data-deep":n.k==="again"?" data-again":n.k==="cross"?" data-conq":n.k==="home"?" data-home2":n.k==="review"?" data-review":"";
@@ -131,7 +131,7 @@ var RESULT=(function(){
     const tag=R.kind==="exam"?(w?"사범 시험 통과":"불합격"):(R.kind==="deep"?"심화 "+R.tier+"단 ":"")+(f?(w?(boss?"정복":v.perfect?"완승":"승리"):"패배"):"완주");
     const detail='<details class="more"><summary>점수 '+sc.total+' '+sc.grade+' · '+off+(f?' · 상대와 비교':'')+'</summary>'+say+(W.x||"")+
       '<div class="score"><div class="parts"><span>시간 <b>'+sc.time+'</b>/40</span><span>정확도 <b>'+sc.acc+'</b>/30</span><span>혼자 힘 <b>'+sc.ind+'</b>/30</span></div>'+
-      '<small>'+(R.P.rev?"제출 때 찾아낸 오답 "+R.P.rev+"개 −"+R.P.rev*8+". ":"")+(R.slips&&R.P.rev<R.slips?"스스로 고친 숫자 "+(R.slips-R.P.rev)+"개는 감점 없음.":"")+'</small></div>'+(R.kind==="foe"&&R.foe?PLACE.story(R.foe):"")+'</details>';
+      '<small>'+(R.P.rev?"제출 때 찾아낸 오답 "+R.P.rev+"개 −"+R.P.rev*8+". ":"")+(R.slips&&R.P.rev<R.slips?"스스로 고친 숫자 "+(R.slips-R.P.rev)+"개는 감점 없음.":"")+'</small></div>'+(R.coachSrc?'<button class="lnk" data-coach>코치 분석 · 이번 판 풀이 과정</button>':'')+(R.kind==="foe"&&R.foe?PLACE.story(R.foe):"")+'</details>';
     show("res",'<div class="rtop pad"><button class="back" data-home>나루터 객잔</button></div><div class="wrap2"><div><div class="vs '+(f?(w?"win":"lose"):"solo")+'"><canvas class="l"></canvas>'+(f?'<canvas class="r"></canvas>':'')+'<div class="st">'+(f?(w?seal(boss?"정복":v.perfect?"완승":"격파","big"):seal("패","big dim")):seal(sc.grade,"big"))+'</div></div></div>'+
       '<div class="pad"><div class="verdict '+(f?(w?"win":"lose"):"solo")+'"><span class="vtag">'+tag+'</span><span class="vsc">'+sc.total+' '+sc.grade+'</span></div><h1>'+esc(W.h)+'</h1><p class="why">'+W.p+'</p>'+keyEv(R)+pmiss(R,w)+
       (R.kind==="ghost"?ghostCmp(R):'')+(R.ev.some(e=>e.k==="examAll")?'<blockquote class="vstory">'+esc(WORLD.EXAM_TALK.final)+'</blockquote>':'')+
@@ -143,7 +143,7 @@ var RESULT=(function(){
       if (f&&f.ghost) el.querySelector("canvas.r").classList.add("ghost");
       if (f) portrait(el.querySelector("canvas.r"),f.ghost?look():f.look,{full:1,flip:1,stage:2,bg0:w?"#1a1416":"#2a1a1b",bg1:"#0e0f12",rim:w?"#4e4643":"#9a5d52",who:f.ghost?"me":(f.id||R.foe),pose:w?"lose":"win"});
       setTimeout(()=>vs.classList.add("on"),350);
-      el.querySelector("[data-home]").onclick=REGION.render;
+      el.querySelector("[data-home]").onclick=NAV.home;
       el.querySelector("[data-n1]").onclick=act(el,nx.main,R);
       el.querySelector("[data-n2]").onclick=act(el,nx.sub,R);
       // 모바일에서 아래 고정 버튼 줄이 펼친 점수표를 가리지 않게: 펼치면 버튼 줄 위까지 스크롤 (scroll-padding-bottom 은 CSS)
@@ -158,8 +158,21 @@ var RESULT=(function(){
         portrait(el.querySelector("canvas.l"),look(),{full:1,who:"me",pose:"win"});
         UI.toast((skin?skin.name:WORLD.ITEMS[id].n)+" · 착용 중");
       });
-      if (window.MOMENT) MOMENT.after(R,el);
+      const cb=el.querySelector("[data-coach]"); if (cb) cb.onclick=()=>{ const back=()=>show_(Object.assign({},R,{again:1})); const rep=R.rec&&LEG.repById(R.rec.rid); if (rep) REPORT.open(rep,{back,label:"결과"}); else REPORT.fromDuel(R.coachSrc,back); };
+      if (R.rec&&R.rec.rt) { const p=el.querySelector(".why"); if (p) p.insertAdjacentHTML("afterend",'<p class="ratel">레이팅 '+(R.rec.rt.before==null?R.rec.rt.after+' · 첫 측정':R.rec.rt.before+' → '+R.rec.rt.after)+'</p>'); }
+      if (window.MOMENT && !R.again && !LEG.opts.office) MOMENT.after(R,el);
     });
   }
-  return {show:show_};
+  // v54: 자유 스도쿠 결과도 같은 보상 줄·차림 입기 버튼을 쓴다
+  function bind(el,R){
+    ROBES.load(el); SEAL.load(el);
+    el.querySelectorAll("[data-wear]").forEach(b=>b.onclick=()=>{
+      const id=b.dataset.wear, skin=ROBES.find(id);
+      st.set(skin?ROBES.wear(st.S,id):GROW.equip(st.S,id));
+      el.querySelectorAll("[data-wear]").forEach(t=>{ const o=ROBES.find(t.dataset.wear); t.disabled=t.dataset.wear===(o?ROBES.current(st.S):st.S.eq.belt); t.textContent=t.disabled?"착용 중":o?"지금 입기":"명패에 달기"; });
+      UI.toast((skin?skin.name:WORLD.ITEMS[id].n)+" · 착용 중");
+    });
+    if (window.MOMENT && !LEG.opts.office) MOMENT.after(R,el);
+  }
+  return {show:show_,gains:gainsHtml,bind};
 })();
