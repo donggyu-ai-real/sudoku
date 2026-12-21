@@ -234,6 +234,12 @@ var PLAY=(function(){
     // v52.1 경기 분석: 실제 기록과 상대 시간표로 계산한 사건(결과 화면·다음 비무의 '지난번' 표시에 쓴다)
     let MA=null; if (P.plan && typeof MATCH!=="undefined"){ try{ MA=MATCH.analyze({mode:P.mode,puz:P.puz,sol:P.sol,log:P.log,plan:P.plan,v,opt:P.opt,sec:t}); }catch(e){ MA=null; } }
     const g={match:MA,m:MA?MATCH.brief(MA):null,kind,tier:P.tier|0,vid:P.vid||null,rid:P.rid||null,rematch:P.rematch|0,school:P.school||null,who:opp(),mode:P.mode,foe:P.foe,sc,v,sec:t,stalls:stalls(P.log),slips:r.slips.length,subs:r.subs.length,today:UI.today(),when:P.when};
+    // v54.1 기록 인정 기준(자유 스도쿠와 같음): 사람 손으로 보기 어려운 입력이면 공식 기록·레이팅·내공·저장 판에서 모두 뺀다
+    if (kind!=="ghost" && RULES.hollow(P.log.filter(e=>e.a==="p").map(e=>e.t*1000),t,P.par)){
+      g.void=1; g.review=null; g.coachSrc={puz:P.puz,sol:P.sol,log:P.log,sec:t,sc,rev:P.rev||0,level:2};
+      if (kind!=="solo") emit("decided",{win:!!v.win,perfect:!!v.perfect,cause:v.cause||null,key:null,first:false});
+      return RESULT.show(Object.assign({P,before:st.S,ev:[]},g));
+    }
     g.review=kind==="ghost"?null:reviewOf();
     // 판 저장 (그림자 대결은 저장하지 않는다). 실패해도 진행·보상은 그대로
     if (kind!=="ghost" && typeof REPLAYS!=="undefined"){ try{ const w=REPLAYS.add(REPLAYS.entry(P,{sec:Math.round(t*10)/10,score:sc.total,win:v.win})); g.saved=w.kept; if (!w.kept) toast("저장 공간이 모자라 이번 판의 입력 기록은 남기지 못했다"); }catch(e){ g.saved=false; } }

@@ -244,11 +244,7 @@ var FREE=(function(){
 
   /* ---- 점수 · 끝 ---- */
   const scoreNow=()=>RULES.score({sec:sec(),par:parOf(),rev:F.rev,mis:F.mis,casual:prac(),hints:F.hints,used:F.used});
-  function hollow(){
-    const ms=F.log.filter(e=>(e.a==="place"||e.a==="enter"||e.a==="wrong")&&e.ms).map(e=>e.ms); if (ms.length<15) return false;
-    let fast=0; for (let k=1;k<ms.length;k++) if (ms[k]-ms[k-1]<600) fast++;
-    return fast/(ms.length-1)>=.8 && sec()<parOf()*.25;
-  }
+  const hollow=()=>RULES.hollow(F.log.filter(e=>(e.a==="place"||e.a==="enter"||e.a==="wrong")&&e.ms).map(e=>e.ms),sec(),parOf());
   function checkEnd(){
     if (!F||F.val.indexOf(0)>=0) return;
     const w=wrongCells();
@@ -300,7 +296,7 @@ var FREE=(function(){
     const pen=casual?(d.mis?"오답 "+d.mis+"번 −"+d.mis*8:"오답 없이 풀었다"):(d.rev?"앱이 찾아낸 오답 "+d.rev+"개 −"+d.rev*8+(d.mis>d.rev?" · 스스로 고친 오답 "+(d.mis-d.rev)+"개는 감점 없음":""):d.mis?"틀린 숫자 "+d.mis+"개를 스스로 찾아 고쳤다":"오답 없이 풀었다");
     show("fres",'<div class="pad"><div class="fhead"><span class="seal big g-'+sc.grade+'">'+sc.grade+'</span><div><p class="k">'+LEG.LVN[L]+' · '+head+'</p><h1>'+sc.total+'<small>점</small></h1>'+(casual||o.voided?'':'<p class="sm">+'+(sc.total*LEG.MULT[L]).toLocaleString()+' 포인트 (×'+LEG.MULT[L]+')</p>')+'</div></div>'+
       bar("시간",sc.time,40,fmt(d.ms/1000)+" · 기준 "+fmt(sc.par)+" (기준의 60% 안에 풀면 만점)")+bar("정확도",sc.acc,30,pen)+bar("혼자 힘으로",sc.ind,30,sc.cuts.length?esc(sc.cuts.join(" · ")):"도움 기능 없이 풀었다")+
-      (casual?'<p class="note">자유 연습이라 레이팅·풀이 기록·내공에 남기지 않았다.</p>':o.voided?'<p class="note">사람이 할 수 없을 만큼 빠르게 채운 판이라 기록·레이팅·내공에 남기지 않았다.</p>':rateLine(o.rec.rt,L)+(G.gifts?'<div class="rewards">'+G.gifts+'</div>':'')+G.lines)+
+      (casual?'<p class="note">자유 연습이라 레이팅·풀이 기록·내공에 남기지 않았다.</p>':o.voided?'<p class="note">사람이 할 수 없을 만큼 빠르게 채운 판이라 공식 기록·레이팅·내공에 남기지 않았다.</p>':rateLine(o.rec.rt,L)+(G.gifts?'<div class="rewards">'+G.gifts+'</div>':'')+G.lines)+
       '<p class="tip">'+tipFor(sc,d)+'</p></div>'+
       '<div class="btns"><button class="act main" data-again>같은 난이도 새 판</button>'+(L<5?'<button class="act" data-up>'+LEG.LVN[L+1]+' 도전</button>':'<button class="act" data-back>수련으로</button>')+'</div>'+
       '<div class="pad"><button class="lnk" data-rep>코치 분석 · 이번 판 풀이 과정</button>'+(L<5?' <button class="lnk" data-back>수련으로</button>':'')+'</div>',el=>{

@@ -73,5 +73,14 @@ var RULES=(function(){
   }
   // 점수 35(시간)를 받으려면 기준 시간의 몇 배 안에 끝내야 하나: 역산용
   const secForTime=(par,pts)=>par*(0.6+(40-pts+0.5)/35*1.4);
-  return {PAR,LVCFG,EFF,hEffort,parOf,genLevel,gradeOf,score,secForTime};
+  /* v54.1 기록 인정 기준 (자유 스도쿠·비무 공통): 사람 손으로 보기 어려운 입력은 공식 기록·레이팅·내공에서 뺀다.
+     ms: 숫자를 놓은 시각들(밀리초), sec: 걸린 시간, par: 기준 시간.
+     놓은 수가 15개 이상이고, 연달은 입력의 80% 이상이 0.6초 안이고, 전체가 기준 시간의 4분의 1도 안 걸렸을 때만 뺀다.
+     빠르게 잘 푸는 판(한 칸 1초 남짓, 기준 시간 절반)은 걸리지 않는다. */
+  function hollow(ms,sec,par){
+    if (!ms||ms.length<15||!par) return false;
+    let fast=0; for (let k=1;k<ms.length;k++) if (ms[k]-ms[k-1]<600) fast++;
+    return fast/(ms.length-1)>=.8 && sec<par*.25;
+  }
+  return {PAR,LVCFG,EFF,hEffort,parOf,genLevel,gradeOf,score,secForTime,hollow};
 })();
