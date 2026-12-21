@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e0f12">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" id="favicon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="숫자 노트">
+<script src="config.js"></script>
+<script src="vendor/supabase.js"></script>
+<title>강호록 · 나루터 객잔</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600;700;900&display=swap" rel="stylesheet">
+<style>
+/*@CSS*/
+</style>
+</head>
+<body>
+<div id="pcbg" aria-hidden="true"><canvas></canvas></div>
+<main id="app"></main>
+<div id="veil" hidden></div>
+<div id="toast" hidden></div>
+<script>
+/*@JS*/
+</script>
+<script>
+/* 서비스 워커: 새 버전이 받아지면 아래에 알림을 띄운다. 누르면 새로고침 */
+if ("serviceWorker" in navigator && (location.protocol==="https:"||/^(localhost|127\.0\.0\.1)$/.test(location.hostname))){
+  navigator.serviceWorker.register("sw.js").then(r=>{
+    const tell=()=>{ if (document.getElementById("swup")) return; const b=document.createElement("button"); b.id="swup"; b.textContent="새 버전이 있다 · 눌러서 새로고침"; b.onclick=()=>{ const w=r.waiting; if (w) w.postMessage("skip"); setTimeout(()=>location.reload(),300); }; document.body.appendChild(b); };
+    if (r.waiting && navigator.serviceWorker.controller) tell();
+    r.addEventListener("updatefound",()=>{ const w=r.installing; w&&w.addEventListener("statechange",()=>{ if (w.state==="installed"&&navigator.serviceWorker.controller) tell(); }); });
+    setInterval(()=>r.update().catch(()=>{}),30*60*1000);
+  }).catch(()=>{});
+}
+</script>
+</body>
+</html>
