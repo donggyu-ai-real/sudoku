@@ -32,8 +32,8 @@ with sync_playwright() as pw:
         T(f'{w} 재대결 도중 새로고침: 재대결 표시 유지',e("PLAY.P.rematch")==1)
         end=e("PLAY.P.plan.end"); e(f"__v50.fill({{total:{end*.5}}})"); p.wait_for_timeout(2600); clr()
         T(f'{w} 재대결 승리: 내공 0년·오늘 첫 판 소비 없음',e("UI.st.S.ng")==ng0 and e("UI.st.S.day")==day0,[e("UI.st.S.ng"),ng0])
-        T(f'{w} 재대결 결과: 문파 목표는 미달이 아니라 "세지 않음"으로 안내',p.locator('.sgoal').count()==0 or '세지 않는다' in p.inner_text('.sgoal'))
-        T(f'{w} 재대결 결과: 내공 없음 안내','내공은 없다' in p.inner_text('.glines') and '내공 없음' in p.inner_text('details.more summary'))
+        T(f'{w} 재대결 결과: 문파 목표는 미달이 아니라 "세지 않음"으로 안내',p.locator('.sgoal').count()==0 or '세지 않는다' in p.locator('.sgoal').text_content())
+        T(f'{w} 재대결 결과: 내공 없음 안내','내공은 없다' in p.locator('details.more').text_content() and '내공 없음' in p.inner_text('details.more summary'))
         # 진 손님 같은 판 두 번째: 화면 설명과 지급
         e("PLACE.visit('v_monk')"); p.wait_for_selector('[data-start]:not([disabled])')
         T(f'{w} 같은 대기 판 다시: 완주·점수 내공 없음 명시','같은 판이라' in p.inner_text('.key3'))

@@ -1,16 +1,36 @@
-/* v54 서비스 워커.
+/* v54.1 서비스 워커.
    - 화면(HTML)·설정·목록(JSON)은 네트워크 먼저: 새 버전과 새 원화 목록이 바로 반영된다. 끊기면 캐시로 연다.
    - 원화는 ?v=내용해시 주소로 받으므로 주소가 같으면 내용도 같다 → 캐시 먼저. 그림을 바꾸면 주소가 바뀐다.
    - 글꼴(CDN)은 캐시 먼저. Supabase 요청은 건드리지 않는다.
-   - 설치되면 바로 대기를 건너뛰고(skipWaiting) 이전 캐시(v41 numnote-* 포함)를 지운다. 화면은 "새 버전" 알림을 띄운다. */
-const VER = "naru-v54-1";
-const CORE = ["./", "index.html", "config.js", "manifest.webmanifest", "vendor/supabase.js", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "assets/index.json"];
+   - 필수 파일(REQUIRED)은 하나라도 못 받으면 설치를 실패시킨다. 그러면 새 워커는 자리를 잡지 않고, 쓰던 판(v41 포함)과
+     그 캐시가 그대로 남아 오프라인에서도 열린다. 다음 방문 때 다시 설치를 시도한다.
+   - 선택 파일(OPTIONAL: 아이콘·로그인 라이브러리·설정)은 실패해도 설치는 계속한다. 쓰일 때 다시 받는다.
+   - 활성화할 때 새 캐시에 필수 파일이 모두 있는지 다시 확인한 뒤에만 이전 캐시(v41 numnote-* 포함)를 지운다. */
+const VER = "naru-v541-1";
+const REQUIRED = ["./", "index.html", "manifest.webmanifest", "assets/index.json"];
+const OPTIONAL = ["config.js", "vendor/supabase.js", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
+async function fetchOk(u) {
+  const r = await fetch(new Request(u, {cache: "reload"}));
+  if (!r || !r.ok) throw new Error("필수 파일을 받지 못했다: " + u + " (" + (r && r.status) + ")");
+  return r;
+}
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(VER).then(c => Promise.allSettled(CORE.map(u => c.add(new Request(u, {cache: "reload"}))))));
-  self.skipWaiting();
+  e.waitUntil((async () => {
+    // 필수 파일은 먼저 모두 받아 본 뒤 한꺼번에 넣는다: 일부만 들어간 캐시가 생기지 않게
+    const got = await Promise.all(REQUIRED.map(u => fetchOk(u).then(r => [u, r])));
+    const c = await caches.open(VER);
+    await Promise.all(got.map(([u, r]) => c.put(u, r)));
+    await Promise.allSettled(OPTIONAL.map(u => fetchOk(u).then(r => c.put(u, r))));
+    await self.skipWaiting();
+  })().catch(err => { caches.delete(VER); throw err; }));
 });
 self.addEventListener("activate", e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VER).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil((async () => {
+    const c = await caches.open(VER);
+    const ok = (await Promise.all(REQUIRED.map(u => c.match(u)))).every(Boolean);
+    if (ok) { const ks = await caches.keys(); await Promise.all(ks.filter(k => k !== VER).map(k => caches.delete(k))); }
+    await self.clients.claim();
+  })());
 });
 self.addEventListener("message", e => { if (e.data === "skip") self.skipWaiting(); });
 const put = (req, res) => { if (res && (res.ok || res.type === "opaque")) { const c = res.clone(); caches.open(VER).then(x => x.put(req, c)); } return res; };

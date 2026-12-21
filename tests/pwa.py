@@ -6,6 +6,8 @@ from playwright.sync_api import sync_playwright
 from pathlib import Path
 import subprocess,sys,time,shutil,tempfile,json,os
 ROOT=Path(__file__).resolve().parent.parent
+import re
+VER=re.search(r'const VER = "([^"]+)"',(ROOT/'sw.js').read_text()).group(1)
 V41=Path(sys.argv[1]) if len(sys.argv)>1 else None
 ok=bad=0
 def T(n,c,i=''):
@@ -29,24 +31,32 @@ try:
         if V41:
             p.goto(U); p.wait_for_timeout(2500)
             e("navigator.serviceWorker.register('sw.js')"); p.wait_for_timeout(1500)
-            e("localStorage.setItem('sdk2-rec',JSON.stringify({lv5:1,2:{n:3,best:400,sum:1500,top:88,clean:1,pts:900},hist:[{d:'12/1 10:00',l:2,t:500,m:0,h:0,s:88,g:'A',p:1056,ts:1764550000000}]}));localStorage.setItem('sdk2-mr',JSON.stringify({v:2,ng:180}));localStorage.setItem('sdk2-fresh31','1')")
+            e("localStorage.setItem('sdk2-rec',JSON.stringify({lv5:1,2:{n:3,best:400,sum:1500,top:88,clean:1,pts:900},hist:[{d:'12/1 10:00',l:2,t:500,m:0,h:0,s:88,g:'A',p:1056,ts:1764550000000}]}));localStorage.setItem('sdk2-mr',JSON.stringify({v:2,ng:180}));localStorage.setItem('sdk2-fresh31','1');localStorage.setItem('ink-auth',JSON.stringify({access_token:'x.y.z',token_type:'bearer',expires_in:3600,expires_at:Math.floor(Date.now()/1000)+86400*30,refresh_token:'r',user:{id:'u-test',email:'me@example.com'}}))")
             p.reload(); p.wait_for_timeout(2000)
             mr0=e("localStorage.getItem('sdk2-mr')")   # v41 자신이 내공 단위를 옮겨 쓴 뒤의 값
             T('v41 서비스 워커 작동·캐시 numnote-*',e("caches.keys().then(k=>k.some(x=>x.startsWith('numnote')))") and e("!!navigator.serviceWorker.controller"))
+            # v54.1: 필수 파일(원화 목록)이 빠진 배포가 나가도 v41 과 그 캐시가 그대로 남는다
+            shutil.rmtree(site); shutil.copytree(d/'rel',site); (site/'assets/index.json').unlink()
+            p.reload(); p.wait_for_timeout(4000)
+            T('필수 파일 실패: 새 워커가 자리를 잡지 않고 옛 캐시(numnote-*)가 남는다',e("caches.keys().then(k=>k.some(x=>x.startsWith('numnote'))&&!k.includes('"+VER+"'))"),e("caches.keys()"))
+            ctx.set_offline(True); p.reload(); p.wait_for_timeout(2500)
+            T('필수 파일 실패 뒤에도 오프라인에서 빈 화면 없이 열린다 (옛 워커의 캐시)',len(e("document.body.innerText"))>20,e("document.title"))
+            ctx.set_offline(False)
             # 파일을 v54 로 바꾼다 (같은 주소)
             shutil.rmtree(site); shutil.copytree(d/'rel',site)
             p.reload(); p.wait_for_timeout(3500)
             T('v54 로 바뀐 뒤 새 화면이 뜬다 (네트워크 먼저)',e("typeof NAV")=='object',e("document.title"))
             p.wait_for_timeout(2500)
-            T('새 서비스 워커 활성 · 옛 캐시 삭제',e("caches.keys().then(k=>k.includes('naru-v54-1')&&!k.some(x=>x.startsWith('numnote')))"),e("caches.keys()"))
+            T('새 서비스 워커 활성 · 옛 캐시 삭제',e("caches.keys().then(k=>k.includes('"+VER+"')&&!k.some(x=>x.startsWith('numnote')))"),e("caches.keys()"))
             T('v41 기록 그대로 (sdk2-rec 풀이 기록 · sdk2-mr 무협 진행 한 글자도 안 바뀜)',e("JSON.parse(localStorage.getItem('sdk2-rec')).hist.length")>=1 and e("localStorage.getItem('sdk2-mr')")==mr0)
+            T('v41 로그인 정보(ink-auth) 그대로: 같은 계정으로 이어진다',e("(JSON.parse(localStorage.getItem('ink-auth')||'{}').user||{}).id")=='u-test')
             T('v41 기록이 기록 탭에 보인다',e("NAV.go('rec'),STATS.history(),document.querySelector('.tt.hist tbody').innerText.includes('이전 기록')"))
         else:
             p.goto(U); p.wait_for_timeout(3500)
         p.reload(); p.wait_for_timeout(2500)
         T('v54 서비스 워커가 화면을 맡는다',e("!!navigator.serviceWorker.controller"))
         e("(()=>{const S=GROW.fresh();S.seen.intro=1;S.seen.r51=1;UI.st.set(S)})()"); e("NAV.go('kang')"); p.wait_for_timeout(3500)
-        used=e("caches.open('naru-v54-1').then(c=>c.keys()).then(ks=>ks.map(r=>r.url).filter(u=>u.includes('/assets/')&&u.includes('?v=')).length)")
+        used=e("caches.open('"+VER+"').then(c=>c.keys()).then(ks=>ks.map(r=>r.url).filter(u=>u.includes('/assets/')&&u.includes('?v=')).length)")
         T('본 원화가 해시 주소로 캐시된다',used>0,used)
         ctx.set_offline(True); p.reload(); p.wait_for_timeout(3500)
         T('네트워크 없이도 열린다',e("typeof NAV")=='object' and e("!!document.querySelector('.scr')"))
