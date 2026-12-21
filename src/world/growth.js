@@ -7,13 +7,17 @@ var GROW=(function(){
   function fresh(){
     return {v:2, ng:0, eq:Object.assign({},W.START), inv:Object.values(W.START), school:null,
       sch:{kwae:{dan:0,tr:0,goal:0},jeong:{dan:0,tr:0,goal:0},sim:{dan:0,tr:0,goal:0}},
-      foes:{}, unlock:{}, master:{met:0}, solo:{n:0,best:null,firstS:0}, conq:0, next:null, games:[], day:"", seen:{}, opt:{reveal:1,strict:true}, deep:{}, exam:{}, visit:typeof VISIT!=="undefined"?VISIT.fresh():null, outfits:[]};
+      foes:{}, unlock:{}, master:{met:0}, solo:{n:0,best:null,firstS:0}, conq:0, next:null, games:[], day:"", seen:{}, opt:{reveal:1,strict:true}, deep:{}, exam:{}, visit:typeof VISIT!=="undefined"?VISIT.fresh():null, outfits:[], bossRule:2};
   }
   // 저장본 검사: 빠진 칸은 채우고, 모르는 값은 버린다
   /* 영구 기록: hist(최근 12판)는 보여주기용. 성취는 foes[id]의 firstWin·firstS·perfect·best 와 S.unlock 에 따로 남는다. */
   const FOE0={met:0,tries:0,wins:0,hist:[],firstWin:null,firstS:null,perfect:null,best:null};
   function sane(S){
     const f=fresh(); if (!S||(S.v!==1&&S.v!==2)) return f;
+    if (S.bossRule===undefined){   // v54.1 이전 저장본: 예전 규칙(외팔 검객·검은 삿갓 격파·문파 2단 중 둘)으로 이미 열린 사람은 그대로 연다
+      try{ const old=[beaten(S,"oneArm"),beaten(S,"blackHat"),Object.keys(S.sch||{}).some(k=>(S.sch[k]||{}).dan>=2)].filter(Boolean).length>=2;
+        if (old){ S.unlock=S.unlock||{}; S.unlock.ferry=1; } }catch(e){}
+      S.bossRule=2; }
     for (const k in f) if (S[k]===undefined) S[k]=f[k];
     for (const id in S.foes) S.foes[id]=Object.assign({},FOE0,S.foes[id]);
     if (S.v===1){ // v1 → v2: 남아 있는 기록에서 영구 성취를 되살린다 (12판 밖으로 밀려난 기록은 되살릴 수 없다)
@@ -37,9 +41,10 @@ var GROW=(function(){
   const beaten=(S,id)=>!!(S.foes[id]&&(S.foes[id].wins||S.foes[id].firstWin));
   // 문파 2단은 어느 문파든 한 번 닿았으면 인정 (문파를 바꿔도 잃지 않는다)
   const anyDan2=S=>Object.keys(S.sch).some(k=>S.sch[k].dan>=2);
-  function seals(S){ return [beaten(S,"oneArm"),beaten(S,"blackHat"),anyDan2(S)]; }
+  // v54.1: 나루의 주인은 외팔 검객과 검은 삿갓을 모두 이긴 뒤에 열린다 (예전 '셋 중 둘' 규칙으로 이미 연 사람은 sane 에서 그대로 열어 둔다)
+  function seals(S){ return [beaten(S,"oneArm"),beaten(S,"blackHat")]; }
   // 한 번 열린 상대는 영구히 열려 있다
-  const bossOpen=S=>!!(S.unlock&&S.unlock.ferry) || !!S.conq || seals(S).filter(Boolean).length>=W.REGIONS.naru.bossNeed;
+  const bossOpen=S=>!!(S.unlock&&S.unlock.ferry) || !!S.conq || seals(S).every(Boolean);
   function lockIn(S){ S.unlock=S.unlock||{}; if (!S.unlock.ferry && bossOpen(S)) S.unlock.ferry=1; return S; }
   function give(S,id,ev,why){ if (!id||S.inv.indexOf(id)>=0) return; S.inv.push(id); ev.push({k:"item",id,why}); }
   function danCheck(S,ev){
@@ -161,7 +166,7 @@ var GROW=(function(){
       if (!win && g.review) return {main:{k:"review",id:g.review.id,t:"놓친 한 수 다시 풀기"},sub:ag};
       return {main:win?home:ag,sub:win?ag:home};
     }
-    if (has("conq")) return {main:{k:"cross",t:"강을 건넌다"},sub:home};
+    if (has("conq")) return {main:{k:"cross",t:"정복 장면"},sub:home};
     if (has("bossOpen")) return {main:{k:"foe",foe:"ferry",t:"선착장의 나루의 주인에게"},sub:again};
     if (S.school){ const my=S.sch[S.school], need=W.DAN[my.dan+1];
       if (need && my.goal>=need.goal && my.tr<need.tr) return {main:{k:"train",t:"사부에게 · 수련 "+(need.tr-my.tr)+"번 남음"},sub:again}; }
@@ -181,10 +186,24 @@ var GROW=(function(){
   }
   function equip(S0,id){ const S=JSON.parse(JSON.stringify(S0)), it=W.ITEMS[id]; if (it && S.inv.indexOf(id)>=0) S.eq[it.s]=id; return S; }
   const mastery=S=>["oneArm","blackHat","ferry"].filter(id=>S.foes[id]&&S.foes[id].firstS!=null).length;
+  /* 정복 뒤 '지금' 추천: 언제나 바로 할 수 있는 것 하나.
+     새로 온 손님(아직 안 겨룸)이 있으면 손님부터. 그다음 후보(S 점수 숙달·심화 비무·문파 성장·약점 복습)를 판마다 돌려 가며 권한다.
+     후보가 없으면 자유 스도쿠. ctx.weak = 약점 복습에서 짚은 약점 수(화면 쪽에서 계산해 넘긴다) */
+  function after(S,ctx){
+    const V=S.visit&&S.visit.wait||[], fresh=V.find(x=>!x.plays);
+    if (fresh && typeof VISIT!=="undefined" && VISIT.V[fresh.id]) return {k:"visit",id:fresh.id,t:jo(VISIT.V[fresh.id].n,"과","와")+" 겨룬다",s:"객잔에 손님이 와 있다. 손님은 며칠 기다리다 떠난다.",place:null};
+    const c=[], m=mastery(S);
+    const noS=["oneArm","blackHat","ferry"].find(id=>!(S.foes[id]&&S.foes[id].firstS!=null));
+    if (noS){ const f=W.FOES[noS]; c.push({k:"foe",foe:noS,t:f.n+"에게 S 점수로 이긴다",s:"세 상대를 모두 S 점수로 이기면 나루터를 숙달한다 ("+m+"/3).",place:f.place}); }
+    for (const id of ["oneArm","blackHat","ferry"]){ const t=(W.DEEP_LIVE||[]).indexOf(id)>=0?deepOpen(S,id):0; if (t>0 && !(S.deep&&S.deep[id]&&S.deep[id].first&&S.deep[id].first[t]!=null)){ const f=W.FOES[id]; c.push({k:"deep",foe:id,tier:t,t:f.n+" 심화 "+t+"단",s:"같은 상대가 조건을 걸고 다시 겨룬다. 첫 승리에 내공이 오른다.",place:f.place}); break; } }
+    if (S.school && (S.sch[S.school].dan|0)<3){ const sc=W.SCHOOLS[S.school]; c.push({k:"dan",t:sc.n+" "+((S.sch[S.school].dan|0)+1)+"단에 오른다",s:"객잔 뒷방에서 남은 단 조건을 확인한다.",place:"back"}); }
+    if (ctx.weak>0) c.push({k:"weak",t:"약점 복습",s:"최근 판에서 되풀이된 약점 "+ctx.weak+"가지를 드릴과 레슨으로 다진다.",place:null});
+    if (!c.length) return {k:"free",t:"자유 스도쿠 한 판",s:"나루터의 상대는 모두 숙달했다. 강 건너 길은 다음 업데이트에서 열린다.",place:null};
+    return c[(S.games||[]).length%c.length];
+  }
   // 지금 하나 권하는 목표
-  function goal(S){
-    if (S.conq && !S.next) return {k:"cross",t:"나루를 건넌다",s:"갈림길에서 다음 길을 고른다.",place:"pier"};
-    if (S.conq){ const m=mastery(S); return {k:"master",t:m===3?"나루터 객잔 숙달":"나루터 숙달 ("+m+"/3)",s:m===3?"세 상대를 모두 S로 이겼다. 갈림길의 다른 길이 기다린다.":"세 상대를 모두 S 점수로 이기면 이 지역을 숙달한다.",place:null}; }
+  function goal(S,ctx){
+    if (S.conq) return after(S,ctx||{});
     if (!S.master.met) return {k:"meet",t:"객잔 뒷방의 사부를 만난다",s:"수련 방식을 정하는 곳이다.",place:"back"};
     if (!S.school) return {k:"school",t:"사부에게 문파를 정한다",s:"쾌검 · 정검 · 심검 중 하나.",place:"back"};
     if (bossOpen(S)) return {k:"boss",t:"선착장의 나루의 주인에게 도전한다",s:"구역 다섯을 가져가면 강을 건넌다.",place:"pier"};

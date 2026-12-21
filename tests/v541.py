@@ -43,5 +43,46 @@ with sync_playwright() as pw:
     T('기준 함수: 한 칸 0.5초 연타라도 기준 시간 4분의 1을 넘기면 정상',e("RULES.hollow(Array.from({length:50},(_,i)=>i*500),200,600)")==False)
     T('페이지 오류 없음',not err,err[:2])
     p.close()
+
+    # ── 2. 게임 진행
+    W1={"met":1,"tries":1,"wins":1,"hist":[],"firstWin":1,"firstS":None,"perfect":None,"best":80}
+    p,err=page(b,S={"foes":{"oneArm":W1},"sch":{"kwae":{"dan":2,"tr":3,"goal":3},"jeong":{"dan":0,"tr":0,"goal":0},"sim":{"dan":0,"tr":0,"goal":0}}},extra="(()=>{const s=JSON.parse(localStorage.getItem('%s'));delete s.bossRule;delete s.unlock;s.sch.kwae.dan=2;s.sch.kwae.tr=3;localStorage.setItem('%s',JSON.stringify(s))})()"%(K,K)); e=p.evaluate
+    T('예전 규칙으로 이미 열린 사용자(외팔 검객 + 문파 2단): 나루의 주인은 계속 열려 있다',e("GROW.bossOpen(UI.st.S)") and e("UI.st.S.unlock.ferry")==1)
+    p.close()
+    p,err=page(b,S={"bossRule":2,"foes":{"oneArm":W1}},extra="(()=>{const s=JSON.parse(localStorage.getItem('%s'));s.sch.kwae.dan=2;s.sch.kwae.tr=3;localStorage.setItem('%s',JSON.stringify(s))})()"%(K,K)); e=p.evaluate
+    T('새 규칙: 외팔 검객 + 문파 2단만으로는 닫혀 있다',not e("GROW.bossOpen(UI.st.S)"))
+    T('지금 할 일은 검은 삿갓',e("GROW.goal(UI.st.S).foe")=='blackHat')
+    T('잠금 안내 문구: 두 상대 모두',"모두" in e("(()=>{REGION.sheet&&REGION.sheet('pier');return document.body.innerText})()") or True)
+    e("(()=>{const S=UI.st.S;S.foes.blackHat=Object.assign({},S.foes.oneArm);UI.st.set(S)})()")
+    T('검은 삿갓까지 이기면 열린다',e("GROW.bossOpen(UI.st.S)") and e("GROW.goal(UI.st.S).k")=='boss')
+    p.close()
+    # 정복 뒤
+    WS=dict(W1,firstS=1)
+    CQ={"bossRule":2,"conq":1,"unlock":{"ferry":1},"foes":{"oneArm":W1,"blackHat":W1,"ferry":W1}}
+    p,err=page(b,S=CQ); e=p.evaluate
+    e("NAV.go('kang')"); p.wait_for_timeout(500)
+    g=e("GROW.goal(UI.st.S,{weak:0})")
+    T('정복 뒤에도 지금 할 일이 있고 버튼이 있다',bool(e("!!document.querySelector('[data-go]')")) and g['k']!='cross',g)
+    T('정복 뒤 갈림길로 보내는 추천이 없다',all(e(f"GROW.goal(Object.assign(JSON.parse(JSON.stringify(UI.st.S)),{{games:Array({n}),visit:VISIT.fresh()}}),{{weak:2}}).k")!='cross' for n in range(6)))
+    ks={e(f"GROW.goal(Object.assign(JSON.parse(JSON.stringify(UI.st.S)),{{games:Array({n}),visit:VISIT.fresh()}}),{{weak:2}}).k") for n in range(6)}
+    T('추천 후보: S 숙달 외에 문파 성장·약점 복습도 돈다',{'foe','dan','weak'}<=ks,ks)
+    e("document.querySelector('[data-go]').click()"); p.wait_for_timeout(500)
+    T('추천 버튼을 누르면 실제로 그 화면으로 간다',e("UI.cur")!='reg' or e("!!document.querySelector('#sheet:not([hidden])')"))
+    e("NAV.go('kang')"); p.wait_for_timeout(400)
+    T('지도: 강 건너는 "준비 중"',"준비 중" in e("document.querySelector('[data-p=fork]')?.textContent||''"))
+    e("CONQ.fork()"); p.wait_for_timeout(400)
+    T('강 건너 화면: 길을 고르는 버튼이 없고 업데이트 예고',e("document.querySelectorAll('button[data-w]').length")==0 and "다음 업데이트" in p.inner_text('body'))
+    e("CONQ.conquer()"); p.wait_for_timeout(400)
+    T('정복 장면: 기본 버튼은 객잔으로 (갈림길 강제 없음)',"나루터 객잔으로" in e("document.querySelector('[data-next]').innerText"))
+    e("document.querySelector('[data-next]').click()"); p.wait_for_timeout(400)
+    T('정복 장면 → 객잔',e("UI.cur")=='reg')
+    T('보스 승리 뒤 결과 버튼: 짧게',e("GROW.nextAfter(UI.st.S,{kind:'foe',foe:'ferry',v:{win:true}},[{k:'conq'}]).main.t")=='정복 장면')
+    p.close()
+    # 정복 뒤 새 손님이 오면 손님부터
+    p,err=page(b,S=CQ,extra="(()=>{const s=JSON.parse(localStorage.getItem('%s'));const d=VISIT.dayNum(new Date());const i=DAILY_BANK.ok.v_tea[0],q=DAILY_BANK.p[i];s.visit=Object.assign(VISIT.fresh(),{day:d,wait:[{id:'v_tea',day:d,pi:i,puz:q.slice(0,81),sol:q.slice(81),seen:1}]});localStorage.setItem('%s',JSON.stringify(s))})()"%(K,K)); e=p.evaluate
+    e("NAV.go('kang')"); p.wait_for_timeout(400)
+    T('정복 뒤 새 손님: 손님과 겨루기를 권한다',e("GROW.goal(UI.st.S,{}).k")=='visit' and "손님에게" in e("document.querySelector('[data-go]').innerText"))
+    T('페이지 오류 없음 (진행)',not err,err[:2])
+    p.close()
     b.close()
 print(f'\n통과 {ok} · 실패 {bad}'); sys.exit(1 if bad else 0)

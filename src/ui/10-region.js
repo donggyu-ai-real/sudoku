@@ -11,14 +11,17 @@ var REGION=(function(){
     const lock=f.boss&&!GROW.bossOpen(S);
     return '<span>'+(fs&&fs.wins?seal("승"):"")+f.n+' <i>'+f.kind+(lock?' · 아직 상대해 주지 않음':fs&&fs.tries?' · '+fs.tries+'번 겨룸':'')+'</i></span>';
   }
-  const ACT={meet:"사부에게",school:"사부에게",train:"수련을 시작한다",zone:"연습을 시작한다",review:"복기를 시작한다",foe:"겨루러 간다",boss:"겨루러 간다",cross:"강을 건넌다",dan:"사부에게"};
+  const ACT={meet:"사부에게",school:"사부에게",train:"수련을 시작한다",zone:"연습을 시작한다",review:"복기를 시작한다",foe:"겨루러 간다",boss:"겨루러 간다",dan:"사부에게",deep:"심화 비무",visit:"손님에게",weak:"약점 복습",free:"한 판 푼다"};
   function goAct(g){
     if (g.k==="train") return TRAINUI.session();
     if (g.k==="zone") return TRAINUI.zone();
     if (g.k==="review") return TRAINUI.review((st.S.reviews||[]).find(x=>x.id===g.id));
     if (g.k==="foe") return PLACE.prep(g.foe);
     if (g.k==="boss") return PLACE.prep("ferry");
-    if (g.k==="cross") return CONQ.fork();
+    if (g.k==="deep") return PLACE.prep(g.foe,g.tier);
+    if (g.k==="visit") return guest(g.id);
+    if (g.k==="weak"){ NAV.cur="su"; return WEAK.open(); }
+    if (g.k==="free"){ NAV.cur="su"; return FREE.menu(); }
     if (g.k==="meet"||g.k==="school"||g.k==="dan") return TRAINUI.open();
   }
   function status(S){
@@ -34,13 +37,14 @@ var REGION=(function(){
   const guestsOf=S=>(S.visit&&S.visit.wait)||[];
   function render(){
     const came=arrivals();
-    const S=st.S, R=WORLD.REGIONS.naru, g=GROW.goal(S), rk=GROW.rankOf(S.ng), GU=guestsOf(S);
+    let wk=0; if (st.S.conq){ try{ wk=COACH.weakness(LEG.reps()).flags.length; }catch(e){} }
+    const S=st.S, R=WORLD.REGIONS.naru, g=GROW.goal(S,{weak:wk}), rk=GROW.rankOf(S.ng), GU=guestsOf(S);
     const order=["hall","back","bank","pier"].map(id=>R.places.find(p=>p.id===id));
     const nodes=order.map(p=>{
       const foes=p.who.filter(w=>WORLD.FOES[w]), done=foes.length&&foes.every(w=>GROW.beaten(S,w));
-      const lock=p.id==="pier"&&!GROW.bossOpen(S)&&!S.conq, rec=g.k!=="cross"&&g.place===p.id;
+      const lock=p.id==="pier"&&!GROW.bossOpen(S)&&!S.conq, rec=g.place===p.id;
       return '<button class="node'+(rec?" rec":"")+(done?" done":"")+(lock?" lock":"")+'" data-p="'+p.id+'"><h3>'+p.n+(rec?'<span class="tag">지금</span>':'')+(lock?'<span class="tag lk">닫힘</span>':'')+'</h3><div class="who">'+p.who.map(whoLine).join("")+'</div></button>';
-    }).join("")+(S.conq?'<button class="node'+(g.k==="cross"?" rec":"")+'" data-p="fork"><h3>강 건너 · 갈림길'+(g.k==="cross"?'<span class="tag">지금</span>':'')+'</h3></button>':'');
+    }).join("")+(S.conq?'<button class="node" data-p="fork"><h3>강 건너<span class="tag lk">준비 중</span></h3><div class="who"><span>대나무 숲 · 산길 <i>다음 업데이트에서 열린다</i></span></div></button>':'');
     const html='<div class="scene"><canvas></canvas><div class="ttl"><h1>'+R.n+'</h1><p>난이도 '+R.lvN+'<span class="in"> · '+esc(R.intro)+'</span></p></div>'+
       '<div class="me">'+status(S)+'</div></div>'+
       '<div class="side">'+(GU.length?'<button class="guests'+(GU.some(x=>!x.seen)?' new':'')+'" data-guests><b>'+(GU.some(x=>!x.seen)?'객잔에 손님이 들었다':'손님이 기다린다')+'</b><span>'+GU.map(x=>x.seen?esc(VISIT.V[x.id].n):'낯선 손님').join(' · ')+'</span></button>':'')+'<div class="goal"><div class="k">지금</div><h2>'+esc(g.t)+'</h2><p>'+esc(g.s)+'</p>'+(ACT[g.k]?'<button class="act main" data-go>'+ACT[g.k]+'</button>':'')+'</div>'+
@@ -71,13 +75,13 @@ var REGION=(function(){
     if (id==="fork") return S.conq?"":"hide";
     return "";
   }
-  const SPOTN={hall:"객잔 마루",back:"객잔 뒷방",bank:"강둑",pier:"선착장",fork:"강 건너 · 갈림길"};
+  const SPOTN={hall:"객잔 마루",back:"객잔 뒷방",bank:"강둑",pier:"선착장",fork:"강 건너 · 준비 중"};
   function spots(el,g){
     lastEl=el; lastG=g;
     const sc=el.querySelector(".scene"); let lay=sc.querySelector(".spots"); if (lay) lay.remove();
     lay=document.createElement("div"); lay.className="spots"; sc.appendChild(lay);
     const put=(id,x0,y0,x1,y1,lx,ly)=>{ const stt=spotState(id); if (stt==="hide") return;
-      const b=document.createElement("button"); b.className="spot"+((g.k==="cross"?id==="fork":g.place===id)?" rec":"")+(stt?" "+stt:""); b.dataset.p=id;
+      const b=document.createElement("button"); b.className="spot"+(g.place===id?" rec":"")+(stt?" "+stt:""); b.dataset.p=id;
       b.style.cssText="left:"+x0+"px;top:"+y0+"px;width:"+(x1-x0)+"px;height:"+(y1-y0)+"px";
       b.innerHTML='<span class="lb" style="left:'+(lx-x0)+'px;top:'+(ly-y0)+'px">'+SPOTN[id]+(stt==="lock"?' <i>닫힘</i>':'')+'</span>';
       b.setAttribute("aria-label",SPOTN[id]); b.onclick=()=>go(id); lay.appendChild(b); };
@@ -118,7 +122,7 @@ var REGION=(function(){
       if (w==="table") return '<div class="prow"><canvas data-av="me"></canvas><div><b>혼자 풀기</b><small>'+(S.solo.n?'최고 '+S.solo.best+'점':'공식 기록')+'</small></div><button class="act" data-solo>혼자 푼다</button></div>';
       if (w==="master") return '<div class="prow"><canvas data-av="master"></canvas><div><b>객잔의 사부</b><small>'+(S.school?WORLD.SCHOOLS[S.school].n+' '+S.sch[S.school].dan+'단':'문파 선택')+'</small></div><button class="act" data-tr>사부에게</button></div>';
       const f=WORLD.FOES[w], fs=S.foes[w], lock=f.boss&&!GROW.bossOpen(S);
-      return '<div class="prow'+(lock?' lock':'')+'"><canvas data-av="'+w+'"></canvas><div><b>'+f.n+'</b><small>'+f.kind+(fs&&fs.wins?' · 격파':fs&&fs.tries?' · '+fs.tries+'번 겨룸':'')+'</small></div>'+(lock?'<small class="why">외팔 검객 · 검은 삿갓 격파, 문파 2단 중 둘 ('+GROW.seals(S).filter(Boolean).length+'/2)</small>':'<button class="act main" data-foe="'+w+'">겨룬다</button>')+'</div>';
+      return '<div class="prow'+(lock?' lock':'')+'"><canvas data-av="'+w+'"></canvas><div><b>'+f.n+'</b><small>'+f.kind+(fs&&fs.wins?' · 격파':fs&&fs.tries?' · '+fs.tries+'번 겨룸':'')+'</small></div>'+(lock?'<small class="why">외팔 검객과 검은 삿갓을 모두 이기면 열린다 ('+GROW.seals(S).filter(Boolean).length+'/2)</small>':'<button class="act main" data-foe="'+w+'">겨룬다</button>')+'</div>';
     };
     UI.sheet('<h2>'+p.n+'</h2><p class="sm">'+esc(p.desc)+'</p>'+p.who.map(row).join("")+'<button class="lnk" data-detail>장소 자세히</button>',el=>{
       el.querySelectorAll("canvas[data-av]").forEach(cv=>ART.avatar(cv,cv.dataset.av));

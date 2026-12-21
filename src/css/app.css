@@ -232,7 +232,7 @@ hr.ink{border:0;height:1px;background:linear-gradient(90deg,transparent,var(--ru
 .cq .lines p{opacity:0;transform:translateY(6px);transition:all .7s}
 .cq .lines p.on{opacity:1;transform:none}
 .way{display:grid;grid-template-columns:1fr;gap:12px;margin:14px 0 6px}
-.way button{display:grid;grid-template-columns:120px 1fr;gap:14px;align-items:center;text-align:left;padding:10px;border:1px solid #3a3b42;background:rgba(20,21,25,.85)}
+.way button,.way .wayc{display:grid;grid-template-columns:120px 1fr;gap:14px;align-items:center;text-align:left;padding:10px;border:1px solid #3a3b42;background:rgba(20,21,25,.85)}
 .way canvas{width:120px;height:84px;display:block}
 .way b{font:700 18px var(--serif)}
 .way p{margin:2px 0 0!important;font:13px/1.5 var(--sans)!important;color:var(--soft)!important}
@@ -468,6 +468,7 @@ details.places .route{margin:0;padding-left:30px}
 details.places .node{padding:9px 0 11px}
 details.places .node h3{font-size:15.5px}
 .node h3 .tag.lk{color:var(--faint)}
+.way .tag{font:500 11px var(--sans);color:var(--faint);letter-spacing:.12em;margin-left:6px}
 .reg .bar{position:fixed;left:0;right:0;bottom:0;z-index:20;margin:0;background:rgba(14,15,18,.97)}
 .reg .side{padding-bottom:70px}
 @media (min-width:1000px){ .reg .bar{position:sticky;left:auto;right:auto} .reg .side{padding-bottom:0} }

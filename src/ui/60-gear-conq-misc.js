@@ -68,44 +68,28 @@ var CONQ=(function(){
   const {show,st,esc,onLeave}=UI;
   function scene(el,region,done){ const cv=el.querySelector("canvas.bgc"); const sc=INK.mrScene(cv,"hub"); sc.set({region,rank:GROW.rankOf(st.S.ng),me:UI.look(),foe:null}); sc.start(); onLeave(()=>sc.stop()); return sc; }
   function conquer(){
-    show("cq",'<canvas class="bgc"></canvas><div class="ov"><span class="seal big">정복</span><h1>나루터 객잔</h1><div class="lines"><p>“건너가라. 배는 내가 몬다.”</p><p>나루의 주인이 말뚝에서 밧줄을 푼다. 객잔의 등불이 등 뒤로 멀어진다.</p></div><button class="act main" data-next style="margin-top:14px">갈림길로</button></div>',el=>{
+    show("cq",'<canvas class="bgc"></canvas><div class="ov"><span class="seal big">정복</span><h1>나루터 객잔</h1><div class="lines"><p>“건너가라. 배는 내가 몬다.”</p><p>나루의 주인이 말뚝에서 밧줄을 푼다. 객잔의 등불이 등 뒤로 멀어진다.</p></div><button class="act main" data-next style="margin-top:14px">나루터 객잔으로</button><button class="lnk" data-fork>강 건너 길 보기</button></div>',el=>{
       setBackdrop(el,"scene/cross",scene(el,2)); setTimeout(()=>el.firstChild.parentNode.classList.add("on"),200);
       el.querySelectorAll(".lines p").forEach((p,k)=>setTimeout(()=>p.classList.add("on"),900+k*900));
-      el.querySelector("[data-next]").onclick=fork;
+      el.querySelector("[data-next]").onclick=NAV.home; el.querySelector("[data-fork]").onclick=fork;
     });
     document.querySelector("section.cq").classList.add("on");
   }
+  /* 강 건너 길: 대나무 숲·산길은 아직 만들지 않았다. 고르게 하지 않고 다음 업데이트 예고로만 보여 준다 */
   function fork(){
-    const S=st.S, R=WORLD.REGIONS;
-    show("cq",'<canvas class="bgc"></canvas><div class="ov"><h1>갈림길</h1><p>강 건너편에서 길이 둘로 갈린다. 하나를 먼저 가고, 다른 하나는 나중에 돌아와 갈 수 있다.</p><div class="way">'+
-      R.naru.next.map(k=>'<button data-w="'+k+'"><canvas data-bg="'+(k==="bamboo"?"bamboo":"snow")+'"></canvas><div><b>'+R[k].n+'</b><p>'+R[k].offer+'</p><p>'+R[k].diff+' · '+R[k].gain+'</p>'+(S.next===k?'<p>지난번에 간 길</p>':'')+'</div></button>').join("")+
-      '</div><button class="lnk" data-back>나루터 객잔에 남는다</button></div>',el=>{
+    const R=WORLD.REGIONS;
+    show("cq",'<canvas class="bgc"></canvas><div class="ov"><h1>강 건너</h1><p>강 건너편에서 길이 둘로 갈린다. 두 길은 다음 업데이트에서 열린다. 그때까지 나루터 객잔에서 기량을 닦는다.</p><div class="way">'+
+      R.naru.next.map(k=>'<div class="wayc" data-w="'+k+'"><canvas data-bg="'+(k==="bamboo"?"bamboo":"snow")+'"></canvas><div><b>'+R[k].n+' <span class="tag lk">준비 중</span></b><p>'+R[k].offer+'</p><p>'+R[k].diff+'</p></div></div>').join("")+
+      '</div><button class="act main" data-back>나루터 객잔으로</button></div>',el=>{
       setBackdrop(el,"scene/cross",scene(el,2));
-      el.querySelectorAll("canvas[data-bg]").forEach(cv=>{ requestAnimationFrame(()=>INK.regionThumb(cv,cv.dataset.bg,"open"));
+      el.querySelectorAll("canvas[data-bg]").forEach(cv=>{ requestAnimationFrame(()=>INK.regionThumb(cv,cv.dataset.bg,"lock"));
         ART.src("fork",{id:cv.closest("[data-w]").dataset.w}).then(im=>{ if (!im) return; const i=document.createElement("img"); i.alt=""; i.src=im.src; cv.classList.add("hide"); cv.after(i); }); });
-      el.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>travel(b.dataset.w));
       el.querySelector("[data-back]").onclick=NAV.home;
     });
   }
-  function travel(k){
-    const S=JSON.parse(JSON.stringify(st.S)); S.next=k; st.set(S);
-    const R=WORLD.REGIONS[k];
-    const lines=k==="bamboo"?["배에서 내려 강을 따라 걷는다.","바람이 바뀐다. 대나무가 서로 부딪히는 소리가 난다.","숲 입구에 낡은 사당이 보인다."]:["배에서 내려 비탈을 오른다.","길이 좁아지고 발밑에 서리가 밟힌다.","고갯마루에 누군가 먼저 지나간 발자국이 있다."];
-    show("cq",'<canvas class="bgc"></canvas><div class="ov"><div class="lines">'+lines.map(t=>'<p>'+t+'</p>').join("")+'</div><h1 style="opacity:0;transition:opacity 1s" data-h>'+R.n+'</h1><button class="act main" data-next style="opacity:0;transition:opacity .6s">도착</button></div>',el=>{
-      setBackdrop(el,"fork/"+k,scene(el,R.sc));
-      el.querySelectorAll(".lines p").forEach((p,i)=>setTimeout(()=>p.classList.add("on"),300+i*1000));
-      setTimeout(()=>{ el.querySelector("[data-h]").style.opacity=1; el.querySelector("[data-next]").style.opacity=1; },300+lines.length*1000);
-      el.querySelector("[data-next]").onclick=()=>arrive(k);
-    });
-  }
-  function arrive(k){
-    const R=WORLD.REGIONS[k];
-    show("arr",'<div class="pad"><button class="back" data-back>나루터 객잔으로 돌아간다</button><h1 class="sf" style="font-size:30px;margin:8px 0 4px">'+R.n+'</h1><p>'+R.offer+'</p><p class="sm">'+R.diff+' · '+R.gain+'</p>'+
-      '<div class="places">'+R.places.map(p=>'<div>'+p.n+' <small>· 아직 길이 닫혀 있다</small></div>').join("")+'</div>'+
-      '<p class="sm" style="margin-top:18px">이 길은 아직 이어지지 않았다. 고른 길은 기억해 둔다.</p></div>',el=>{
-      el.querySelector("[data-back]").onclick=NAV.home;
-    });
-  }
+  // 예전 판에서 고른 길(S.next)은 그대로 둔다. 실제 이동 화면은 지역이 완성되면 다시 연다
+  function travel(){ return fork(); }
+  function arrive(){ return fork(); }
   return {conquer,fork,travel,arrive};
 })();
 
