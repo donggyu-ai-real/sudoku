@@ -107,7 +107,7 @@ var LEG=(function(){
   }
   function importData(d){
     if (!d||d.app!=="sudoku"||typeof d.rec!=="object") throw new Error("기록 파일이 아니다");
-    backup("가져오기 전");
+    if (!backup("가져오기 전")){ const e=new Error("저장 공간이 부족해 지금 기록을 백업하지 못했다. 가져오지 않았다."); e.keep=1; throw e; }
     rec=d.rec; set("rec",rec);
     if (Array.isArray(d.learned)) set("learned",d.learned);
     if (d.lastReport) set("lastReport",d.lastReport);
@@ -115,17 +115,21 @@ var LEG=(function(){
     if (d.naru && typeof d.naru==="object") Object.entries(d.naru).forEach(([k,v])=>{ if (k.indexOf("sdk3-")===0 && typeof v==="string") localStorage.setItem(k,v); });
   }
   /* 덮어쓰기 전 자동 백업: 동기화로 다른 기기 기록을 받기 전, 가져오기 전. 동기화 대상이 아닌 키(sdk54-backup)에 최근 2개 */
-  function backup(why){
+  /* 백업은 "기존 백업 + 새 백업"을 한 번에 쓴다. 쓰기가 실패하면(저장 공간 부족 등) 기존 백업은 그대로 두고 false.
+     호출하는 쪽은 false 면 덮어쓰기를 하지 않는다. keys 를 주면 그 내용(예: 버리는 서버 기록)을 백업한다. */
+  function backup(why,keys){
     try{
-      const keys={}; Object.keys(localStorage).filter(k=>(k.indexOf("sdk2-")===0||k.indexOf("sdk3-")===0)).forEach(k=>keys[k]=localStorage.getItem(k));
-      const list=JSON.parse(localStorage.getItem("sdk54-backup")||"[]"); list.unshift({at:Date.now(),why,keys});
+      if (!keys){ keys={}; Object.keys(localStorage).filter(k=>(k.indexOf("sdk2-")===0||k.indexOf("sdk3-")===0)).forEach(k=>keys[k]=localStorage.getItem(k)); }
+      let list=[]; const raw=localStorage.getItem("sdk54-backup");
+      if (raw){ try{ list=JSON.parse(raw); }catch(e){ list=null; } if (!Array.isArray(list)){ localStorage.setItem("sdk54-backup-bad",raw); list=[]; } }
+      list.unshift({at:Date.now(),why,keys});
       localStorage.setItem("sdk54-backup",JSON.stringify(list.slice(0,2))); return true;
-    }catch(e){ try{ localStorage.removeItem("sdk54-backup"); }catch(_){} return false; }
+    }catch(e){ return false; }
   }
   function backups(){ try{ return JSON.parse(localStorage.getItem("sdk54-backup")||"[]"); }catch(e){ return []; } }
   function restore(at){
     const b=backups().find(x=>x.at===at); if (!b) return false;
-    backup("되돌리기 전");
+    if (!backup("되돌리기 전")) return false;
     Object.keys(localStorage).filter(k=>k.indexOf("sdk2-")===0||k.indexOf("sdk3-")===0).forEach(k=>{ if (k!=="sdk2-sync"&&k!=="sdk3-sync") localStorage.removeItem(k); });
     Object.entries(b.keys).forEach(([k,v])=>{ if (k!=="sdk2-sync"&&k!=="sdk3-sync") localStorage.setItem(k,v); });
     localStorage.setItem("sdk2-fresh31","1");

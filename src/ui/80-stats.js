@@ -129,7 +129,7 @@ var STATS=(function(){
   }
   function importFile(f,done){
     if (!f) return; const rd=new FileReader();
-    rd.onload=()=>{ try{ LEG.importData(JSON.parse(rd.result)); LEG.reload(); UI.st.set(STORE.load()); UI.toast("기록을 불러왔다. 지금 기록은 자동 백업에 남겼다."); done&&done(); }catch(e){ UI.toast("이 파일은 기록 파일이 아니다."); } };
+    rd.onload=()=>{ try{ LEG.importData(JSON.parse(rd.result)); LEG.reload(); UI.st.set(STORE.load()); UI.toast("기록을 불러왔다. 지금 기록은 자동 백업에 남겼다."); done&&done(); }catch(e){ UI.toast(e&&e.keep?e.message:"이 파일은 기록 파일이 아니다.",4000); } };
     rd.readAsText(f);
   }
   return {hub,skill,duels,past,coachList,history,cat,exportFile,importFile};

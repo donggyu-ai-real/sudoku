@@ -2751,7 +2751,7 @@ var LEG=(function(){
   }
   function importData(d){
     if (!d||d.app!=="sudoku"||typeof d.rec!=="object") throw new Error("기록 파일이 아니다");
-    backup("가져오기 전");
+    if (!backup("가져오기 전")){ const e=new Error("저장 공간이 부족해 지금 기록을 백업하지 못했다. 가져오지 않았다."); e.keep=1; throw e; }
     rec=d.rec; set("rec",rec);
     if (Array.isArray(d.learned)) set("learned",d.learned);
     if (d.lastReport) set("lastReport",d.lastReport);
@@ -2759,17 +2759,21 @@ var LEG=(function(){
     if (d.naru && typeof d.naru==="object") Object.entries(d.naru).forEach(([k,v])=>{ if (k.indexOf("sdk3-")===0 && typeof v==="string") localStorage.setItem(k,v); });
   }
   /* 덮어쓰기 전 자동 백업: 동기화로 다른 기기 기록을 받기 전, 가져오기 전. 동기화 대상이 아닌 키(sdk54-backup)에 최근 2개 */
-  function backup(why){
+  /* 백업은 "기존 백업 + 새 백업"을 한 번에 쓴다. 쓰기가 실패하면(저장 공간 부족 등) 기존 백업은 그대로 두고 false.
+     호출하는 쪽은 false 면 덮어쓰기를 하지 않는다. keys 를 주면 그 내용(예: 버리는 서버 기록)을 백업한다. */
+  function backup(why,keys){
     try{
-      const keys={}; Object.keys(localStorage).filter(k=>(k.indexOf("sdk2-")===0||k.indexOf("sdk3-")===0)).forEach(k=>keys[k]=localStorage.getItem(k));
-      const list=JSON.parse(localStorage.getItem("sdk54-backup")||"[]"); list.unshift({at:Date.now(),why,keys});
+      if (!keys){ keys={}; Object.keys(localStorage).filter(k=>(k.indexOf("sdk2-")===0||k.indexOf("sdk3-")===0)).forEach(k=>keys[k]=localStorage.getItem(k)); }
+      let list=[]; const raw=localStorage.getItem("sdk54-backup");
+      if (raw){ try{ list=JSON.parse(raw); }catch(e){ list=null; } if (!Array.isArray(list)){ localStorage.setItem("sdk54-backup-bad",raw); list=[]; } }
+      list.unshift({at:Date.now(),why,keys});
       localStorage.setItem("sdk54-backup",JSON.stringify(list.slice(0,2))); return true;
-    }catch(e){ try{ localStorage.removeItem("sdk54-backup"); }catch(_){} return false; }
+    }catch(e){ return false; }
   }
   function backups(){ try{ return JSON.parse(localStorage.getItem("sdk54-backup")||"[]"); }catch(e){ return []; } }
   function restore(at){
     const b=backups().find(x=>x.at===at); if (!b) return false;
-    backup("되돌리기 전");
+    if (!backup("되돌리기 전")) return false;
     Object.keys(localStorage).filter(k=>k.indexOf("sdk2-")===0||k.indexOf("sdk3-")===0).forEach(k=>{ if (k!=="sdk2-sync"&&k!=="sdk3-sync") localStorage.removeItem(k); });
     Object.entries(b.keys).forEach(([k,v])=>{ if (k!=="sdk2-sync"&&k!=="sdk3-sync") localStorage.setItem(k,v); });
     localStorage.setItem("sdk2-fresh31","1");
@@ -6292,7 +6296,7 @@ var STATS=(function(){
   }
   function importFile(f,done){
     if (!f) return; const rd=new FileReader();
-    rd.onload=()=>{ try{ LEG.importData(JSON.parse(rd.result)); LEG.reload(); UI.st.set(STORE.load()); UI.toast("기록을 불러왔다. 지금 기록은 자동 백업에 남겼다."); done&&done(); }catch(e){ UI.toast("이 파일은 기록 파일이 아니다."); } };
+    rd.onload=()=>{ try{ LEG.importData(JSON.parse(rd.result)); LEG.reload(); UI.st.set(STORE.load()); UI.toast("기록을 불러왔다. 지금 기록은 자동 백업에 남겼다."); done&&done(); }catch(e){ UI.toast(e&&e.keep?e.message:"이 파일은 기록 파일이 아니다.",4000); } };
     rd.readAsText(f);
   }
   return {hub,skill,duels,past,coachList,history,cat,exportFile,importFile};
@@ -6302,23 +6306,39 @@ var STATS=(function(){
    두 갈래로 나눠 올린다. 서로 덮어쓰지 않는다.
      풀이 기록  saves 표 (v41 과 같은 행·같은 형식 v:1, sdk2-* 키). v41 로 되돌려도 그대로 읽힌다.
      강호 진행  naru_saves 표 (v54 새 표, sdk3-* 키). 표가 아직 없으면 이 기기에만 저장하고 설정에 알린다.
-   보호:
-     - 다른 기기 기록을 받기 전, 충돌에서 서버 쪽을 버리기 전에는 그 데이터를 이 기기 백업(sdk54-backup)에 남긴다.
-     - 서버 데이터에 무협 진행(sdk2-mr)이 없다고 버리던 v41 규칙은 뺐다(새로 시작한 기록을 지울 수 있어서).
-     - 로그인하지 않아도 모든 기능이 그대로 돈다. 네트워크가 없으면 다음에 다시 올린다. */
+   v54.1 데이터 보호:
+     - 서버 버전(updated_at)을 기억해 두고, 올릴 때는 "서버가 그 버전일 때만" 고친다. 그 사이 다른 기기가 올렸으면
+       아무것도 덮지 않고 다시 받아 본 뒤, 이 기기도 바뀌었으면 고르게 한다(충돌).
+     - 이 기기가 바뀌었는지는 시계 비교가 아니라 '안 올린 변경 있음'(meta.dirty) 표시로 판단한다. 값이 그대로인 저장은 변경이 아니다.
+     - 진행 중인 판(sdk3-*-game)은 기기마다 따로 둔다: 올리지도, 서버 기록으로 덮지도 않는다.
+     - 덮기 전에는 반드시 백업한다. 백업을 못 하면(저장 공간 부족 등) 덮지 않고 멈춘다. 덮다가 실패하면 원래 값으로 되돌린다.
+     - 동기화(올리기·받기)가 도는 동안 생긴 입력은 변경 번호(gen)로 알아채, 다음에 다시 올리거나 충돌로 묻는다.
+     - 로그인하지 않아도 모든 기능이 그대로 돈다. 네트워크가 없으면 다시 연결될 때 올린다. */
 var SYNC=(function(){
   "use strict";
   const CFG=window.SDK_CONFIG||{};
-  const Y={sb:null,user:null,state:"off",msg:"",email:"",busy:false};
-  function chan(o){ return Object.assign({at:0,dirty:false,t:null,conflict:null,err:"",ready:true},o); }
+  const Y={sb:null,user:null,state:"off",msg:"",email:"",busy:false,applying:false,armed:false};
+  function chan(o){ return Object.assign({at:0,dirty:false,t:null,conflict:null,err:"",ready:true,gen:0,q:Promise.resolve()},o); }
   const CH={
     rec:chan({name:"풀이 기록",table:"saves",px:"sdk2-",skip:["sdk2-fresh31","sdk2-sync","sdk2-opts"],meta:"sdk2-sync"}),
     naru:chan({name:"강호 진행",table:"naru_saves",px:"sdk3-",skip:["sdk3-sync","sdk3-naru-preview54"],meta:"sdk3-sync",ready:null})
   };
-  const keysOf=c=>Object.keys(localStorage).filter(k=>k.indexOf(c.px)===0&&c.skip.indexOf(k)<0);
+  const chOf=k=>typeof k!=="string"?null:k.indexOf("sdk2-")===0?CH.rec:k.indexOf("sdk3-")===0?CH.naru:null;
+  const localOnly=k=>/^sdk3-.*-game$/.test(k);              // 진행 중인 판: 기기 전용
+  const mine=(c,k)=>k.indexOf(c.px)===0&&c.skip.indexOf(k)<0&&k!==c.meta&&!localOnly(k);
+  const keysOf=c=>Object.keys(localStorage).filter(k=>mine(c,k));
   const snap=c=>{ const d={}; keysOf(c).forEach(k=>d[k]=localStorage.getItem(k)); return {v:1,savedAt:Date.now(),keys:d}; };
-  function apply(c,data){ keysOf(c).forEach(k=>localStorage.removeItem(k)); Object.entries((data&&data.keys)||{}).forEach(([k,v])=>{ if (k.indexOf(c.px)===0&&c.skip.indexOf(k)<0) localStorage.setItem(k,v); }); localStorage.setItem("sdk2-fresh31","1"); }
-  const meta=c=>{ try{ return JSON.parse(localStorage.getItem(c.meta)||"{}"); }catch(e){ return {}; } };
+  const same=(a,b)=>{ const ka=Object.keys(a).sort(), kb=Object.keys(b).sort(); return ka.length===kb.length&&ka.every((k,i)=>k===kb[i]&&a[k]===b[k]); };
+  const srvKeys=(c,data)=>{ const o={}; Object.entries((data&&data.keys)||{}).forEach(([k,v])=>{ if (mine(c,k)&&typeof v==="string") o[k]=v; }); return o; };
+  /* 서버 기록으로 바꾸기: 중간에 실패하면 원래 값으로 되돌리고 오류를 던진다 */
+  function apply(c,data){
+    const old=snap(c).keys, nk=srvKeys(c,data);
+    Y.applying=true;
+    try{ Object.keys(old).forEach(k=>localStorage.removeItem(k)); Object.entries(nk).forEach(([k,v])=>localStorage.setItem(k,v)); localStorage.setItem("sdk2-fresh31","1"); }
+    catch(e){ try{ keysOf(c).forEach(k=>localStorage.removeItem(k)); Object.entries(old).forEach(([k,v])=>localStorage.setItem(k,v)); }catch(_){} throw e; }
+    finally{ Y.applying=false; }
+  }
+  const meta=c=>{ try{ return JSON.parse(localStorage.getItem(c.meta)||"{}")||{}; }catch(e){ return {}; } };
   const setMeta=(c,m)=>{ try{ localStorage.setItem(c.meta,JSON.stringify(Object.assign(meta(c),m))); }catch(e){} };
   function summary(c,keys){
     try{
@@ -6326,53 +6346,94 @@ var SYNC=(function(){
       const S=JSON.parse(keys["sdk3-naru"]||"null"); if (!S) return "진행 없음"; return WORLD.RANKS[GROW.rankOf(S.ng||0)].n+" · 내공 "+WORLD.ngTxt(S.ng||0)+" · "+((S.games||[]).length)+"판";
     }catch(e){ return "알 수 없음"; }
   }
+  /* 이 기기에 지키고 싶은 기록이 있나 (처음 로그인한 기기에서 서버 기록으로 그냥 바꿔도 되는지) */
   function localHas(c){
-    try{ if (c===CH.rec){ const r=JSON.parse(localStorage.getItem("sdk2-rec")||"{}"); return [1,2,3,4,5].some(l=>(r[l]||{}).n>0)||!!(r.drill&&Object.keys(r.drill).length)||JSON.parse(localStorage.getItem("sdk2-learned")||"[]").length>0||!!localStorage.getItem("sdk2-mr"); }
-      const S=JSON.parse(localStorage.getItem("sdk3-naru")||"null"); return !!(S&&((S.ng||0)>0||(S.games||[]).length)); }catch(e){ return true; }
+    try{
+      if (c===CH.rec){ const r=JSON.parse(localStorage.getItem("sdk2-rec")||"{}"); return [1,2,3,4,5].some(l=>(r[l]||{}).n>0)||(r.hist||[]).length>0||!!(r.drill&&Object.keys(r.drill).length)||JSON.parse(localStorage.getItem("sdk2-learned")||"[]").length>0||JSON.parse(localStorage.getItem("sdk2-reps")||"[]").length>0||!!localStorage.getItem("sdk2-mr"); }
+      const S=JSON.parse(localStorage.getItem("sdk3-naru")||"null"), R=JSON.parse(localStorage.getItem("sdk3-naru-replays")||"[]");
+      if ((R||[]).length) return true; if (!S) return false;
+      const n=o=>o?Object.keys(o).length:0;
+      return (S.ng||0)>0||(S.games||[]).length>0||n(S.foes)>0||!!S.school||(S.solo&&S.solo.n>0)||n(S.exam)>0||n(S.deep)>0||(S.outfits||[]).length>0||(S.conq||0)>0||(S.visit&&Object.values(S.visit.book||{}).some(b=>b&&((b.tries||0)>0||(b.wins||0)>0)));   // 방문객이 와 있기만 한 건 진행이 아니다
+    }catch(e){ return true; }
   }
   const missing=e=>e&&(e.code==="42P01"||e.code==="PGRST205"||/does not exist|schema cache|not find the table/i.test(e.message||""));
   function changed(key){
+    const c=chOf(key); if (!c||!mine(c,key)||Y.applying) return;
+    c.gen++;
+    if (!Y.armed) return;      // 시작할 때 저장본을 다듬는 쓰기(형식 보정·날짜 넘김)는 사용자의 변경이 아니다
+    c.dirty=true; setMeta(c,{dirty:true,local:Date.now()});
     if (!Y.user) return;
-    const c=key.indexOf("sdk3-")===0?CH.naru:CH.rec; if (c.skip.indexOf(key)>=0||key===c.meta) return;
-    c.dirty=true; setMeta(c,{local:Date.now()}); clearTimeout(c.t); c.t=setTimeout(()=>push(c),/game/.test(key)?30000:4000);
+    clearTimeout(c.t); c.t=setTimeout(()=>push(c),4000);
   }
-  async function push(c){
+  const lock=(c,f)=>(c.q=c.q.then(f,f));
+  const push=c=>lock(c,()=>doPush(c));
+  const pull=c=>lock(c,()=>doPull(c));
+  async function doPush(c){
     if (!Y.sb||!Y.user||c.conflict||c.ready===false) return;
     clearTimeout(c.t);
-    const s=snap(c);
+    const g0=c.gen, s=snap(c), m=meta(c), at=new Date().toISOString();
+    let res;
     try{
-      const {data,error}=await Y.sb.from(c.table).upsert({user_id:Y.user.id,data:s,updated_at:new Date().toISOString()}).select("updated_at").single();
-      if (error){ if (c===CH.naru&&missing(error)){ c.ready=false; paint(); return; } c.err="저장 실패 · "+error.message; paint(); return; }
-      c.dirty=false; c.at=Date.now(); c.err=""; c.ready=true; setMeta(c,{remote:data.updated_at,local:s.savedAt}); paint();
-    }catch(e){ c.err="연결이 안 된다. 다음에 다시 올린다."; paint(); }
+      res=m.remote
+        ? await Y.sb.from(c.table).update({data:s,updated_at:at}).eq("user_id",Y.user.id).eq("updated_at",m.remote).select("updated_at")
+        : await Y.sb.from(c.table).insert({user_id:Y.user.id,data:s,updated_at:at}).select("updated_at");
+    }catch(e){ c.err="연결이 안 된다. 다시 연결되면 올린다."; paint(); return; }
+    const {data,error}=res||{};
+    if (error){
+      if (c===CH.naru&&missing(error)){ c.ready=false; paint(); return; }
+      if (error.code==="23505"){ return doPull(c); }        // 처음 올리려는데 서버에 이미 기록이 있다 → 받아 보고 판단
+      c.err="저장 실패 · "+error.message; paint(); return;
+    }
+    const row=Array.isArray(data)?data[0]:data;
+    if (!row){ return doPull(c); }                           // 그 사이 다른 기기가 올렸다: 덮지 않는다
+    const still=c.gen!==g0;                                  // 올리는 동안 새 입력이 있었다
+    c.dirty=still; c.at=Date.now(); c.err=""; c.ready=true; setMeta(c,{remote:row.updated_at,dirty:still});
+    paint();
+    if (still&&Y.user){ clearTimeout(c.t); c.t=setTimeout(()=>push(c),1500); }
   }
-  async function pull(c){
-    if (!Y.sb||!Y.user||c.ready===false) return false;
+  async function doPull(c){
+    if (!Y.sb||!Y.user||c.ready===false||c.conflict) return false;
+    const g0=c.gen;
     let data,error;
-    try{ ({data,error}=await Y.sb.from(c.table).select("data,updated_at").eq("user_id",Y.user.id).maybeSingle()); }catch(e){ c.err="연결이 안 된다."; paint(); return false; }
+    try{ ({data,error}=await Y.sb.from(c.table).select("data,updated_at").eq("user_id",Y.user.id).maybeSingle()); }catch(e){ c.err="연결이 안 된다. 다시 연결되면 올린다."; paint(); return false; }
     if (error){ if (c===CH.naru&&missing(error)){ c.ready=false; paint(); return false; } c.err="불러오기 실패 · "+error.message; paint(); return false; }
     c.ready=true;
     const m=meta(c);
-    if (!data||!data.data||!data.data.keys){ await push(c); return false; }
-    if (m.remote===data.updated_at){ if (c.dirty||m.local>(Date.parse(m.remote)||0)) await push(c); else { c.at=Date.now(); c.err=""; paint(); } return false; }
-    const localChanged=m.remote?(m.local||0)>(Date.parse(m.remote)||0)+2000:localHas(c);
-    if (!localChanged||(!m.remote&&!localHas(c))){
-      LEG.backup(c.name+" · 다른 기기 기록을 받기 전");
-      apply(c,data.data); setMeta(c,{remote:data.updated_at,local:Date.now()}); return true;
+    if (!data||!data.data||!data.data.keys){ setMeta(c,{remote:null}); await doPush(c); return false; }
+    if (m.remote===data.updated_at){ if (m.dirty||c.dirty) await doPush(c); else { c.at=Date.now(); c.err=""; paint(); } return false; }
+    // 서버가 이 기기가 아는 것과 다르다
+    const here=snap(c).keys, there=srvKeys(c,data.data);
+    if (same(here,there)){ c.dirty=false; setMeta(c,{remote:data.updated_at,dirty:false}); c.at=Date.now(); c.err=""; paint(); return false; }
+    const localChanged=(m.remote?(!!m.dirty||c.dirty):localHas(c))||c.gen!==g0;
+    if (!localChanged){
+      if (!LEG.backup(c.name+" · 다른 기기 기록을 받기 전")){ c.err="저장 공간이 부족해 백업을 만들지 못했다. 서버 기록을 받지 않고 이 기기 기록을 그대로 둔다."; paint(); return false; }
+      try{ apply(c,data.data); }catch(e){ c.err="서버 기록을 저장하지 못해 이 기기 기록을 그대로 둔다."; paint(); return false; }
+      c.dirty=false; setMeta(c,{remote:data.updated_at,dirty:false,local:Date.now()}); Y.frozen=true; return true;
     }
-    c.conflict={remote:data,here:summary(c,snap(c).keys),there:summary(c,data.data.keys||{})}; paint(); return false;
+    c.conflict={remote:data,here:summary(c,here),there:summary(c,data.data.keys||{})}; paint(); return false;
   }
-  async function pullAll(){ const a=await pull(CH.rec), b=await pull(CH.naru); if (a||b){ try{ sessionStorage.setItem("sdk54-syncmsg","다른 기기 기록을 불러왔다. 이 기기의 이전 기록은 백업에 남겼다."); }catch(e){} location.reload(); } }
+  async function pullAll(){
+    Y.armed=true;
+    const a=await pull(CH.rec), b=await pull(CH.naru);
+    if (a||b){ try{ sessionStorage.setItem("sdk54-syncmsg","다른 기기 기록을 불러왔다. 이 기기의 이전 기록은 백업에 남겼다."); }catch(e){} location.reload(); }
+  }
   async function resolve(k,which){
-    const c=CH[k], x=c&&c.conflict; if (!x) return; c.conflict=null;
-    if (which==="there"){ LEG.backup(c.name+" · 서버 기록으로 바꾸기 전"); apply(c,x.remote.data); setMeta(c,{remote:x.remote.updated_at,local:Date.now()}); try{ sessionStorage.setItem("sdk54-syncmsg","서버 기록으로 바꿨다. 이 기기의 기록은 백업에 남겼다."); }catch(e){} location.reload(); }
-    else { // 이 기기 기록을 쓰기로: 서버 쪽은 백업에 남기고 올린다
-      try{ const list=JSON.parse(localStorage.getItem("sdk54-backup")||"[]"); list.unshift({at:Date.now(),why:c.name+" · 버린 서버 기록",keys:x.remote.data.keys||{}}); localStorage.setItem("sdk54-backup",JSON.stringify(list.slice(0,2))); }catch(e){}
-      setMeta(c,{remote:x.remote.updated_at}); await push(c); }
+    const c=CH[k], x=c&&c.conflict; if (!x) return;
+    if (which==="there"){
+      if (!LEG.backup(c.name+" · 서버 기록으로 바꾸기 전")){ Y.msg="저장 공간이 부족해 백업을 만들지 못했다. 바꾸지 않았다."; paint(); return; }
+      try{ apply(c,x.remote.data); }catch(e){ Y.msg="서버 기록을 저장하지 못했다. 이 기기 기록을 그대로 둔다."; paint(); return; }
+      c.conflict=null; c.dirty=false; setMeta(c,{remote:x.remote.updated_at,dirty:false,local:Date.now()}); Y.frozen=true;
+      try{ sessionStorage.setItem("sdk54-syncmsg","서버 기록으로 바꿨다. 이 기기의 기록은 백업에 남겼다."); }catch(e){} location.reload(); return;
+    }
+    // 이 기기 기록을 쓰기로: 서버 쪽은 이 기기 백업에 남긴 뒤, 그 서버 버전일 때만 올린다
+    if (!LEG.backup(c.name+" · 버린 서버 기록",srvKeys(c,x.remote.data))){ Y.msg="저장 공간이 부족해 서버 기록을 백업하지 못했다. 올리지 않았다."; paint(); return; }
+    c.conflict=null; c.dirty=true; setMeta(c,{remote:x.remote.updated_at,dirty:true}); Y.msg=""; await push(c);
   }
   async function init(){
-    LEG.onChange=k=>changed("sdk2-"+k);
+    LEG.onChange=null;   // sdk2 변경은 아래 저장소 감시가 알린다 (값이 같은 저장은 변경이 아니다)
     try{ const m=sessionStorage.getItem("sdk54-syncmsg"); if (m){ sessionStorage.removeItem("sdk54-syncmsg"); Y.msg=m; setTimeout(()=>UI.toast(m,4000),600); } }catch(e){}
+    [CH.rec,CH.naru].forEach(c=>{ c.dirty=!!meta(c).dirty; });
+    setTimeout(()=>{ if (!Y.user) Y.armed=true; },0);   // 로그인 안 했으면 시작 직후부터 변경을 센다
     if (!CFG.url||!CFG.anonKey||!window.supabase){ Y.state="nocfg"; return; }
     try{
       Y.sb=window.supabase.createClient(CFG.url,CFG.anonKey,{auth:{persistSession:true,autoRefreshToken:true,storageKey:"ink-auth"}});
@@ -6380,10 +6441,17 @@ var SYNC=(function(){
       if (Y.user) pullAll();
       Y.sb.auth.onAuthStateChange((ev,ses)=>{ const was=Y.user; Y.user=ses?ses.user:null; if (!was&&Y.user){ Y.state="in"; paint(); pullAll(); } if (!Y.user){ Y.state="out"; paint(); } });
       document.addEventListener("visibilitychange",()=>{ if (!Y.user) return; if (document.hidden){ [CH.rec,CH.naru].forEach(c=>{ if (c.dirty) push(c); }); } else pullAll(); });
+      window.addEventListener("online",()=>{ if (Y.user) pullAll(); });
     }catch(e){ Y.state="nocfg"; }
   }
-  // 강호 진행(sdk3)은 STORE 를 거쳐 저장된다: localStorage.setItem 을 감싸 바뀐 키를 알린다
-  (function hook(){ try{ const o=Storage.prototype.setItem; Storage.prototype.setItem=function(k,v){ o.call(this,k,v); if (this===window.localStorage&&typeof k==="string"&&k.indexOf("sdk3-")===0) changed(k); }; }catch(e){} })();
+  /* 저장소 감시: sdk2-*·sdk3-* 키가 실제로 바뀔 때만 변경으로 센다 */
+  (function hook(){ try{
+    const S=Storage.prototype, o=S.setItem, r=S.removeItem;
+    S.setItem=function(k,v){ const w=this===window.localStorage&&chOf(k);
+      if (w&&Y.frozen&&!Y.applying&&mine(w,k)) return;   // 서버 기록으로 바꾼 뒤 새로고침 전까지: 화면에 남은 옛 상태가 다시 쓰지 못하게
+      const old=w?this.getItem(k):null; o.call(this,k,v); if (w&&old!==String(v)) changed(k); };
+    S.removeItem=function(k){ const w=this===window.localStorage&&chOf(k); const had=w&&this.getItem(k)!==null; r.call(this,k); if (had) changed(k); };
+  }catch(e){} })();
   async function auth(mode,em,pw){
     if (!/^\S+@\S+\.\S+$/.test(em)){ Y.msg="이메일 주소를 확인한다."; paint(); return; }
     if ((pw||"").length<6){ Y.msg="비밀번호는 6자 이상이다."; Y.email=em; paint(); return; }
@@ -6395,7 +6463,14 @@ var SYNC=(function(){
     Y.msg="";
     if (r.data&&r.data.session&&!Y.user){ Y.user=r.data.session.user; Y.state="in"; paint(); pullAll(); } else paint();
   }
-  async function out(){ for (const c of [CH.rec,CH.naru]) if (c.dirty) await push(c); await Y.sb.auth.signOut(); localStorage.removeItem(CH.rec.meta); localStorage.removeItem(CH.naru.meta); Y.user=null; Y.state="out"; paint(); }
+  /* 로그아웃: 안 올린 변경이 있으면 먼저 올려 본다. 올리지 못하면(충돌·연결 실패) 이 기기 기록은 그대로 두고 알린다 */
+  async function out(){
+    for (const c of [CH.rec,CH.naru]) if (c.dirty) await push(c);
+    const left=[CH.rec,CH.naru].filter(c=>c.dirty&&c.ready!==false);
+    await Y.sb.auth.signOut();
+    [CH.rec,CH.naru].forEach(c=>{ try{ localStorage.removeItem(c.meta); }catch(e){} c.conflict=null; c.err=""; });
+    Y.user=null; Y.state="out"; Y.msg=left.length?"올리지 못한 "+left.map(c=>c.name).join("·")+"은 이 기기에 그대로 남아 있다. 다시 로그인하면 비교한다.":""; paint();
+  }
   /* 설정 화면의 계정 칸 */
   const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   function card(){
@@ -6422,7 +6497,7 @@ var SYNC=(function(){
     a.querySelectorAll("[data-res]").forEach(b=>b.onclick=()=>resolve(b.dataset.res,b.dataset.w));
   }
   function paint(){ const a=document.getElementById("acc"); if (!a) return; const w=document.createElement("div"); w.innerHTML=card(); a.replaceWith(w.firstChild); bind(document); }
-  return {init,card,bind,push,pull,pullAll,resolve,get Y(){ return Y; },CH,snap,apply,summary};
+  return {init,card,bind,push,pull,pullAll,resolve,get Y(){ return Y; },CH,snap,apply,summary,localHas,meta};
 })();
 
 /* 회사 모드 (v41 스프레드시트 위장 이식).
@@ -6783,10 +6858,10 @@ var SETTINGS=(function(){
       SYNC.bind(el);
       el.querySelectorAll("[data-o]").forEach(c=>c.onchange=()=>{ LEG.setOpt(c.dataset.o,c.checked); applyAll(); });
       el.querySelector("[data-boss]").onclick=()=>OFFICE.toggle();
-      el.querySelectorAll("[data-rs]").forEach(b=>b.onclick=()=>veil('<h2>백업으로 되돌릴까</h2><p>지금 기록은 다시 백업에 남긴 뒤 되돌린다.</p>',[{t:"되돌린다",main:1,f:()=>{ if (LEG.restore(+b.dataset.rs)){ try{ sessionStorage.setItem("sdk54-syncmsg","백업으로 되돌렸다."); }catch(e){} location.reload(); } }},{t:"그대로 둔다"}]));
+      el.querySelectorAll("[data-rs]").forEach(b=>b.onclick=()=>veil('<h2>백업으로 되돌릴까</h2><p>지금 기록은 다시 백업에 남긴 뒤 되돌린다.</p>',[{t:"되돌린다",main:1,f:()=>{ if (LEG.restore(+b.dataset.rs)){ try{ sessionStorage.setItem("sdk54-syncmsg","백업으로 되돌렸다."); }catch(e){} location.reload(); } else toast("저장 공간이 부족해 지금 기록을 백업하지 못했다. 되돌리지 않았다.",4000); }},{t:"그대로 둔다"}]));
       el.querySelector("[data-exp]").onclick=STATS.exportFile;
       const f=el.querySelector("[data-file]"); el.querySelector("[data-imp]").onclick=()=>f.click(); f.onchange=e=>STATS.importFile(e.target.files[0],open);
-      el.querySelector("[data-reset]").onclick=()=>veil('<h2>강호 진행을 처음부터</h2><p>내공·장비·문파·방문록·비무 기록이 지워진다. 풀이 기록과 레이팅은 남는다.</p>',[{t:"지운다",main:1,f:()=>{ LEG.backup("강호 진행 초기화 전"); STORE.reset(); st.set(GROW.fresh()); toast("처음으로 돌아갔다."); INTRO.show(); }},{t:"그대로 둔다"}]);
+      el.querySelector("[data-reset]").onclick=()=>veil('<h2>강호 진행을 처음부터</h2><p>내공·장비·문파·방문록·비무 기록이 지워진다. 풀이 기록과 레이팅은 남는다.</p>',[{t:"지운다",main:1,f:()=>{ if (!LEG.backup("강호 진행 초기화 전")){ toast("저장 공간이 부족해 백업을 만들지 못했다. 지우지 않았다.",4000); return; } STORE.reset(); st.set(GROW.fresh()); toast("처음으로 돌아갔다."); INTRO.show(); }},{t:"그대로 둔다"}]);
     });
   }
   return {open,applyAll,ITEMS};

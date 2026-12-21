@@ -39,10 +39,10 @@ var SETTINGS=(function(){
       SYNC.bind(el);
       el.querySelectorAll("[data-o]").forEach(c=>c.onchange=()=>{ LEG.setOpt(c.dataset.o,c.checked); applyAll(); });
       el.querySelector("[data-boss]").onclick=()=>OFFICE.toggle();
-      el.querySelectorAll("[data-rs]").forEach(b=>b.onclick=()=>veil('<h2>백업으로 되돌릴까</h2><p>지금 기록은 다시 백업에 남긴 뒤 되돌린다.</p>',[{t:"되돌린다",main:1,f:()=>{ if (LEG.restore(+b.dataset.rs)){ try{ sessionStorage.setItem("sdk54-syncmsg","백업으로 되돌렸다."); }catch(e){} location.reload(); } }},{t:"그대로 둔다"}]));
+      el.querySelectorAll("[data-rs]").forEach(b=>b.onclick=()=>veil('<h2>백업으로 되돌릴까</h2><p>지금 기록은 다시 백업에 남긴 뒤 되돌린다.</p>',[{t:"되돌린다",main:1,f:()=>{ if (LEG.restore(+b.dataset.rs)){ try{ sessionStorage.setItem("sdk54-syncmsg","백업으로 되돌렸다."); }catch(e){} location.reload(); } else toast("저장 공간이 부족해 지금 기록을 백업하지 못했다. 되돌리지 않았다.",4000); }},{t:"그대로 둔다"}]));
       el.querySelector("[data-exp]").onclick=STATS.exportFile;
       const f=el.querySelector("[data-file]"); el.querySelector("[data-imp]").onclick=()=>f.click(); f.onchange=e=>STATS.importFile(e.target.files[0],open);
-      el.querySelector("[data-reset]").onclick=()=>veil('<h2>강호 진행을 처음부터</h2><p>내공·장비·문파·방문록·비무 기록이 지워진다. 풀이 기록과 레이팅은 남는다.</p>',[{t:"지운다",main:1,f:()=>{ LEG.backup("강호 진행 초기화 전"); STORE.reset(); st.set(GROW.fresh()); toast("처음으로 돌아갔다."); INTRO.show(); }},{t:"그대로 둔다"}]);
+      el.querySelector("[data-reset]").onclick=()=>veil('<h2>강호 진행을 처음부터</h2><p>내공·장비·문파·방문록·비무 기록이 지워진다. 풀이 기록과 레이팅은 남는다.</p>',[{t:"지운다",main:1,f:()=>{ if (!LEG.backup("강호 진행 초기화 전")){ toast("저장 공간이 부족해 백업을 만들지 못했다. 지우지 않았다.",4000); return; } STORE.reset(); st.set(GROW.fresh()); toast("처음으로 돌아갔다."); INTRO.show(); }},{t:"그대로 둔다"}]);
     });
   }
   return {open,applyAll,ITEMS};
