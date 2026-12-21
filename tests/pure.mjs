@@ -139,11 +139,12 @@ const mkLog=(order,secs,wrongAt)=>{ const L=[]; order.forEach((i,k)=>{ L.push({t
   T('보스는 아직 닫혀 있다',!GROW.bossOpen(S));
   r=GROW.choose(S,'jeong'); S=r.S; T('문파 선택 → 1단',S.sch.jeong.dan===1&&S.school==='jeong');
   r=GROW.training(S,{school:'jeong',pass:true}); S=r.S; r=GROW.game(S,g(null,'solo',null,90,{v:{win:null}})); S=r.S;
-  T('정검 2단: 수련 1 + 실전 목표 1 → 흰 매듭, 보스 열림',S.sch.jeong.dan===2&&S.inv.includes('b_knot')&&GROW.bossOpen(S)&&r.ev.some(e=>e.k==='bossOpen'));
+  T('정검 2단: 수련 1 + 실전 목표 1 → 흰 매듭 (v54.1: 보스는 아직 닫힘)',S.sch.jeong.dan===2&&S.inv.includes('b_knot')&&!GROW.bossOpen(S));
+  r=GROW.game(S,g('blackHat','clean',true,90)); S=r.S; T('v54.1: 두 상대를 모두 이기면 보스 열림',GROW.bossOpen(S)&&r.ev.some(e=>e.k==='bossOpen'));
   const before=S.eq.sword; S=GROW.equip(S,'s_long'); T('장착',S.eq.sword==='s_long'&&before==='s_iron');
   S=GROW.equip(S,'s_dark'); T('없는 장비는 장착 안 됨',S.eq.sword==='s_long');
   r=GROW.game(S,g('ferry','zone',true,88)); S=r.S; T('나루의 주인 승리 → 정복',S.conq===1&&r.ev.some(e=>e.k==='conq')&&S.inv.includes('r_red'));
-  T('정복 뒤 목표는 갈림길',GROW.goal(S).k==='cross');
+  T('v54.1 정복 뒤 목표: 갈림길이 아니라 실행할 수 있는 추천',GROW.goal(S).k!=='cross'&&['foe','deep','dan','weak','free','visit'].includes(GROW.goal(S).k),GROW.goal(S).k);
   T('저장본 검사: 깨진 장비 값 복구',GROW.sane(Object.assign(JSON.parse(JSON.stringify(S)),{eq:{hat:'xx',robe:'r_red',sword:'s_long',belt:'b_knot'}})).eq.hat==='h_torn');
   T('구역전 기록은 공식 기록이 아니다',S.games.find(x=>x.mode==='zone').official===false&&S.games.find(x=>x.mode==='race').official===true);
 }
@@ -156,7 +157,10 @@ const mkLog=(order,secs,wrongAt)=>{ const L=[]; order.forEach((i,k)=>{ L.push({t
   T('S 승리 뒤 12번 져서 최근 기록에서 밀려나도 숙달 1/3 유지',GROW.mastery(S)===1&&S.foes.oneArm.hist.every(h=>!h.win),GROW.mastery(S));
   T('최고 점수 영구 보존',S.foes.oneArm.best===99);
   S=GROW.choose(S,'jeong').S; S=GROW.training(S,{school:'jeong',pass:true}).S; S=GROW.game(S,G(null,'solo',null,90,{v:{win:null}})).S;
-  T('외팔 승리 + 정검 2단 → 보스 열림',GROW.bossOpen(S)&&S.unlock.ferry===1);
+  T('v54.1: 외팔 승리 + 정검 2단만으로는 보스 닫힘',!GROW.bossOpen(S));
+  { const old=JSON.parse(JSON.stringify(S)); delete old.bossRule; delete old.unlock; const M=GROW.sane(old); T('v54.1 이전 저장본(외팔 + 2단)은 예전 규칙대로 열린 채 유지',GROW.bossOpen(M)&&M.unlock.ferry===1&&M.bossRule===2); }
+  S=GROW.game(S,G('blackHat','clean',true,90)).S;
+  T('외팔 + 검은 삿갓 승리 → 보스 열림',GROW.bossOpen(S)&&S.unlock.ferry===1);
   S=GROW.choose(S,'sim').S;
   T('심검 1단으로 바꿔도 보스 열림 유지',S.school==='sim'&&S.sch.sim.dan===1&&GROW.bossOpen(S));
   const raw=JSON.parse(JSON.stringify(S)); delete raw.unlock; raw.sch.jeong.dan=1;  // 저장본에서 해금 기록이 빠진 경우
@@ -203,7 +207,7 @@ const mkLog=(order,secs,wrongAt)=>{ const L=[]; order.forEach((i,k)=>{ L.push({t
   N=GROW.nextAfter(GROW.fresh(),G('oneArm',false,{review:{id:'r'}}),[]); T('B1 복기 거리가 있는 패배 → 놓친 한 수',N.main.k==='review'&&N.sub.k==='again');
   N=GROW.nextAfter(GROW.fresh(),G('oneArm',false),[]); T('B1 그냥 패배 → 다시 겨룬다',N.main.k==='again'&&N.main.t==='다시 겨룬다');
   let B=pre('jeong'); B.sch.jeong.goal=1; N=GROW.nextAfter(B,G('oneArm',true),[]); T('B1 수련만 남음 → 사부에게',N.main.k==='train');
-  let C=GROW.fresh(); N=GROW.nextAfter(C,G('oneArm',true),[]); T('B1 재대결 승리 → 기록 경신',N.main.k==='again'&&N.main.t==='기록 경신 도전');
+  let C=GROW.fresh(); N=GROW.nextAfter(C,G('oneArm',true),[]); T('B1 재대결 승리 → 기록 경신',N.main.k==='again'&&N.main.t==='기록 경신');
 }
 
 // 구역 소유 회귀 사례 (GPT 검산): 고정 퍼즐 6번, 가까운 칸부터 모형, 그의 절반 시점

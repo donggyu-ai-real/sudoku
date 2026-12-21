@@ -20,7 +20,7 @@ with sync_playwright() as pw:
   p.reload()
   p.wait_for_selector('.who-me[data-skin-id=rank2] img')
   assert p.locator('.scene .badge').inner_text()=='흰 매듭'
-  assert p.evaluate("Object.keys(localStorage).every(k=>k.startsWith('sdk3-naru-preview54')||k.startsWith('sdk2-'))")  # v54: 풀이 기록 저장소(sdk2-)
+  assert p.evaluate("Object.keys(localStorage).every(k=>k.startsWith('sdk3-naru-preview54')||k.startsWith('sdk2-')||k==='sdk3-sync')")  # v54: 풀이 기록 저장소(sdk2-), v54.1: 동기화 상태(sdk3-sync)
   p.evaluate("""()=>{const s=JSON.parse(localStorage['sdk3-naru-preview54']);s.ng=300;s.inv=Object.keys(WORLD.ITEMS);localStorage['sdk3-naru-preview54']=JSON.stringify(s)}""")
   p.reload();p.click('#tabs [data-tab=hang]');p.click('[data-r=gear]')
   assert p.locator('.fits [data-id]:not(.lk)').count()==13

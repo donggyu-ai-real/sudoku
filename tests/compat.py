@@ -56,7 +56,7 @@ try:
     p.goto(N); p.wait_for_timeout(1200)
     T('다시 새 판: 차림 유지',p.evaluate("ROBES.current(UI.st.S)")=='s_long')
     T('본편 sdk2 키는 그대로',p.evaluate("localStorage.getItem('sdk2-mr')")=='{"v":2,"ng":180,"mark":"v41"}' and p.evaluate("localStorage.getItem('sdk2-rec')")=='x')
-    T('정해진 키만 씀 (sdk3-naru, sdk3-naru-game, v52 판 저장 sdk3-naru-replays)',p.evaluate("Object.keys(localStorage).filter(k=>k.startsWith('sdk3-')).every(k=>k==='sdk3-naru'||k==='sdk3-naru-game'||k==='sdk3-naru-replays')"))
+    T('정해진 키만 씀 (sdk3-naru, sdk3-naru-game, v52 판 저장 sdk3-naru-replays, v54 동기화 상태 sdk3-sync)',p.evaluate("Object.keys(localStorage).filter(k=>k.startsWith('sdk3-')).every(k=>k==='sdk3-naru'||k==='sdk3-naru-game'||k==='sdk3-naru-replays'||k==='sdk3-sync'||k==='sdk3-free-game')"))
     # v52 → 이전 판 → v52: 새 필드와 판 저장 키가 살아남는지 (이전 판이 저장을 다시 써도)
     p.evaluate("""(()=>{const S=JSON.parse(localStorage.getItem('sdk3-naru'));S.deep={oneArm:{tier:2,tries:[0,3,1,0],wins:[0,1,1,0],best:[null,80,77,null],first:[null,1,2,null],title:0}};
       S.visit={q:3,day:20000,wait:[{id:'v_tea',day:20000,puz:'0'.repeat(81),sol:'1'.repeat(81),pi:5}],book:{v_tea:{met:1,wins:0,tries:1}},used:{}};S.exam={kwae:{tries:1,pass:0}};
