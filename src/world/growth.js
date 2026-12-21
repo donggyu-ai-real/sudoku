@@ -151,31 +151,31 @@ var GROW=(function(){
      k: cross(강 건너기) place(장소로) foe(상대에게) train(사부에게) review(복기) again(같은 상대·새 판) home */
   function nextAfter(S,g,ev){
     const has=k=>ev.some(e=>e.k===k), f=g.foe?W.FOES[g.foe]:null, win=g.v&&g.v.win;
-    const again={k:"again",foe:g.foe,t:f?(win?"기록 경신 도전":"다시 겨룬다"):"한 판 더"};
-    const home={k:"home",t:"나루터 객잔으로"};
+    const again={k:"again",foe:g.foe,t:f?(win?"기록 경신":"다시 겨룬다"):"한 판 더"};
+    const home={k:"home",t:"객잔으로"};
     if (g.kind==="exam") return win?{main:{k:"train",t:"사부에게"},sub:home}:{main:{k:"again",t:"다시 청한다"},sub:{k:"train",t:"사부에게"}};
-    if (g.kind==="ghost") return {main:{k:"again",t:win?"한 번 더 그때의 나와":"다시 그때의 나와"},sub:{k:"rec",t:"기록으로"}};
+    if (g.kind==="ghost") return {main:{k:"again",t:"다시 겨룬다"},sub:{k:"rec",t:"기록으로"}};
     if (g.kind==="visit"){
-      const ag={k:"again",vid:g.vid,rematch:g.rematch,t:win?"기록 경신 도전":"다시 겨룬다"};
-      if (win) return {main:{k:"book",id:g.vid,t:"방문록을 펼친다"},sub:home};
+      const ag={k:"again",vid:g.vid,rematch:g.rematch,t:win?"기록 경신":"다시 겨룬다"};
+      if (win) return {main:{k:"book",id:g.vid,t:"방문록 보기"},sub:home};
       return {main:ag,sub:home};
     }
     if (g.kind==="deep"){
-      const ag={k:"again",foe:g.foe,tier:g.tier,t:win?"이 단계 기록 경신":"다시 겨룬다"};
+      const ag={k:"again",foe:g.foe,tier:g.tier,t:win?"기록 경신":"다시 겨룬다"};
       if (win && g.tier<3 && deepOpen(S,g.foe)>g.tier) return {main:{k:"deep",foe:g.foe,tier:g.tier+1,t:"심화 "+(g.tier+1)+"단으로"},sub:ag};
-      if (!win && g.review) return {main:{k:"review",id:g.review.id,t:"놓친 한 수 다시 풀기"},sub:ag};
+      if (!win && g.review) return {main:{k:"review",id:g.review.id,t:"막힌 수 복기"},sub:ag};
       return {main:win?home:ag,sub:win?ag:home};
     }
     if (has("conq")) return {main:{k:"cross",t:"정복 장면"},sub:home};
-    if (has("bossOpen")) return {main:{k:"foe",foe:"ferry",t:"선착장의 나루의 주인에게"},sub:again};
+    if (has("bossOpen")) return {main:{k:"foe",foe:"ferry",t:"나루의 주인에게"},sub:again};
     if (S.school){ const my=S.sch[S.school], need=W.DAN[my.dan+1];
-      if (need && my.goal>=need.goal && my.tr<need.tr) return {main:{k:"train",t:"사부에게 · 수련 "+(need.tr-my.tr)+"번 남음"},sub:again}; }
+      if (need && my.goal>=need.goal && my.tr<need.tr) return {main:{k:"train",t:"사부에게"},sub:again}; }
     if (f && win && ev.some(e=>e.k==="firstWin") && !f.boss){
       const nx=["oneArm","blackHat"].find(id=>id!==g.foe&&!beaten(S,id));
       if (nx) return {main:{k:"foe",foe:nx,t:W.FOES[nx].n+"에게"},sub:again};
-      if (bossOpen(S)) return {main:{k:"foe",foe:"ferry",t:"선착장의 나루의 주인에게"},sub:again};
+      if (bossOpen(S)) return {main:{k:"foe",foe:"ferry",t:"나루의 주인에게"},sub:again};
     }
-    if (f && !win && g.review) return {main:{k:"review",id:g.review.id,t:"놓친 한 수 다시 풀기"},sub:again};
+    if (f && !win && g.review) return {main:{k:"review",id:g.review.id,t:"막힌 수 복기"},sub:again};
     return {main:again,sub:home};
   }
   /* 복기 결과: 공식 기록·내공·승률과 무관. 같은 국면을 반복해도 보상은 없다 */

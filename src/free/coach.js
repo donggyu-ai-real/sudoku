@@ -25,6 +25,8 @@ var COACH=(function(){
     else if (/[0-9]/.test(ch)) b=hasB(+ch)&&!(isRo&&[1,7,8].indexOf(+ch)>=0); else b=/[LMNRlmnr]$/.test(ch);
     return w+(b?withB:noB);
   }
+  // 서술격 조사: 받침 있으면 '이다', 없으면 '다'. 끝의 괄호 설명은 건너뛰고 본다 ("연쇄 활용(45%)" → 활용이다)
+  function cop(w){ const base=String(w).replace(/\s*\([^()]*\)\s*$/,""); return w+(josa(base,"이","")===base+"이"?"이다":"다"); }
   function blocker(g,i,d){ for (const p of PEERS[i]) if (g[p]===d) return {cell:p,w:ROW(p)===ROW(i)?"행":COL(p)===COL(i)?"열":"박스"}; return null; }
 
   /* ---- 수 분류 ---- */
@@ -196,17 +198,17 @@ var COACH=(function(){
   function summary(R,A,D){
     const out=[], lv=LVN[R.level], pc=D.prof.cnt, need=[];
     if (pc.naked) need.push("하나만 남은 칸 "+pc.naked+"번"); if (pc.pointing) need.push("포인팅 "+pc.pointing+"번"); if (pc.pair) need.push("네이키드 페어 "+pc.pair+"번"); if (pc.xwing) need.push("X-Wing "+pc.xwing+"번");
-    out.push("이번 "+lv+" 판은 "+(need.length?need.join(", ")+"이 필요한 판이었고, ":"크로스해칭과 행·열 찾기만으로 풀리는 판이었고, ")+"둘 수 있는 수가 하나뿐인 외길 구간이 "+D.forced+"번 있었다.");
+    out.push("이번 "+lv+" 판은 "+(need.length?josa(need.join(", "),"이","가")+" 필요한 판이었고, ":"크로스해칭과 행·열 찾기만으로 풀리는 판이었고, ")+"둘 수 있는 수가 하나뿐인 외길 구간이 "+D.forced+"번 있었다.");
     if (D.myAvg!=null){ const diff=R.sec-D.myAvg; out.push("기록은 "+fmt(R.sec)+". 내 "+lv+" 평균("+fmt(D.myAvg)+")보다 "+secTxt(Math.abs(diff))+" "+(diff<=0?"빨랐다":"느렸다")+(D.rank?" ("+(D.nOthers+1)+"판 중 "+D.rank+"번째)":"")+"."); }
     const strengths=[];
     if (D.chainRate>=.45) strengths.push("넣은 숫자 덕분에 새로 생긴 수를 바로 이어 두는 연쇄 활용("+Math.round(D.chainRate*100)+"%)");
     if (D.withD.length&&D.avgDelay<=15) strengths.push("풀 수 있게 된 수를 평균 "+Math.round(D.avgDelay)+"초 만에 찾아내는 발견 속도");
     if (!A.wrongs.length) strengths.push("실수 없는 정확도");
-    if (strengths.length) out.push("가장 좋았던 것은 "+strengths[0]+"다.");
+    if (strengths.length) out.push("가장 좋았던 것은 "+cop(strengths[0])+".");
     const dg=D.byDigit.map((x,d)=>({d,...x})).filter(x=>x.n>=2).sort((a,b)=>b.av-a.av)[0];
     const bx=D.byBox.map((x,b)=>({b,...x})).filter(x=>x.n>=2).sort((a,b)=>b.av-a.av)[0];
-    if (dg&&dg.av>D.avgDelay*1.6&&dg.av>=20) out.push("시간이 가장 많이 샌 곳은 숫자 "+dg.d+"다. 풀 수 있게 된 뒤 찾기까지 평균 "+secTxt(dg.av)+"가 걸렸다. 전체 평균("+secTxt(D.avgDelay)+")의 "+(dg.av/Math.max(1,D.avgDelay)).toFixed(1)+"배다.");
-    else if (bx&&bx.av>D.avgDelay*1.6&&bx.av>=20) out.push("시간이 가장 많이 샌 곳은 "+BOXN[bx.b]+" 박스다. 거기서 풀 수 있는 수를 찾기까지 평균 "+secTxt(bx.av)+"가 걸렸다.");
+    if (dg&&dg.av>D.avgDelay*1.6&&dg.av>=20) out.push("시간이 가장 많이 샌 곳은 숫자 "+cop(dg.d)+". 풀 수 있게 된 뒤 찾기까지 평균 "+josa(secTxt(dg.av),"이","가")+" 걸렸다. 전체 평균("+secTxt(D.avgDelay)+")의 "+(dg.av/Math.max(1,D.avgDelay)).toFixed(1)+"배다.");
+    else if (bx&&bx.av>D.avgDelay*1.6&&bx.av>=20) out.push("시간이 가장 많이 샌 곳은 "+BOXN[bx.b]+" 박스다. 거기서 풀 수 있는 수를 찾기까지 평균 "+josa(secTxt(bx.av),"이","가")+" 걸렸다.");
     const miss=A.stalls.filter(s=>s.kind==="놓침형").length, gobi=A.stalls.filter(s=>s.kind==="고비형").length;
     if (miss) out.push("길게 막힌 "+A.stalls.length+"번 중 "+miss+"번은 둘 수 있는 수가 3개 이상 있었는데 못 본 '놓침형'이었다. 실력보다 훑는 순서의 문제다.");
     else if (gobi) out.push("길게 막힌 구간은 둘 수 있는 수가 한두 개뿐인 '고비형'이었다. 이런 구간은 막히는 게 정상이고, 기법을 늘리면 줄어든다.");
@@ -219,9 +221,9 @@ var COACH=(function(){
     const dg=D.byDigit.map((x,d)=>({d,...x})).filter(x=>x.n>=2).sort((a,b)=>b.av-a.av)[0];
     const careless=A.wrongs.filter(w=>w.b).length;
     if (miss) out.push(["훑는 순서를 고정한다","놓침형 막힘이 "+miss+"번 있었다. 막히면 숫자 1부터 9까지 차례로, 박스 9개를 빠짐없이 도는 순서를 지킨다. 60초 드릴 '박스 찾기'로 이 순서를 몸에 익힌다.","박스 찾기 드릴","drill","box"]);
-    if (tl&&tb&&tl.n>=2&&tl.d/tl.n>(tb.d/tb.n)*1.6) out.push(["행·열 기준 훑기를 더한다","행·열 찾기로 풀리는 수는 발견까지 평균 "+secTxt(tl.d/tl.n)+"가 걸렸다. 크로스해칭(평균 "+secTxt(tb.d/tb.n)+")보다 훨씬 늦다. 빈칸이 3~4개 남은 행과 열을 따로 보는 단계를 넣는다.","줄 찾기 드릴","drill","line"]);
-    if (tn&&tn.n>=1&&(tn.d/tn.n)>=40) out.push(["'하나만 남은 칸' 세기를 빠르게","이 기법이 필요한 수는 발견까지 평균 "+secTxt(tn.d/tn.n)+"가 걸렸다. 숫자가 6~7개 찬 행과 열이 만나는 빈칸부터 1~9를 센다.","칸 숫자 드릴","drill","naked"]);
-    if (dg&&dg.av>D.avgDelay*1.6&&dg.av>=20) out.push(["이번 판은 "+dg.d+" 찾기가 가장 오래 걸렸다","숫자 "+iga(dg.d)+" 들어갈 칸을 찾는 데 평균 "+secTxt(dg.av)+"가 걸렸다. 한 판 기록이라 약점이라고 단정하긴 이르다. 다음 판에서는 "+iga(dg.d)+" 들어갈 박스부터 한 번 본다.",null]);
+    if (tl&&tb&&tl.n>=2&&tl.d/tl.n>(tb.d/tb.n)*1.6) out.push(["행·열 기준 훑기를 더한다","행·열 찾기로 풀리는 수는 발견까지 평균 "+josa(secTxt(tl.d/tl.n),"이","가")+" 걸렸다. 크로스해칭(평균 "+secTxt(tb.d/tb.n)+")보다 훨씬 늦다. 빈칸이 3~4개 남은 행과 열을 따로 보는 단계를 넣는다.","줄 찾기 드릴","drill","line"]);
+    if (tn&&tn.n>=1&&(tn.d/tn.n)>=40) out.push(["'하나만 남은 칸' 세기를 빠르게","이 기법이 필요한 수는 발견까지 평균 "+josa(secTxt(tn.d/tn.n),"이","가")+" 걸렸다. 숫자가 6~7개 찬 행과 열이 만나는 빈칸부터 1~9를 센다.","칸 숫자 드릴","drill","naked"]);
+    if (dg&&dg.av>D.avgDelay*1.6&&dg.av>=20) out.push(["이번 판은 "+dg.d+" 찾기가 가장 오래 걸렸다","숫자 "+iga(dg.d)+" 들어갈 칸을 찾는 데 평균 "+josa(secTxt(dg.av),"이","가")+" 걸렸다. 한 판 기록이라 약점이라고 단정하긴 이르다. 다음 판에서는 "+iga(dg.d)+" 들어갈 박스부터 한 번 본다.",null]);
     if (D.chainRate<.3&&D.det.length>8) out.push(["넣은 숫자 주변부터 본다","숫자를 넣은 뒤 그 덕분에 생긴 수를 바로 이어 둔 비율이 "+Math.round(D.chainRate*100)+"%다. 숫자 하나를 넣으면 그 칸의 행·열·박스에서 새로 풀리는 칸이 없는지 먼저 본다.",null]);
     if (careless) out.push(["넣기 전 "+(D.dir.열>=D.dir.행&&D.dir.열>=D.dir.박스?"열":D.dir.행>=D.dir.박스?"행":"박스")+" 확인","이미 있는 숫자와 겹친 실수가 "+careless+"번이다(행 "+D.dir.행+" · 열 "+D.dir.열+" · 박스 "+D.dir.박스+")."+(D.rushed?" 그중 "+D.rushed+"번은 직전 수 뒤 4초 안에 넣은 성급한 수였다.":"")+" 숫자를 넣기 직전에 가장 자주 놓친 방향을 한 번 더 본다.",null]);
     if (A.guesses.length>=3) out.push(["근거를 한 번 더 말해 본다","앱이 근거를 못 짚은 수가 "+A.guesses.length+"번이다. 직접 추론했다면 문제없다. '이 칸이어야 하는 이유'가 한 문장으로 안 나왔다면, 두 후보를 메모해 두고 다른 곳을 먼저 푼다.","포인팅 가르침","lesson","3"]);
@@ -231,7 +233,7 @@ var COACH=(function(){
   function headline(A,R){
     const n=A.places.length, easy=(A.tech.box?A.tech.box.n:0)+(A.tech.line?A.tech.line.n:0);
     let h=fmt(R.sec)+" 동안 "+n+"수를 직접 뒀다"+(n?" (크로스해칭·행열 찾기 "+Math.round(easy/n*100)+"%)":"")+". ";
-    h+=!A.stalls.length?"길게 막힌 구간 없이 고르게 풀었다.":"길게 막힌 구간이 "+A.stalls.length+"번 있었고, 가장 길었던 것은 "+fmt(Math.max(...A.stalls.map(s=>s.dur)))+"다.";
+    h+=!A.stalls.length?"길게 막힌 구간 없이 고르게 풀었다.":"길게 막힌 구간이 "+A.stalls.length+"번 있었고, 가장 길었던 것은 "+cop(secTxt(Math.max(...A.stalls.map(s=>s.dur))))+".";
     return h;
   }
   function weakMode(A){
@@ -243,7 +245,7 @@ var COACH=(function(){
   }
   function singleWhy(g,i,d,t){
     const has=cells=>cells.find(j=>g[j]===d);
-    if (t==="naked") return {area:PEERS[i],keys:[],text:cellN(i)+"에는 "+d+"만 남는다. 같은 행·열·박스에 "+d+"를 뺀 숫자가 다 있다."};
+    if (t==="naked") return {area:PEERS[i],keys:[],text:cellN(i)+"에는 "+d+"만 남는다. 같은 행·열·박스에 "+eul(d)+" 뺀 숫자가 다 있다."};
     let unit=t==="box"?UNITS[18+BOX(i)]:[UNITS[ROW(i)],UNITS[9+COL(i)]].find(u=>u.cells.filter(j=>!g[j]).every(j=>j===i||PEERS[j].some(p=>g[p]===d)));
     if (!unit) unit=UNITS[ROW(i)];
     const keys=new Set();
@@ -312,10 +314,10 @@ var COACH=(function(){
       out.box.forEach((o,b)=>{ if (o.games>=3) out.flags.push({k:"box",b,text:BOXN[b]+" 박스에서 늦은 판이 "+n+"판 중 "+o.games+"판이다.",drill:"box"}); });
       const tl=out.tech.line, tb=out.tech.box, tn=out.tech.naked;
       if (tl&&tb&&tl.games>=3&&tl.d/tl.n>(tb.d/tb.n)*1.6) out.flags.push({k:"line",text:"행·열 찾기로 풀리는 수를 크로스해칭보다 평균 "+((tl.d/tl.n)/(tb.d/tb.n)).toFixed(1)+"배 늦게 찾는다 ("+tl.games+"판).",drill:"line",lesson:1});
-      if (tn&&tn.games>=3&&tn.d/tn.n>=40) out.flags.push({k:"naked",text:"하나만 남은 칸이 필요한 수를 찾는 데 평균 "+secTxt(tn.d/tn.n)+"가 걸린다 ("+tn.games+"판).",drill:"naked",lesson:2});
+      if (tn&&tn.games>=3&&tn.d/tn.n>=40) out.flags.push({k:"naked",text:"하나만 남은 칸이 필요한 수를 찾는 데 평균 "+josa(secTxt(tn.d/tn.n),"이","가")+" 걸린다 ("+tn.games+"판).",drill:"naked",lesson:2});
       if (out.stall["놓침형"]>=3) out.flags.push({k:"miss",text:"둘 수 있는 수가 3개 이상인데 오래 멈춘 '놓침형' 막힘이 "+out.stall["놓침형"]+"번이다.",drill:"box",lesson:0});
       const dirMax=Object.entries(out.dir).sort((a,b)=>b[1]-a[1])[0];
-      if (dirMax[1]>=3) out.flags.push({k:"dir",text:"이미 같은 "+dirMax[0]+"에 있는 숫자를 넣은 실수가 "+dirMax[1]+"번이다. 넣기 전에 "+dirMax[0]+"을 한 번 더 본다."});
+      if (dirMax[1]>=3) out.flags.push({k:"dir",text:"이미 같은 "+dirMax[0]+"에 있는 숫자를 넣은 실수가 "+dirMax[1]+"번이다. 넣기 전에 "+josa(dirMax[0],"을","를")+" 한 번 더 본다."});
     }
     return out;
   }

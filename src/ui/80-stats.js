@@ -3,7 +3,7 @@
      공식 기록 — 자유 스도쿠 실전, 혼자 풀기, 기본 상대 추월전·정확성 비무 (레이팅·실력 통계에 들어간다)
      방문객 기록 — 오늘의 방문객과 겨룬 판 (첫 판)
      재대결 — 방문록에서 그때 그 판으로, 또는 진 손님의 같은 판으로 다시 겨룬 판
-     연습 기록 — 구역전·심화·사범 시험·과거의 나 (공식 기록과 따로)
+     구역전 전적 — 나루의 주인과의 구역전 / 연습 기록 — 심화·사범 시험 (공식 기록과 따로) / 과거의 나
    자유 연습 판은 어디에도 남지 않는다(v41 규칙). */
 var STATS=(function(){
   "use strict";
@@ -15,10 +15,11 @@ var STATS=(function(){
   function cat(g){
     if (g.kind==="ghost") return "past";
     if (g.kind==="visit") return g.same?"re":"visit";
-    if (g.kind==="deep"||g.kind==="exam"||g.mode==="zone") return "prac";
+    if (g.kind==="deep"||g.kind==="exam") return "prac";
+    if (g.mode==="zone") return "zone";   // 나루의 주인과의 구역전: 연습이 아니라 구역전 전적으로 따로 센다
     return g.official?"off":"prac";
   }
-  const CATN={off:"공식",visit:"방문객",re:"재대결",prac:"연습",past:"과거의 나"};
+  const CATN={off:"공식",zone:"구역전",visit:"방문객",re:"재대결",prac:"연습",past:"과거의 나"};
   const MN={solo:"혼자 풀기",race:"추월전",clean:"정확성 비무",zone:"구역전"};
   const KN={deep:"심화",exam:"사범 시험"};
   function gname(g){ return g.kind==="visit"&&g.vid&&VISIT.V[g.vid]?VISIT.V[g.vid].n:g.kind==="ghost"?"그때의 나":g.kind==="exam"?"객잔의 사부":g.foe&&WORLD.FOES[g.foe]?WORLD.FOES[g.foe].n:""; }
@@ -28,10 +29,10 @@ var STATS=(function(){
     const R=LEG.rating(), H=LEG.rec.hist||[], S=st.S, G=S.games||[];
     const t=R.hist.length?LEG.tierOf(R.r):null;
     const n=[1,2,3,4,5].reduce((a,l)=>a+((LEG.rec[l]||{}).n||0),0);
-    show("hub-rec hub",'<div class="pad"><h1>기록</h1><div class="sumrow"><div><b>'+(t?R.r:"–")+'</b><span>'+(t?t.name+' · 레이팅':'레이팅 (첫 공식 판 뒤)')+'</span></div><div><b>'+n+'</b><span>공식 풀이</span></div><div><b>'+G.filter(g=>cat(g)==="off"&&g.win===true).length+'</b><span>공식 비무 승</span></div></div>'+
+    show("hub-rec hub",'<div class="pad"><h1>기록</h1><div class="sumrow"><div><b>'+(t?R.r:"–")+'</b><span>'+(t?(LEG.ratingState().prov?'레이팅 · 측정 중 '+LEG.ratingState().n+'/'+LEG.PROV:t.name+' · 레이팅'):'레이팅 (첫 공식 판 뒤)')+'</span></div><div><b>'+n+'</b><span>공식 풀이</span></div><div><b>'+G.filter(g=>cat(g)==="off"&&g.win===true).length+'</b><span>공식 비무 승</span></div></div>'+
       '<div class="hlist">'+
       row("skill","실력 통계","난이도별 실력 변화 · 등급 분포 · 평균 시간 · 최고 기록 · 레이팅 · 오답과 약점")+
-      row("duels","비무 전적","공식 · 방문객 · 재대결 · 연습 기록을 나눠 본다 · "+G.length+"판")+
+      row("duels","비무 전적","공식 · 구역전 · 방문객 · 재대결 · 연습을 나눠 본다 · "+G.length+"판")+
       row("coach","코치 분석","최근 "+LEG.reps().length+"판의 풀이 과정 분석")+
       row("past","과거의 나","입력 기록이 남은 판으로 그때의 나와 다시 겨룬다")+
       row("hist","풀이 기록 조회","예전 숫자 노트 기록을 포함한 공식 풀이 "+H.length+"판")+
@@ -59,7 +60,7 @@ var STATS=(function(){
     const avgS=H.length?Math.round(H.reduce((a,h)=>a+h.s,0)/H.length):null;
     const W=C.weakness(LEG.reps());
     let h='<div class="pad"><button class="back" data-back>기록</button><h1>실력 통계</h1>';
-    h+='<h3>레이팅</h3>'+(t?'<div class="sumrow"><div><b>'+R.r+'</b><span>'+t.name+(t.next?' · '+t.next[1]+'까지 '+(t.next[0]-R.r):'')+'</span></div><div><b>'+R.peak+'</b><span>최고 레이팅</span></div><div><b>'+(wd==null?'–':(wd>=0?'+':'−')+Math.abs(wd))+'</b><span>최근 7일</span></div></div>'+svgLine(R.hist.slice(-60).map(x=>x.r),{lab:v=>Math.round(v)}):'<p class="sm">공식 판을 하나 끝내면 레이팅을 잰다.</p>');
+    h+='<h3>레이팅</h3>'+(t&&LEG.ratingState().prov?'<p class="sm">초기 측정 중이다 ('+LEG.ratingState().n+'/'+LEG.PROV+'판). 공식 판이 '+LEG.PROV+'판 쌓이면 등급이 자리 잡는다.</p>':'')+(t?'<div class="sumrow"><div><b>'+R.r+'</b><span>'+(LEG.ratingState().prov?'측정 중':t.name)+(t.next&&!LEG.ratingState().prov?' · '+t.next[1]+'까지 '+(t.next[0]-R.r):'')+'</span></div><div><b>'+R.peak+'</b><span>최고 레이팅</span></div><div><b>'+(wd==null?'–':(wd>=0?'+':'−')+Math.abs(wd))+'</b><span>최근 7일</span></div></div>'+svgLine(R.hist.slice(-60).map(x=>x.r),{lab:v=>Math.round(v)}):'<p class="sm">공식 판을 하나 끝내면 레이팅을 잰다.</p>');
     h+='<div class="seg" data-lv>'+[["all","전체"],["1","쉬움"],["2","보통"],["3","어려움"],["4","고급"],["5","전문가"]].map(x=>'<button data-v="'+x[0]+'" class="'+(LV===x[0]?"on":"")+'">'+x[1]+'</button>').join("")+'</div>';
     h+='<h3>실력 변화 <small>· 최근 30판 점수'+(LV==="all"?'':' · '+LEG.LVN[+LV])+'</small></h3>'+svgLine(recent.map(x=>x.s),{lo:0,hi:100,lab:v=>Math.round(v)});
     if (LV!=="all") h+='<h3>풀이 시간 <small>· 붉은 선은 기준 시간 '+fmt(LEG.PAR[+LV])+'</small></h3>'+svgLine(recent.map(x=>x.t/60),{lo:0,ref:LEG.PAR[+LV]/60,lab:v=>v.toFixed(1)+"분"});
@@ -79,8 +80,8 @@ var STATS=(function(){
     const cnt=k=>G.filter(g=>cat(g)===k).length;
     const fs=Object.keys(WORLD.FOES).map(id=>{ const f=st.S.foes[id]; return f&&f.tries?'<div><b>'+esc(WORLD.FOES[id].n)+'</b><span>'+f.wins+'승 '+(f.tries-f.wins)+'패'+(f.best!=null?' · 최고 '+f.best:'')+'</span></div>':""; }).join("");
     show("hubs duels",'<div class="pad"><button class="back" data-back>기록</button><h1>비무 전적</h1>'+(fs?'<div class="foes">'+fs+'</div>':'')+
-      '<div class="seg" data-df>'+[["all","전체 "+G.length],["off","공식 "+cnt("off")],["visit","방문객 "+cnt("visit")],["re","재대결 "+cnt("re")],["prac","연습 "+cnt("prac")]].map(x=>'<button data-v="'+x[0]+'" class="'+(DF===x[0]?"on":"")+'">'+x[1]+'</button>').join("")+'</div>'+
-      '<p class="sm">공식 기록만 레이팅·실력 통계에 들어간다. 방문객·재대결·연습(구역전·심화·사범 시험)·과거의 나는 따로 센다.</p>'+
+      '<div class="seg" data-df>'+[["all","전체 "+G.length],["off","공식 "+cnt("off")],["visit","방문객 "+cnt("visit")],["zone","구역전 "+cnt("zone")],["re","재대결 "+cnt("re")],["prac","연습 "+cnt("prac")]].map(x=>'<button data-v="'+x[0]+'" class="'+(DF===x[0]?"on":"")+'">'+x[1]+'</button>').join("")+'</div>'+
+      '<p class="sm">공식 기록만 레이팅·실력 통계에 들어간다. 구역전·방문객·재대결·연습(심화·사범 시험)·과거의 나는 따로 센다.</p>'+
       (list.length?list.map(g=>{ const c=cat(g); return '<div class="gl"><b><span class="ctag c-'+c+'">'+CATN[c]+'</span>'+(g.kind&&KN[g.kind]?KN[g.kind]+(g.tier?" "+g.tier+"단":"")+" · ":"")+(gname(g)?esc(gname(g))+" · ":"")+MN[g.mode]+(g.win===true?" · 승":g.win===false?" · 패":"")+(g.perfect?" · 완승":"")+'</b><span class="r">'+g.score+' '+g.grade+'</span><span class="s">'+(g.t?when(g.t):"")+' · '+fmt(g.sec)+'</span></div>'; }).join(""):'<p class="sm">이 종류의 판은 아직 없다.</p>')+'</div>',el=>{
       back(el); el.querySelectorAll("[data-df] [data-v]").forEach(b=>b.onclick=()=>{ DF=b.dataset.v; duels(); });
     });

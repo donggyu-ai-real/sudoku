@@ -47,12 +47,15 @@ var LEG=(function(){
     (rec.hist||[]).slice().reverse().forEach(h=>{ const p=perfOf(h.l,h.s); R.r=rateStep(R,p); R.peak=Math.max(R.peak,R.r); R.hist.push({r:R.r,p,l:h.l,d:h.d,t:histTs(h)||undefined}); });
     rec.rating=R; return R;
   }
+  /* 레이팅 초기 측정: 공식 판 10판까지는 한 판마다 크게 움직인다(rateStep 가중치). 그동안은 '측정 중'으로 보여 준다 */
+  const PROV=10;
+  function ratingState(){ const n=rating().hist.length; return {n,need:PROV,prov:n<PROV}; }
   function addRating(l,score){
     const R=rating(), before=R.hist.length?R.r:null, p=perfOf(l,score);
     R.r=rateStep(R,p); R.peak=Math.max(R.peak,R.r);
     const now=new Date(); R.hist.push({r:R.r,p,l,t:now.getTime(),d:(now.getMonth()+1)+"/"+now.getDate()});
     if (R.hist.length>1000) R.hist=R.hist.slice(-1000);
-    return {before,after:R.r,p};
+    return {before,after:R.r,p,n:R.hist.length,prov:R.hist.length<PROV};
   }
   const today=()=>{ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
   /* 판 하나를 기록에 남긴다 (v41 checkEnd 의 기록 부분).
@@ -135,7 +138,7 @@ var LEG=(function(){
     localStorage.setItem("sdk2-fresh31","1");
     return true;
   }
-  return {get,set,reload,LVN,TECHSUB,NEED,PAR,MULT,TIERS,LBASE,perfOf,tierOf,rating,addRating,record,practice,drillDone,learned,learn,reps,repById,streak,today,
+  return {get,set,reload,LVN,TECHSUB,NEED,PAR,MULT,TIERS,LBASE,perfOf,tierOf,rating,ratingState,addRating,PROV,record,practice,drillDone,learned,learn,reps,repById,streak,today,
     exportData,importData,backup,backups,restore,setOpt,
     get rec(){ return rec; }, get opts(){ return opts; }, set onChange(f){ onChange=f; }};
 })();

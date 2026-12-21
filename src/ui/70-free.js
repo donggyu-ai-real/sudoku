@@ -277,6 +277,7 @@ var FREE=(function(){
     const t=LEG.tierOf(rt.after), tb=rt.before==null?null:LEG.tierOf(rt.before), d=rt.before==null?null:rt.after-rt.before, up=tb&&t.i>tb.i;
     const cap=LEG.LBASE[level]+180;
     const note=up?"<b>"+C.josa(t.name,"으로","로",true)+" 올라갔다.</b>":t.next&&cap<t.next[0]&&level<5?"이 난이도로 낼 수 있는 실력치는 최대 "+cap+"이다. "+t.next[1]+"("+t.next[0]+")로 가려면 "+LEG.LVN[level+1]+" 이상을 푼다.":"이번 판 실력치 "+rt.p;
+    if (rt.prov) return '<div class="frate"><span class="tier">측정 중</span> 레이팅 '+(rt.before==null?'<b>'+rt.after+'</b>':rt.before+' → <b>'+rt.after+'</b>')+' · '+rt.n+'/'+LEG.PROV+'판<p>공식 판이 '+LEG.PROV+'판 쌓일 때까지는 한 판마다 크게 움직인다.</p></div>';
     return '<div class="frate"><span class="tier">'+t.name+'</span> 레이팅 '+(rt.before==null?'<b>'+rt.after+'</b> 첫 측정':rt.before+' → <b>'+rt.after+'</b> ('+(d>=0?'+':'−')+Math.abs(d)+')')+'<p>'+note+'</p></div>';
   }
   function tipFor(sc,d){

@@ -46,7 +46,7 @@ var RESULT=(function(){
   }
   /* 얻은 것: 차림 카드는 크게, 나머지는 한 줄씩 짧게 */
   function gainsHtml(R){
-    const gifts=[], lines=[];
+    const gifts=[], lines=[], minor=[];
     for (const e of R.ev){
       if (e.k==="ng") lines.push('내공 +'+e.n+'년');
       if (e.k==="item"||e.k==="rank"&&ROBES.find('rank'+e.r)){
@@ -57,10 +57,10 @@ var RESULT=(function(){
       if (e.k==="rank") lines.push('<b>'+WORLD.RANKS[e.r].n+'</b>의 경지');
       if (e.k==="dan") lines.push('<b>'+WORLD.SCHOOLS[e.school].n+' '+e.dan+'단</b>');
       if (e.k==="perfect") lines.push('<b>첫 완승</b> · 한 번도 틀리지 않았다');
-      if (e.k==="firstS") lines.push('나루터 숙달 '+GROW.mastery(st.S)+'/3');
+      if (e.k==="firstS") minor.push('나루터 숙달 '+GROW.mastery(st.S)+'/3 · 세 상대를 모두 S 점수로 이기면 숙달');
       if (e.k==="bossOpen") lines.push('<b>나루의 주인</b>이 상대해 준다');
       if (e.k==="conq") lines.push('<b>나루터 객잔 정복</b>');
-      if (e.k==="samePuzzle") lines.push(e.rematch?'그때 그 판으로 다시 겨룬 판이라 내공은 없다. 기록과 완승 인장은 남는다.':'같은 판을 다시 푼 판이라 완주·점수 내공은 없다. 기록은 남는다.');
+      if (e.k==="samePuzzle") minor.push(e.rematch?'그때 그 판으로 다시 겨룬 판이라 내공은 없다. 기록과 완승 인장은 남는다.':'같은 판을 다시 푼 판이라 완주·점수 내공은 없다. 기록은 남는다.');
       if (e.k==="visitFirst") lines.push(SEAL.html(e.id,{small:1})+'방문록에 <b>'+esc(VISIT.V[e.id].n)+'</b> · 이야기가 열렸다');
       if (e.k==="visitPerfect") lines.push(SEAL.html(e.id,{small:1,perfect:1})+'완승 · 인장에 테두리가 둘렸다');
       if (e.k==="outfit"){ const skin=ROBES.find(e.id); if (skin) gifts.push('<div class="gift"><img alt="" data-skin="'+e.id+'"><div><b>'+skin.name+'</b><p>'+esc(e.why)+'</p><button class="lnk" data-wear="'+e.id+'">지금 입기</button></div></div>'); }
@@ -68,7 +68,7 @@ var RESULT=(function(){
       if (e.k==="deepClear") lines.push(SEAL.html(e.tier,{small:1})+'<b>심화 '+e.tier+'단</b> 첫 승리 · 낙관을 받았다');
       if (e.k==="title") lines.push('칭호 <b>'+esc(e.n)+'</b>');
     }
-    return {gifts:gifts.join(""),lines:lines.length?'<ul class="glines">'+lines.map(x=>'<li>'+x+'</li>').join("")+'</ul>':""};
+    return {gifts:gifts.join(""),lines:lines.length?'<ul class="glines">'+lines.map(x=>'<li>'+x+'</li>').join("")+'</ul>':"",minor:minor.length?'<ul class="glines minor">'+minor.map(x=>'<li>'+x+'</li>').join("")+'</ul>':""};
   }
   /* 현재 문파 목표 한 줄: 비무 승패·점수와 따로 보여준다 */
   function schoolGoal(R){
@@ -125,18 +125,18 @@ var RESULT=(function(){
   function show_(R){
     const f=oppOf(R), t=talk(R), v=R.v, w=f?v.win:null, W=why(R), sc=R.sc;
     const say=f&&t&&t.lineWin?'<p class="say">“'+esc(w?(v.perfect&&t.linePerfect?t.linePerfect:t.lineWin):t.lineLose)+'”</p>':'';
-    const off=R.void?'기록 제외':R.kind==="deep"?'심화 기록 · 공식 기록 아님':R.kind==="visit"?(R.rematch?'방문록 재대결 · 내공 없음 · 공식 기록 아님':'손님 기록 · 공식 기록 아님'):R.kind==="exam"?'사범 시험 · 공식 기록 아님':R.kind==="ghost"?'같은 판 다시 풀기 · 공식 기록 아님':R.mode==="zone"?'연습 기록':'공식 기록';
+    const off=R.void?'기록 제외':R.kind==="deep"?'심화 기록 · 공식 기록 아님':R.kind==="visit"?(R.rematch?'방문록 재대결 · 내공 없음 · 공식 기록 아님':'손님 기록 · 공식 기록 아님'):R.kind==="exam"?'사범 시험 · 공식 기록 아님':R.kind==="ghost"?'같은 판 다시 풀기 · 공식 기록 아님':R.mode==="zone"?'구역전 전적':'공식 기록';
     const nx=GROW.nextAfter(st.S,R,R.ev), G=gainsHtml(R);
     const boss=R.kind==="foe"&&R.foe&&WORLD.FOES[R.foe].boss;
     const tag=R.void?"기록 제외":R.kind==="exam"?(w?"사범 시험 통과":"불합격"):(R.kind==="deep"?"심화 "+R.tier+"단 ":"")+(f?(w?(boss?"정복":v.perfect?"완승":"승리"):"패배"):"완주");
     const detail='<details class="more"><summary>점수 '+sc.total+' '+sc.grade+' · '+off+(f?' · 상대와 비교':'')+'</summary>'+say+(W.x||"")+
       '<div class="score"><div class="parts"><span>시간 <b>'+sc.time+'</b>/40</span><span>정확도 <b>'+sc.acc+'</b>/30</span><span>혼자 힘 <b>'+sc.ind+'</b>/30</span></div>'+
-      '<small>'+(R.P.rev?"제출 때 찾아낸 오답 "+R.P.rev+"개 −"+R.P.rev*8+". ":"")+(R.slips&&R.P.rev<R.slips?"스스로 고친 숫자 "+(R.slips-R.P.rev)+"개는 감점 없음.":"")+'</small></div>'+(R.coachSrc?'<button class="lnk" data-coach>코치 분석 · 이번 판 풀이 과정</button>':'')+(R.kind==="foe"&&R.foe?PLACE.story(R.foe):"")+'</details>';
+      '<small>'+(R.P.rev?"제출 때 찾아낸 오답 "+R.P.rev+"개 −"+R.P.rev*8+". ":"")+(R.slips&&R.P.rev<R.slips?"스스로 고친 숫자 "+(R.slips-R.P.rev)+"개는 감점 없음.":"")+'</small></div>'+G.minor+schoolGoal(R)+(R.coachSrc?'<button class="lnk" data-coach>코치 분석 · 이번 판 풀이 과정</button>':'')+(R.kind==="foe"&&R.foe?PLACE.story(R.foe):"")+'</details>';
     show("res",'<div class="rtop pad"><button class="back" data-home>나루터 객잔</button></div><div class="wrap2"><div><div class="vs '+(f?(w?"win":"lose"):"solo")+'"><canvas class="l"></canvas>'+(f?'<canvas class="r"></canvas>':'')+'<div class="st">'+(f?(w?seal(boss?"정복":v.perfect?"완승":"격파","big"):seal("패","big dim")):seal(sc.grade,"big"))+'</div></div></div>'+
-      '<div class="pad"><div class="verdict '+(f?(w?"win":"lose"):"solo")+'"><span class="vtag">'+tag+'</span><span class="vsc">'+sc.total+' '+sc.grade+'</span></div><h1>'+esc(W.h)+'</h1><p class="why">'+W.p+'</p>'+keyEv(R)+pmiss(R,w)+(R.void?'<p class="note">사람이 할 수 없을 만큼 빠르게 채운 판이라 공식 기록·레이팅·내공에 남기지 않았다.</p>':'')+
+      '<div class="pad"><div class="verdict '+(f?(w?"win":"lose"):"solo")+'">'+(R.void||R.kind==="exam"||R.kind==="deep"?'<span class="vtag">'+tag+'</span>':'')+'<span class="vsc">'+sc.total+' '+sc.grade+'</span></div><h1>'+esc(W.h)+'</h1><p class="why">'+W.p+'</p>'+keyEv(R)+pmiss(R,w)+(R.void?'<p class="note">사람이 할 수 없을 만큼 빠르게 채운 판이라 공식 기록·레이팅·내공에 남기지 않았다.</p>':'')+
       (R.kind==="ghost"?ghostCmp(R):'')+(R.ev.some(e=>e.k==="examAll")?'<blockquote class="vstory">'+esc(WORLD.EXAM_TALK.final)+'</blockquote>':'')+
       (R.ev.some(e=>e.k==="visitFirst")?'<blockquote class="vstory">'+esc(VISIT.V[R.vid].story)+'</blockquote>':'')+
-      (G.gifts?'<div class="rewards">'+G.gifts+'</div>':'')+G.lines+schoolGoal(R)+detail+'</div></div>'+
+      (G.gifts?'<div class="rewards">'+G.gifts+'</div>':'')+G.lines+detail+'</div></div>'+
       '<div class="btns"><button class="act main" data-n1'+attr(nx.main)+'>'+nx.main.t+'</button><button class="act" data-n2'+attr(nx.sub)+'>'+nx.sub.t+'</button></div>',el=>{
       const vs=el.querySelector(".vs"); vs.dataset.style=st.S.school||"jeong";
       portrait(el.querySelector("canvas.l"),look(),{full:1,bg0:w===false?"#16171b":"#22232a",bg1:"#0e0f12",rim:w===false?"#5d5a54":"#b8ad98",who:"me",pose:w===false?"lose":"win"});
@@ -159,7 +159,7 @@ var RESULT=(function(){
         UI.toast((skin?skin.name:WORLD.ITEMS[id].n)+" · 착용 중");
       });
       const cb=el.querySelector("[data-coach]"); if (cb) cb.onclick=()=>{ const back=()=>show_(Object.assign({},R,{again:1})); const rep=R.rec&&LEG.repById(R.rec.rid); if (rep) REPORT.open(rep,{back,label:"결과"}); else REPORT.fromDuel(R.coachSrc,back); };
-      if (R.rec&&R.rec.rt) { const p=el.querySelector(".why"); if (p) p.insertAdjacentHTML("afterend",'<p class="ratel">레이팅 '+(R.rec.rt.before==null?R.rec.rt.after+' · 첫 측정':R.rec.rt.before+' → '+R.rec.rt.after)+'</p>'); }
+      if (R.rec&&R.rec.rt) { const p=el.querySelector(".why"); if (p) p.insertAdjacentHTML("afterend",'<p class="ratel">레이팅 '+(R.rec.rt.before==null?R.rec.rt.after:R.rec.rt.before+' → '+R.rec.rt.after)+(R.rec.rt.prov?' · 측정 중 '+R.rec.rt.n+'/'+LEG.PROV+'판':'')+'</p>'); }
       if (window.MOMENT && !R.again && !LEG.opts.office) MOMENT.after(R,el);
     });
   }

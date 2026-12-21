@@ -84,5 +84,32 @@ with sync_playwright() as pw:
     T('정복 뒤 새 손님: 손님과 겨루기를 권한다',e("GROW.goal(UI.st.S,{}).k")=='visit' and "손님에게" in e("document.querySelector('[data-go]').innerText"))
     T('페이지 오류 없음 (진행)',not err,err[:2])
     p.close()
+
+    # ── 3. 결과·문구
+    p,err=page(b); e=p.evaluate
+    duel(p,'oneArm',120); p.wait_for_timeout(800)
+    T('결과: 승패 글자를 한 번만 (낙관에만)',e("document.querySelectorAll('.verdict .vtag').length")==0 and "100" in e("document.querySelector('.verdict').innerText") or e("document.querySelectorAll('.verdict .vtag').length")==0)
+    T('결과: 숙달·문파 목표 같은 부가 조건은 자세히 안에',e("!document.querySelector('.wrap2 > div > .pad > .sgoal') && [...document.querySelectorAll('.sgoal')].every(x=>x.closest('details'))"))
+    T('결과: 다음 행동 버튼이 짧다 (10자 이하)',all(len(t)<=10 for t in e("[...document.querySelectorAll('.btns .act')].map(b=>b.innerText.trim())")),e("[...document.querySelectorAll('.btns .act')].map(b=>b.innerText.trim())"))
+    T('결과: 레이팅 초기 측정 중',"측정 중" in e("document.querySelector('.ratel')?.innerText||''"))
+    e("STATS.skill()"); p.wait_for_timeout(300)
+    T('실력 통계: 레이팅 측정 중 안내',"측정 중" in p.inner_text('body'))
+    T('비무 전적 분류: 구역전은 구역전 전적',e("STATS.cat({kind:'foe',mode:'zone',foe:'ferry'})")=='zone')
+    e("STATS.duels()"); p.wait_for_timeout(300)
+    T('비무 전적 화면: 구역전 거름',"구역전" in e("document.querySelector('[data-df]')?.innerText||''"))
+    T('조사: 숫자 1다 → 1이다',e("COACH.josa('1','이다','다')")=='1이다' and e("COACH.josa('2','이다','다')")=='2다')
+    T('조사: 2분가 → 2분이',e("COACH.josa(COACH.secTxt(120),'이','가')")=='2분이')
+    T('조사: 박스을 → 박스를',e("COACH.josa('박스','을','를')")=='박스를')
+    T('수련 설명: 이(가) 없음',"이(가)" not in e("(()=>{try{return TRAIN.why?String(TRAIN.why):''}catch(e){return ''}})()"))
+    e("LEARN.open(LEARN.LESSONS.findIndex(x=>x.id==='pointing'))"); p.wait_for_timeout(400)
+    tx=p.inner_text('body')
+    T('포인팅: 두 자리 메모 설명 없음, 박스·한 줄·바깥 지우기',"두 자리 메모" not in tx and "한 줄" in tx and "바깥" in tx)
+    p.close()
+    # 휴대폰 숫자 입력부
+    p,err=page(b); e=p.evaluate
+    e("FREE.start(2,false)"); p.wait_for_timeout(700)
+    r=e("(()=>{const k=document.querySelector('.keys').getBoundingClientRect(),t=document.querySelector('.tools:last-of-type').getBoundingClientRect();return [k.top,k.height,t.bottom,innerHeight]})()")
+    T('휴대폰: 숫자 키를 아래쪽으로 내리고 키운다',r[0]>560 and r[1]>=58 and r[2]<=r[3],r)
+    e("FREE.quit&&0"); p.close()
     b.close()
 print(f'\n통과 {ok} · 실패 {bad}'); sys.exit(1 if bad else 0)

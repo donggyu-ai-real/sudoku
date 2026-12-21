@@ -30,7 +30,7 @@ with sync_playwright() as pw:
         T(f'{w} 손님 판: 판 위 상반신 두 사람',e("[...document.querySelectorAll('.duel canvas.av')].filter(c=>c.offsetParent).length")>=2)
         end=e("PLAY.P.plan.end"); e(f"__v50.fill({{total:{end*.6}}})"); p.wait_for_timeout(1500)
         e("document.querySelector('#moment')&&document.querySelector('#moment').click()"); p.wait_for_timeout(300)
-        T(f'{w} 결과: 승리 + 손님 이야기',p.inner_text('.vtag') in ("승리","완승") and p.locator('.vstory').count()==1)
+        T(f'{w} 결과: 승리 + 손님 이야기',p.locator('.vs.win').count()==1 and p.locator('.vstory').count()==1)
         T(f'{w} 결과: 방문록 등록 줄','방문록' in p.inner_text('.glines'))
         T(f'{w} 결과: 공식 기록 아님','공식 기록 아님' in p.inner_text('details.more summary'))
         T(f'{w} 다음: 방문록을 펼친다',p.locator('[data-n1][data-book]').count()==1)
@@ -59,7 +59,7 @@ with sync_playwright() as pw:
         e("__v50.fill({total:2000,sub:2})"); p.wait_for_timeout(500)
         if not e("document.getElementById('veil').hidden"): p.locator('#veil button').first.click(); p.wait_for_timeout(200)
         e("__v50.fixRest(20)"); p.wait_for_timeout(1500)
-        T(f'{w} 결과: 패배',"패배" in p.inner_text('.vtag'))
+        T(f'{w} 결과: 패배',p.locator('.vs.lose').count()==1 and p.locator('.verdict .vtag').count()==0)
         p.locator('[data-n1]').click(); p.wait_for_selector('[data-start]:not([disabled])')
         T(f'{w} 다시 겨룬다: 같은 판',e("UI.st.S.visit.wait.find(x=>x.id==='v_monk').puz")==monk and "탁발승" in p.inner_text('.vs .nm'))
         # 나중에

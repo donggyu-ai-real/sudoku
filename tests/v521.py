@@ -64,7 +64,7 @@ with sync_playwright() as pw:
         mid=p.inner_text('#app')
         T(f'{w} 판 도중엔 완승 가능 여부·틀린 수를 보여 주지 않음','완승이 아닌' not in mid and '틀린 숫자를 1번' not in mid and p.locator('.pmiss').count()==0)
         end=e("PLAY.P.plan.end"); e(f"__v50.fill({{total:{end*.5}}})"); p.wait_for_timeout(2600); clr()
-        T(f'{w} 이겼지만 완승 아님: 사유 표시',"승리" in p.inner_text('.vtag') and p.locator('.pmiss').count()==1 and '1번' in p.inner_text('.pmiss'))
+        T(f'{w} 이겼지만 완승 아님: 사유 표시',p.locator('.vs.win').count()==1 and "완승" not in p.inner_text('.vs .st') and p.locator('.pmiss').count()==1 and '1번' in p.inner_text('.pmiss'))
         T(f'{w} 가로 넘침 없음',e('document.documentElement.scrollWidth')<=w+1)
         T(f'{w} 페이지 오류 없음',not err,err[:2])
         p.close()

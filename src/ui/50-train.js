@@ -175,7 +175,7 @@ var TRAINUI=(function(){
     const t=T.ms/1000, pass=TRAIN.pass(T.spec,t,T.miss,done);
     const r=GROW.training(st.S,{school:T.zone?null:T.k,pass,sec:t,miss:T.miss,exam:T.exam,zone:T.zone}); st.set(r.S); if (window.MOMENT) MOMENT.events(r.ev);
     const evs=r.ev.map(e=>e.k==="ng"?"내공 +"+e.n+"년":e.k==="trPass"?"수련 통과 기록":e.k==="examPass"?"고급 국면 시험 통과 "+e.n+"번째":e.k==="dan"?WORLD.SCHOOLS[e.school].n+" "+e.dan+"단":e.k==="item"?(ROBES.find(e.id)?ROBES.find(e.id).name+" 차림 · 행장에서 착용":WORLD.ITEMS[e.id].n+" · 명패 장식"):e.k==="bossOpen"?"나루의 주인이 상대해 준다":e.k==="rank"?WORLD.RANKS[e.r].n+"의 경지":"").filter(Boolean);
-    const why=pass?"통과":(!done?"틀린 수가 허용을 넘었다":t>T.spec.limit?"시간 "+fmt(t)+" · 목표 "+fmt(T.spec.limit)+"을 넘겼다":"허용보다 많이 틀렸다");
+    const why=pass?"통과":(!done?"틀린 수가 허용을 넘었다":t>T.spec.limit?"목표 시간("+fmt(T.spec.limit)+")을 넘겼다 · "+fmt(t):"허용보다 많이 틀렸다");
     veil('<h2>'+(pass?(T.exam?"시험 통과":T.zone?"구역을 지켰다":"수련 통과"):"이번엔 통과하지 못했다")+'</h2><p>'+fmt(t)+" · 틀림 "+T.miss+" · "+why+'</p><p>'+evs.join(" · ")+'</p>',[{t:"한 번 더",main:!pass,f:()=>session({exam:T.exam,zone:T.zone})},{t:"사부에게 돌아간다",main:pass,f:menu}]);
   }
   return {detail,initiate,review,reviewList,get R(){return R;},rpick,rselect(i){ if(R) R.sel=i; },zone:()=>session({zone:true}),open,menu,session,get T(){return T;},pick,select(i){ if(T) T.sel=i; }};

@@ -75,13 +75,14 @@ var TRAIN=(function(){
     return s;
   }
   // 풀이 근거 한 줄 (실패 뒤나 맞힌 뒤에 보여준다)
+  const iga=d=>d+([0,1,3,6,7,8].indexOf(d%10)>=0?"이":"가");   // 숫자 뒤 조사: 1(일)이 · 2(이)가
   function why(g,i,d){
     const m=movesOf(g).find(x=>x.i===i&&x.d===d); if (!m) return "";
     const r=(i/9|0)+1, c=i%9+1, b=BOX(i)+1;
-    if (m.k==="hb") return b+"번 구역에서 "+d+"이(가) 들어갈 수 있는 칸은 여기 하나뿐이다.";
+    if (m.k==="hb") return b+"번 구역에서 "+iga(d)+" 들어갈 수 있는 칸은 여기 하나뿐이다.";
     if (m.k==="hl"){
       const rowOnly=SV.UNITS.some(u=>u.t==="row"&&u.cells.indexOf(i)>=0&&u.cells.filter(j=>!g[j]&&(basicCands(g)[j]&(1<<d))).length===1);
-      return (rowOnly?r+"행":c+"열")+"에서 "+d+"이(가) 들어갈 수 있는 칸은 여기 하나뿐이다.";
+      return (rowOnly?r+"행":c+"열")+"에서 "+iga(d)+" 들어갈 수 있는 칸은 여기 하나뿐이다.";
     }
     return r+"행 "+c+"열은 같은 행·열·구역에 있는 숫자를 지우면 "+d+" 하나만 남는다.";
   }
