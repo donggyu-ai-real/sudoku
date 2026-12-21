@@ -6890,7 +6890,7 @@ var SETTINGS=(function(){
       (bk.length?bk.map(b=>'<div class="gl"><b>'+when(b.at)+'</b><span class="s">'+UI.esc(b.why)+'</span><button class="act" data-rs="'+b.at+'">이 백업으로 되돌리기</button></div>').join(""):'<p class="sm">아직 자동 백업이 없다.</p>')+
       '<div class="lbtn"><button class="act" data-exp>기록 내보내기</button><button class="act" data-imp>기록 가져오기</button></div><input type="file" accept="application/json,.json" data-file hidden>'+
       '<h3>강호 진행</h3><p class="sm">경지·내공·장비·문파·방문록·비무 기록을 처음으로 되돌린다. 풀이 기록·레이팅·익힌 기법은 그대로 남는다.</p><button class="act" data-reset>강호 진행을 처음부터</button>'+
-      '<p class="sm ver">v54 · 정식 출시 후보</p></div>',el=>{
+      '<p class="sm ver">v54.1 · 최종 출시 후보</p></div>',el=>{
       el.querySelector("[data-back]").onclick=()=>NAV.home();
       SYNC.bind(el);
       el.querySelectorAll("[data-o]").forEach(c=>c.onchange=()=>{ LEG.setOpt(c.dataset.o,c.checked); applyAll(); });

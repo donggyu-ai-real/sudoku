@@ -1,6 +1,6 @@
 # 작업 안내서 (AI 에이전트용) · v54
 
-개인용 무협 스도쿠 게임 "강호록 · 나루터 객잔". v53 을 본편으로 두고 v41(숫자 노트)의 자유 스도쿠·기법·드릴·코치·통계·동기화·회사 모드·설정을 옮긴 정식 출시 후보가 v54 다.
+개인용 무협 스도쿠 게임 "강호록 · 나루터 객잔". v53 을 본편으로 두고 v41(숫자 노트)의 자유 스도쿠·기법·드릴·코치·통계·동기화·회사 모드·설정을 옮긴 정식 출시 후보가 v54, 그 최종 손질판이 v54.1 이다 (docs/v54/CHANGES-v54.1.md).
 작업 방식(검사 범위, 화면 확인, 결과물, 보고)은 WORKFLOW.md 를 따른다.
 
 ## 지켜야 할 것
@@ -49,6 +49,7 @@ qa.py → qa.html(검사용), offline.py → naru-complete.html · naru-gallery.
 python3 build.py && python3 qa.py
 node --check <(python3 -c "import re;print('\n'.join(re.findall(r'<script>(.*?)</script>',open('index.html').read(),re.S)))")
 python3 tests/v54.py          # v54 이식 기능
+python3 tests/v541.py         # v54.1 기록 기준·진행·문구
 python3 tests/sync.py         # 동기화(가짜 Supabase)
 python3 tests/pwa.py /path/v41 # 설치 앱 갱신·오프라인
 ```
