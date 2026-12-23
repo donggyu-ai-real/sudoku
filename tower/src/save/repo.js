@@ -8,7 +8,8 @@ import { migrator } from "./migrate.js";
 import { createEmitter } from "../core/emitter.js";
 import { emptyProgress, mergeProgress, checkProgress, PROGRESS_VERSION } from "../tower/progress.js";
 
-export const FILE_APP = "sudoku-tower", FILE_VERSION = 1, BACKUPS = 3;
+export const FILE_APP = "sudoku-tower";
+const FILE_VERSION = 1, BACKUPS = 3;
 const migrateProgress = migrator(PROGRESS_VERSION, {}), clone = x => JSON.parse(JSON.stringify(x));
 /** 키 순서와 상관없는 비교용 문자열 */
 export const canon = x => JSON.stringify(x, (k, v) => v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => a < b ? -1 : 1)) : v);
@@ -55,7 +56,7 @@ export function createRepo({ store, owner = "guest", now = Date.now, random = ()
     /** 다른 탭이 바꾼 내용을 받아들인다(storage 이벤트에서 부른다) */
     refresh() { return saveProgress(mem); },
     /** 서버에서 받은 진행을 합친다. 서버 쪽 세대가 더 높아 이 기기 기록을 대신하게 되면 먼저 백업한다 */
-    absorb(p) { if (readOnly) return { ok: false, code: readOnly }; if (p.epoch > mem.epoch && canon({ ...p, epoch: 0 }) !== canon({ ...mem, epoch: 0 })) { const b = backup("before-sync"); if (!b.ok) return { ok: false, code: "backup-failed" }; } return saveProgress(mergeProgress(mem, p)); },
+    absorb(p) { if (readOnly) return { ok: false, code: readOnly }; if (p.epoch > mem.epoch && canon({ ...p, epoch: 0 }) !== canon({ ...mem, epoch: 0 })) { const b = backup("before-sync"); if (!b.ok) return { ok: false, code: "backup-failed" }; } const was = canon(mem), r = saveProgress(mergeProgress(mem, p)); if (canon(mem) !== was) em.emit({ type: "progress.merged", progress: clone(mem) }); return r; },
     backup, backups: () => backups().map(({ at, why, progress }) => ({ at, why, floors: Object.values(progress.floors).filter(f => f.cleared).length })), restore(k) { const b = backups()[k]; return b ? replace(b.progress, "before-restore") : { ok: false, code: "no-backup" }; }, reset: () => replace({ ...emptyProgress(), epoch: mem.epoch }, "before-reset"),
     /** 내보내기에는 진행만 담는다. 기기 id·동기화 상태·로그인 정보는 넣지 않는다 */
     exportFile: () => JSON.stringify({ app: FILE_APP, file: FILE_VERSION, v: PROGRESS_VERSION, at: now(), progress: mem }),

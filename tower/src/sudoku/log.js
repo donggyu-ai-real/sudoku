@@ -8,7 +8,7 @@
      {t,a:"sub",bad:[칸]} 틀린 채로 끝난 제출(경기가 끝날 때만)
      {t,a:"end"}          맞게 끝냄
    u:1 이 붙은 p·e·ns 는 되돌리기로 생긴 것이다.
-   p·e·n·sub·end 는 기존 비무 기록과 뜻이 같아 기존 판정과 서로 대조할 수 있다. */
+   p·e·n·sub·end 는 기존 대결 기록과 뜻이 같아 기존 판정과 서로 대조할 수 있다. */
 import { formatGrid, parseGrid } from "./grid.js";
 
 export function emptyBoard(puz) { return { g: puz.slice(), notes: new Array(81).fill(0) }; }
