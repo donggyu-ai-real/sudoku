@@ -4,8 +4,9 @@
 
 | 검사 | 결과 |
 |---|---|
-| 엔진 `node --test tower/tests/*.test.mjs` | 77개 통과, 실패 0 |
-| 검증 도구 `python3 tower/tests/harness.py` | 37개 통과, 실패 0 |
+| 엔진·100층 데이터 `node --test tower/tests/*.test.mjs` | 83개 통과, 실패 0 |
+| 100층 게임 화면 `node tower/tests/app.mjs` | 45개 통과, 실패 0 (1층부터 100층까지 화면으로 113판 포함, 시간은 가속) |
+| 검증 도구 `python3 tower/tests/harness.py` | 37개 통과, 실패 0 (100층 통합 전 결과. `supply` 추가 뒤에는 다시 돌리지 않음) |
 | SQL `tower/tools/sql-check.sh` | 20개 통과, 실패 0 |
 | 기존 게임 회귀 | 27종 모두 통과 (아래) |
 

@@ -1,0 +1,11 @@
+[
+  { "on": "duel.started", "cues": [{ "do": "sound", "id": "start" }] },
+  { "on": "player.input", "if": { "act": "place" }, "gap": 80, "cues": [{ "do": "sound", "id": "key" }] },
+  { "on": "lead.changed", "if": { "leader": ["player", "rival"] }, "gap": 1500, "cues": [{ "do": "effect", "id": "lead", "at": "$leader", "ms": 600 }] },
+  { "on": "final.stretch", "cues": [{ "do": "effect", "id": "stretch", "at": "$who", "ms": 900 }] },
+  { "on": "rival.finished", "cues": [{ "do": "effect", "id": "finish", "at": "rival", "ms": 900 }] },
+  { "on": "zone.changed", "if": { "owner": ["player", "rival"] }, "gap": 400, "cues": [{ "do": "sound", "id": "zone" }, { "do": "effect", "id": "zone", "at": "$owner", "ms": 600 }] },
+  { "on": "zone.tie", "gap": 1000, "cues": [{ "do": "effect", "id": "tie", "at": "both", "ms": 900 }] },
+  { "on": "round.settled", "if": { "win": true }, "cues": [{ "do": "sound", "id": "win" }] },
+  { "on": "round.settled", "if": { "win": false }, "cues": [{ "do": "sound", "id": "lose" }] }
+]

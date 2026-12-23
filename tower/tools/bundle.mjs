@@ -14,5 +14,7 @@ function add(file, stack = []) {
   const left = s.match(/^.*(?:^|[;}]\s*)(import|export)\s.*/m) || s.match(/^(?:const|let) .*,\s*\w+ = .*\/\*export\*\//m); if (left) throw new Error(path.relative(root, file) + ": 다루지 못한 문장 " + left[0].slice(0, 80));
   const id = ids.size; ids.set(file, id); out.push(`/* ${path.relative(root, file)} */\n__m[${id}]=(()=>{const __e={};\n${s}\n${ex.map(n => `__e.${n}=${n};`).join("")}${tail.join("")}return __e;})();`); return id;
 }
-export function bundle() { ids.clear(); out.length = 0; add(path.join(root, "dev/harness.js")); const js = `"use strict";const __m=[];\n` + out.join("\n"); if (/<\/script/i.test(js)) throw new Error("script 닫는 태그가 들어 있다"); return fs.readFileSync(path.join(root, "dev/harness.html"), "utf8").replace('<script type="module" src="./harness.js"></script>', () => "<script>\n" + js + "\n</script>"); }
+/** 모듈 여럿을 코드 하나로. entries 는 tower/ 기준 경로 → {code, ids}: 뒤에 붙는 코드에서 __m[ids[k]] 로 쓴다 */
+export function pack(entries) { ids.clear(); out.length = 0; const at = entries.map(f => add(path.join(root, f))); return { code: `"use strict";const __m=[];\n` + out.join("\n"), ids: at }; }
+export function bundle() { const js = pack(["dev/harness.js"]).code; if (/<\/script/i.test(js)) throw new Error("script 닫는 태그가 들어 있다"); return fs.readFileSync(path.join(root, "dev/harness.html"), "utf8").replace('<script type="module" src="./harness.js"></script>', () => "<script>\n" + js + "\n</script>"); }
 if (process.argv[1] === fileURLToPath(import.meta.url)) { fs.mkdirSync(path.join(root, "dist"), { recursive: true }); const h = bundle(); fs.writeFileSync(path.join(root, "dist/tower-dev.html"), h); console.log("tower/dist/tower-dev.html", (h.length / 1024).toFixed(0) + "KB"); }

@@ -76,15 +76,17 @@
 ## 2. 마탑
 
 ```js
-const tower = createTower({ data, device, progress, active, save, latest });
+const tower = createTower({ data, device, progress, active, save, latest, supply });
 ```
+
+`supply(층 id, {tries, practice})` 는 선택이다. 이번 도전에 쓸 `rounds` 를 돌려주면 층 데이터 대신 쓴다(`loadTower` 를 거친 모양이어야 한다). 잘못된 값이면 `enter` 가 `rounds` 코드로 거절하고 횟수를 쓰지 않는다. 쓰는 예는 `app/floors.js`.
 
 | 함수 | 돌려주는 것 |
 |---|---|
 | `floors()`, `floor(id)` | `{id, no, rival, bestOf, rounds, rewards, tags, unlocked, cleared, clearedAt, tries, wins, losses, quits, voids, best:{score,sec}, fast:{sec,score}}` |
 | `summary()` | `{highest, top, cleared, wallet:{"coin/gold":15}, history:[최근 50개]}` |
 | `active()` | 진행 중인 도전 `{id, floor, no, bestOf, need, round, points:[내 승, 상대 승], practice, ready, saved}` 또는 `null` |
-| `enter(id, {practice})` | `ok` 또는 `locked`·`active-exists`·`no-floor`. 부르는 순간 도전 1회 |
+| `enter(id, {practice})` | `ok` 또는 `locked`·`active-exists`·`no-floor`·`rounds`. 부르는 순간 도전 1회 |
 | `await prepareRound({playerZones, signal})` | `{ok, spec, saved}`. 구역을 골라야 하면 `code:"need-zones"` 와 `puzzle` → 구역 3개를 골라 다시 부른다 |
 | `keep(duel.snapshot())` | 진행 중 저장. 5초마다, 그리고 화면을 떠날 때 |
 | `settleRound({id, round, result})` | 계속이면 `{done:false, win, points, next}`, 끝이면 `{done:true, outcome, firstClear, rewards, newBest, newFast, points}` |

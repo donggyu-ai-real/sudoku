@@ -1,0 +1,702 @@
+{
+  "f001": {
+    "name": "불새",
+    "region": 1,
+    "face": "r1",
+    "scene": "w1",
+    "win": "win"
+  },
+  "f002": {
+    "name": "심지기",
+    "region": 1,
+    "face": "r2",
+    "scene": "w1",
+    "win": "win"
+  },
+  "f003": {
+    "name": "뿔짐승",
+    "region": 1,
+    "face": "r3",
+    "scene": "ram",
+    "win": "win"
+  },
+  "f004": {
+    "name": "구리뱀",
+    "region": 1,
+    "face": "r4",
+    "scene": "w1",
+    "win": "win"
+  },
+  "f005": {
+    "name": "등지기",
+    "region": 1,
+    "face": "r5",
+    "scene": "w1",
+    "win": "win"
+  },
+  "f006": {
+    "name": "잿날개",
+    "region": 1,
+    "face": "r6",
+    "scene": "w1",
+    "win": "win"
+  },
+  "f007": {
+    "name": "종지기",
+    "region": 1,
+    "face": "r7",
+    "scene": "w1",
+    "win": "win"
+  },
+  "f008": {
+    "name": "붉은부리",
+    "region": 1,
+    "face": "r8",
+    "scene": "w1",
+    "win": "win"
+  },
+  "f009": {
+    "name": "들불",
+    "region": 1,
+    "face": "r9",
+    "scene": "w1",
+    "win": "win"
+  },
+  "f010": {
+    "name": "새무리",
+    "region": 1,
+    "face": "r10",
+    "scene": "w1",
+    "win": "win"
+  },
+  "f011": {
+    "name": "물비늘",
+    "region": 2,
+    "face": "r11",
+    "scene": "w2",
+    "win": "v0"
+  },
+  "f012": {
+    "name": "유리새",
+    "region": 2,
+    "face": "r12",
+    "scene": "w2",
+    "win": "v0"
+  },
+  "f013": {
+    "name": "물장수",
+    "region": 2,
+    "face": "r13",
+    "scene": "w2",
+    "win": "v0"
+  },
+  "f014": {
+    "name": "푸른아가미",
+    "region": 2,
+    "face": "r14",
+    "scene": "w2",
+    "win": "v0"
+  },
+  "f015": {
+    "name": "파도지기",
+    "region": 2,
+    "face": "r15",
+    "scene": "w2",
+    "win": "v0"
+  },
+  "f016": {
+    "name": "뱃사공",
+    "region": 2,
+    "face": "r16",
+    "scene": "w2",
+    "win": "v0"
+  },
+  "f017": {
+    "name": "수문지기",
+    "region": 2,
+    "face": "r17",
+    "scene": "w2",
+    "win": "v0"
+  },
+  "f018": {
+    "name": "심해어",
+    "region": 2,
+    "face": "r18",
+    "scene": "w2",
+    "win": "v0"
+  },
+  "f019": {
+    "name": "물뱀",
+    "region": 2,
+    "face": "r19",
+    "scene": "w2",
+    "win": "v0"
+  },
+  "f020": {
+    "name": "잠수종도롱뇽",
+    "region": 2,
+    "face": "r20",
+    "scene": "w2",
+    "win": "v0"
+  },
+  "f021": {
+    "name": "이끼사슴",
+    "region": 3,
+    "face": "r21",
+    "scene": "w3",
+    "win": "win"
+  },
+  "f022": {
+    "name": "등불나방",
+    "region": 3,
+    "face": "r22",
+    "scene": "w3",
+    "win": "win"
+  },
+  "f023": {
+    "name": "밤새",
+    "region": 3,
+    "face": "r23",
+    "scene": "w3",
+    "win": "win"
+  },
+  "f024": {
+    "name": "빈둥지",
+    "region": 3,
+    "face": "r24",
+    "scene": "w3",
+    "win": "win"
+  },
+  "f025": {
+    "name": "늙은궁수",
+    "region": 3,
+    "face": "r25",
+    "scene": "w3",
+    "win": "win"
+  },
+  "f026": {
+    "name": "안개늑대",
+    "region": 3,
+    "face": "r26",
+    "scene": "w3",
+    "win": "win"
+  },
+  "f027": {
+    "name": "숲의견습생",
+    "region": 3,
+    "face": "r27",
+    "scene": "w3",
+    "win": "win"
+  },
+  "f028": {
+    "name": "가시여우",
+    "region": 3,
+    "face": "r28",
+    "scene": "w3",
+    "win": "win"
+  },
+  "f029": {
+    "name": "뿌리술사",
+    "region": 3,
+    "face": "r29",
+    "scene": "w3",
+    "win": "win"
+  },
+  "f030": {
+    "name": "시온",
+    "region": 3,
+    "face": "r30",
+    "scene": "w3",
+    "win": "win"
+  },
+  "f031": {
+    "name": "낡은갑옷",
+    "region": 4,
+    "face": "r31",
+    "scene": "w4",
+    "win": "v1"
+  },
+  "f032": {
+    "name": "은종",
+    "region": 4,
+    "face": "r32",
+    "scene": "w4",
+    "win": "v1"
+  },
+  "f033": {
+    "name": "파수꾼",
+    "region": 4,
+    "face": "r33",
+    "scene": "w4",
+    "win": "v1"
+  },
+  "f034": {
+    "name": "날개뱀",
+    "region": 4,
+    "face": "r34",
+    "scene": "w4",
+    "win": "v1"
+  },
+  "f035": {
+    "name": "종탑기사",
+    "region": 4,
+    "face": "r35",
+    "scene": "w4",
+    "win": "v1"
+  },
+  "f036": {
+    "name": "구름매",
+    "region": 4,
+    "face": "r36",
+    "scene": "w4",
+    "win": "v1"
+  },
+  "f037": {
+    "name": "첫비행사",
+    "region": 4,
+    "face": "r37",
+    "scene": "w4",
+    "win": "v1"
+  },
+  "f038": {
+    "name": "첨탑지기",
+    "region": 4,
+    "face": "r38",
+    "scene": "w4",
+    "win": "v1"
+  },
+  "f039": {
+    "name": "외벽기사",
+    "region": 4,
+    "face": "r39",
+    "scene": "w4",
+    "win": "v1"
+  },
+  "f040": {
+    "name": "청동기사",
+    "region": 4,
+    "face": "r40",
+    "scene": "w4",
+    "win": "v1"
+  },
+  "f041": {
+    "name": "먹새",
+    "region": 5,
+    "face": "r41",
+    "scene": "w5",
+    "win": "v2"
+  },
+  "f042": {
+    "name": "문헌지기",
+    "region": 5,
+    "face": "r42",
+    "scene": "w5",
+    "win": "v2"
+  },
+  "f043": {
+    "name": "금박나방",
+    "region": 5,
+    "face": "r43",
+    "scene": "w5",
+    "win": "v2"
+  },
+  "f044": {
+    "name": "기록관",
+    "region": 5,
+    "face": "r44",
+    "scene": "w5",
+    "win": "v2"
+  },
+  "f045": {
+    "name": "등사관",
+    "region": 5,
+    "face": "r45",
+    "scene": "w5",
+    "win": "v2"
+  },
+  "f046": {
+    "name": "금빛손",
+    "region": 5,
+    "face": "r46",
+    "scene": "w5",
+    "win": "v2"
+  },
+  "f047": {
+    "name": "활자술사",
+    "region": 5,
+    "face": "r47",
+    "scene": "w5",
+    "win": "v2"
+  },
+  "f048": {
+    "name": "초판지기",
+    "region": 5,
+    "face": "r48",
+    "scene": "w5",
+    "win": "v2"
+  },
+  "f049": {
+    "name": "봉인관",
+    "region": 5,
+    "face": "r49",
+    "scene": "w5",
+    "win": "v2"
+  },
+  "f050": {
+    "name": "천수서기",
+    "region": 5,
+    "face": "r50",
+    "scene": "w5",
+    "win": "v2"
+  },
+  "f051": {
+    "name": "구름양",
+    "region": 6,
+    "face": "r51",
+    "scene": "w6",
+    "win": "win"
+  },
+  "f052": {
+    "name": "씨앗새",
+    "region": 6,
+    "face": "r52",
+    "scene": "w6",
+    "win": "win"
+  },
+  "f053": {
+    "name": "바람꽃",
+    "region": 6,
+    "face": "r53",
+    "scene": "w6",
+    "win": "win"
+  },
+  "f054": {
+    "name": "편지새",
+    "region": 6,
+    "face": "r54",
+    "scene": "w6",
+    "win": "win"
+  },
+  "f055": {
+    "name": "수액술사",
+    "region": 6,
+    "face": "r55",
+    "scene": "w6",
+    "win": "win"
+  },
+  "f056": {
+    "name": "덩굴뱀",
+    "region": 6,
+    "face": "r56",
+    "scene": "w6",
+    "win": "win"
+  },
+  "f057": {
+    "name": "들벌",
+    "region": 6,
+    "face": "r57",
+    "scene": "w6",
+    "win": "win"
+  },
+  "f058": {
+    "name": "푸른뿌리",
+    "region": 6,
+    "face": "r58",
+    "scene": "w6",
+    "win": "win"
+  },
+  "f059": {
+    "name": "하늘나방",
+    "region": 6,
+    "face": "r59",
+    "scene": "w6",
+    "win": "win"
+  },
+  "f060": {
+    "name": "정원사",
+    "region": 6,
+    "face": "r60",
+    "scene": "w6",
+    "win": "win"
+  },
+  "f061": {
+    "name": "첫마당",
+    "region": 7,
+    "face": "r61",
+    "scene": "w7",
+    "win": "v3"
+  },
+  "f062": {
+    "name": "설표",
+    "region": 7,
+    "face": "r62",
+    "scene": "w7",
+    "win": "v3"
+  },
+  "f063": {
+    "name": "눈매",
+    "region": 7,
+    "face": "r63",
+    "scene": "w7",
+    "win": "v3"
+  },
+  "f064": {
+    "name": "흰장갑",
+    "region": 7,
+    "face": "r64",
+    "scene": "w7",
+    "win": "v3"
+  },
+  "f065": {
+    "name": "열세번째술사",
+    "region": 7,
+    "face": "r65",
+    "scene": "w7",
+    "win": "v3"
+  },
+  "f066": {
+    "name": "설산궁수",
+    "region": 7,
+    "face": "r66",
+    "scene": "w7",
+    "win": "v3"
+  },
+  "f067": {
+    "name": "서리매",
+    "region": 7,
+    "face": "r67",
+    "scene": "w7",
+    "win": "v3"
+  },
+  "f068": {
+    "name": "바람사냥꾼",
+    "region": 7,
+    "face": "r68",
+    "scene": "w7",
+    "win": "v3"
+  },
+  "f069": {
+    "name": "설원기사",
+    "region": 7,
+    "face": "r69",
+    "scene": "w7",
+    "win": "v3"
+  },
+  "f070": {
+    "name": "키라",
+    "region": 7,
+    "face": "r70",
+    "scene": "w7",
+    "win": "v3"
+  },
+  "f071": {
+    "name": "잔광",
+    "region": 8,
+    "face": "r71",
+    "scene": "w8",
+    "win": "v3"
+  },
+  "f072": {
+    "name": "해의시범",
+    "region": 8,
+    "face": "r72",
+    "scene": "w8",
+    "win": "v3"
+  },
+  "f073": {
+    "name": "빛무리",
+    "region": 8,
+    "face": "r73",
+    "scene": "w8",
+    "win": "v3"
+  },
+  "f074": {
+    "name": "설산의그림자",
+    "region": 8,
+    "face": "r74",
+    "scene": "w8",
+    "win": "v3"
+  },
+  "f075": {
+    "name": "뿔의잔상",
+    "region": 8,
+    "face": "r75",
+    "scene": "w8",
+    "win": "v3"
+  },
+  "f076": {
+    "name": "백각",
+    "region": 8,
+    "face": "r76",
+    "scene": "w8",
+    "win": "v3"
+  },
+  "f077": {
+    "name": "유리물결",
+    "region": 9,
+    "face": "r77",
+    "scene": "w9",
+    "win": "v4"
+  },
+  "f078": {
+    "name": "회전교",
+    "region": 9,
+    "face": "r78",
+    "scene": "w9",
+    "win": "v4"
+  },
+  "f079": {
+    "name": "삼중날개",
+    "region": 9,
+    "face": "r79",
+    "scene": "w9",
+    "win": "v4"
+  },
+  "f080": {
+    "name": "돌잎지기",
+    "region": 9,
+    "face": "r80",
+    "scene": "w9",
+    "win": "v4"
+  },
+  "f081": {
+    "name": "허공물고기",
+    "region": 9,
+    "face": "r81",
+    "scene": "w9",
+    "win": "v4"
+  },
+  "f082": {
+    "name": "거울새",
+    "region": 9,
+    "face": "r82",
+    "scene": "w9",
+    "win": "v4"
+  },
+  "f083": {
+    "name": "여섯날개",
+    "region": 10,
+    "face": "r83",
+    "scene": "w10",
+    "win": "v5"
+  },
+  "f084": {
+    "name": "물고기의심장",
+    "region": 10,
+    "face": "r84",
+    "scene": "w10",
+    "win": "v5"
+  },
+  "f085": {
+    "name": "낮달",
+    "region": 10,
+    "face": "r85",
+    "scene": "w10",
+    "win": "v5"
+  },
+  "f086": {
+    "name": "그림자사공",
+    "region": 10,
+    "face": "r86",
+    "scene": "w10",
+    "win": "v5"
+  },
+  "f087": {
+    "name": "별무리",
+    "region": 10,
+    "face": "r87",
+    "scene": "w10",
+    "win": "v5"
+  },
+  "f088": {
+    "name": "낯선모사자",
+    "region": 10,
+    "face": "r88",
+    "scene": "w10",
+    "win": "v5"
+  },
+  "f089": {
+    "name": "절벽의소리",
+    "region": 10,
+    "face": "r89",
+    "scene": "w10",
+    "win": "v5"
+  },
+  "f090": {
+    "name": "메아리사공",
+    "region": 10,
+    "face": "r90",
+    "scene": "w10",
+    "win": "v5"
+  },
+  "f091": {
+    "name": "유빙",
+    "region": 11,
+    "face": "r91",
+    "scene": "w11",
+    "win": "v5"
+  },
+  "f092": {
+    "name": "항로지기",
+    "region": 11,
+    "face": "r92",
+    "scene": "w11",
+    "win": "v5"
+  },
+  "f093": {
+    "name": "검은조류",
+    "region": 11,
+    "face": "r93",
+    "scene": "w11",
+    "win": "v5"
+  },
+  "f094": {
+    "name": "등대지기",
+    "region": 11,
+    "face": "r94",
+    "scene": "w11",
+    "win": "v5"
+  },
+  "f095": {
+    "name": "짝별",
+    "region": 11,
+    "face": "r95",
+    "scene": "w11",
+    "win": "v5"
+  },
+  "f096": {
+    "name": "파도그림자",
+    "region": 11,
+    "face": "r96",
+    "scene": "w11",
+    "win": "v5"
+  },
+  "f097": {
+    "name": "길잡이",
+    "region": 11,
+    "face": "r97",
+    "scene": "w11",
+    "win": "v5"
+  },
+  "f098": {
+    "name": "물살의눈",
+    "region": 11,
+    "face": "r98",
+    "scene": "w11",
+    "win": "v5"
+  },
+  "f099": {
+    "name": "반대편의손",
+    "region": 11,
+    "face": "r99",
+    "scene": "w11",
+    "win": "v5"
+  },
+  "f100": {
+    "name": "타루",
+    "region": 11,
+    "face": "r100",
+    "scene": "w11",
+    "win": "v5"
+  }
+}
