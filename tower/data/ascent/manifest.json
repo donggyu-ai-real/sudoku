@@ -265,22 +265,22 @@
    "h": 134
   },
   "r18": {
-   "url": "img/cf795-17.webp",
-   "bytes": 72360,
-   "w": 134,
-   "h": 135
+   "url": "img/face18.webp",
+   "bytes": 13642,
+   "w": 192,
+   "h": 192
   },
   "r19": {
-   "url": "img/cf795-18.webp",
-   "bytes": 71824,
-   "w": 134,
-   "h": 134
+   "url": "img/face19.webp",
+   "bytes": 10880,
+   "w": 192,
+   "h": 192
   },
   "r20": {
-   "url": "img/cf795-19.webp",
-   "bytes": 71824,
-   "w": 134,
-   "h": 134
+   "url": "img/face20.webp",
+   "bytes": 11500,
+   "w": 192,
+   "h": 192
   },
   "r21": {
    "url": "img/cf795-20.webp",
@@ -319,10 +319,10 @@
    "h": 134
   },
   "r27": {
-   "url": "img/c4716-1.webp",
-   "bytes": 71824,
-   "w": 134,
-   "h": 134
+   "url": "img/face27.webp",
+   "bytes": 12260,
+   "w": 192,
+   "h": 192
   },
   "r28": {
    "url": "img/c4716-2.webp",
@@ -391,10 +391,10 @@
    "h": 134
   },
   "r39": {
-   "url": "img/c4716-13.webp",
-   "bytes": 71288,
-   "w": 134,
-   "h": 133
+   "url": "img/face39.webp",
+   "bytes": 11524,
+   "w": 192,
+   "h": 192
   },
   "r40": {
    "url": "img/c4716-14.webp",
@@ -415,10 +415,10 @@
    "h": 134
   },
   "r43": {
-   "url": "img/c4716-17.webp",
-   "bytes": 72360,
-   "w": 134,
-   "h": 135
+   "url": "img/face43.webp",
+   "bytes": 15216,
+   "w": 192,
+   "h": 192
   },
   "r44": {
    "url": "img/c4716-18.webp",
@@ -457,10 +457,10 @@
    "h": 134
   },
   "r50": {
-   "url": "img/c4716-24.webp",
-   "bytes": 71824,
-   "w": 134,
-   "h": 134
+   "url": "img/face50.webp",
+   "bytes": 13646,
+   "w": 192,
+   "h": 192
   },
   "r51": {
    "url": "img/26453-0.webp",
@@ -469,10 +469,10 @@
    "h": 134
   },
   "r52": {
-   "url": "img/26453-1.webp",
-   "bytes": 71824,
-   "w": 134,
-   "h": 134
+   "url": "img/face52.webp",
+   "bytes": 11686,
+   "w": 192,
+   "h": 192
   },
   "r53": {
    "url": "img/26453-2.webp",
@@ -493,10 +493,10 @@
    "h": 134
   },
   "r56": {
-   "url": "img/26453-5.webp",
-   "bytes": 71824,
-   "w": 134,
-   "h": 134
+   "url": "img/face56.webp",
+   "bytes": 14842,
+   "w": 192,
+   "h": 192
   },
   "r57": {
    "url": "img/26453-6.webp",
@@ -517,10 +517,10 @@
    "h": 134
   },
   "r60": {
-   "url": "img/26453-9.webp",
-   "bytes": 71824,
-   "w": 134,
-   "h": 134
+   "url": "img/face60.webp",
+   "bytes": 13076,
+   "w": 192,
+   "h": 192
   },
   "r61": {
    "url": "img/26453-10.webp",
@@ -553,16 +553,16 @@
    "h": 133
   },
   "r66": {
-   "url": "img/26453-15.webp",
-   "bytes": 71824,
-   "w": 134,
-   "h": 134
+   "url": "img/face66.webp",
+   "bytes": 12136,
+   "w": 192,
+   "h": 192
   },
   "r67": {
-   "url": "img/26453-16.webp",
-   "bytes": 71824,
-   "w": 134,
-   "h": 134
+   "url": "img/face67.webp",
+   "bytes": 15016,
+   "w": 192,
+   "h": 192
   },
   "r68": {
    "url": "img/26453-17.webp",
@@ -571,10 +571,10 @@
    "h": 135
   },
   "r69": {
-   "url": "img/26453-18.webp",
-   "bytes": 71824,
-   "w": 134,
-   "h": 134
+   "url": "img/face69.webp",
+   "bytes": 16120,
+   "w": 192,
+   "h": 192
   },
   "r70": {
    "url": "img/26453-19.webp",
@@ -625,16 +625,16 @@
    "h": 134
   },
   "r78": {
-   "url": "img/51d70-2.webp",
-   "bytes": 72360,
-   "w": 134,
-   "h": 135
+   "url": "img/face78.webp",
+   "bytes": 16450,
+   "w": 192,
+   "h": 192
   },
   "r79": {
-   "url": "img/51d70-3.webp",
-   "bytes": 71824,
-   "w": 134,
-   "h": 134
+   "url": "img/face79.webp",
+   "bytes": 15720,
+   "w": 192,
+   "h": 192
   },
   "r80": {
    "url": "img/51d70-4.webp",
@@ -655,10 +655,10 @@
    "h": 134
   },
   "r83": {
-   "url": "img/51d70-7.webp",
-   "bytes": 72360,
-   "w": 134,
-   "h": 135
+   "url": "img/face83.webp",
+   "bytes": 18316,
+   "w": 192,
+   "h": 192
   },
   "r84": {
    "url": "img/51d70-8.webp",
@@ -679,10 +679,10 @@
    "h": 133
   },
   "r87": {
-   "url": "img/51d70-11.webp",
-   "bytes": 71288,
-   "w": 134,
-   "h": 133
+   "url": "img/face87.webp",
+   "bytes": 10990,
+   "w": 192,
+   "h": 192
   },
   "r88": {
    "url": "img/51d70-12.webp",
@@ -697,70 +697,106 @@
    "h": 133
   },
   "r90": {
-   "url": "img/51d70-14.webp",
-   "bytes": 71288,
-   "w": 134,
-   "h": 133
+   "url": "img/face90.webp",
+   "bytes": 17640,
+   "w": 192,
+   "h": 192
   },
   "r91": {
-   "url": "img/51d70-15.webp",
-   "bytes": 71824,
-   "w": 134,
-   "h": 134
+   "url": "img/face91.webp",
+   "bytes": 13778,
+   "w": 192,
+   "h": 192
   },
   "r92": {
-   "url": "img/51d70-16.webp",
-   "bytes": 71824,
-   "w": 134,
-   "h": 134
+   "url": "img/face92.webp",
+   "bytes": 17752,
+   "w": 192,
+   "h": 192
   },
   "r93": {
-   "url": "img/51d70-17.webp",
-   "bytes": 72360,
-   "w": 134,
-   "h": 135
+   "url": "img/face93.webp",
+   "bytes": 18774,
+   "w": 192,
+   "h": 192
   },
   "r94": {
-   "url": "img/51d70-18.webp",
-   "bytes": 71824,
-   "w": 134,
-   "h": 134
-  },
-  "r95": {
    "url": "img/51d70-19.webp",
    "bytes": 71824,
    "w": 134,
    "h": 134
   },
-  "r96": {
+  "r95": {
    "url": "img/51d70-20.webp",
    "bytes": 71824,
    "w": 134,
    "h": 134
   },
-  "r97": {
+  "r96": {
    "url": "img/51d70-21.webp",
    "bytes": 71824,
    "w": 134,
    "h": 134
   },
+  "r97": {
+   "url": "img/face97.webp",
+   "bytes": 11652,
+   "w": 192,
+   "h": 192
+  },
   "r98": {
-   "url": "img/51d70-22.webp",
-   "bytes": 72360,
-   "w": 134,
-   "h": 135
+   "url": "img/face98.webp",
+   "bytes": 12348,
+   "w": 192,
+   "h": 192
   },
   "r99": {
-   "url": "img/51d70-23.webp",
-   "bytes": 71824,
-   "w": 134,
-   "h": 134
+   "url": "img/face99.webp",
+   "bytes": 11194,
+   "w": 192,
+   "h": 192
   },
   "r100": {
-   "url": "img/51d70-24.webp",
-   "bytes": 71824,
-   "w": 134,
-   "h": 134
+   "url": "img/face100.webp",
+   "bytes": 20292,
+   "w": 192,
+   "h": 192
+  },
+  "terrace": {
+   "url": "img/terrace.webp",
+   "bytes": 256570,
+   "w": 1120,
+   "h": 747
+  },
+  "terrace2": {
+   "url": "img/terrace2.webp",
+   "bytes": 287916,
+   "w": 1120,
+   "h": 747
+  },
+  "terrace3": {
+   "url": "img/terrace3.webp",
+   "bytes": 277596,
+   "w": 1120,
+   "h": 747
+  },
+  "ren": {
+   "url": "img/ren.webp",
+   "bytes": 214256,
+   "w": 768,
+   "h": 576
+  },
+  "lumi": {
+   "url": "img/lumi.webp",
+   "bytes": 193478,
+   "w": 768,
+   "h": 576
+  },
+  "foes": {
+   "url": "img/foes.webp",
+   "bytes": 294302,
+   "w": 768,
+   "h": 576
   }
  },
  "groups": {

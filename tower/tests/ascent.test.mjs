@@ -1,6 +1,6 @@
 import test from "node:test"; import assert from "node:assert/strict"; import fs from "node:fs"; import path from "node:path"; import { fileURLToPath } from "node:url";
 import { loadTower, createTower } from "../src/tower/index.js"; import { checkRules, checkManifest } from "../src/present/index.js"; import { prepareDuel } from "../src/duel/index.js"; import { memoryStore } from "../src/save/index.js";
-import { setup, makeData, fid } from "../app/floors.js"; import { parseStory } from "../tools/build-app.mjs"; import { play } from "./helpers.mjs";
+import { setup, makeData, fid } from "../app/floors.js"; import { parseStory } from "../tools/build-app.mjs"; import { play } from "./helpers.mjs"; import { entryOf, addEntry, cleanLog, logText, KEEP } from "../app/log.js";
 const T = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."), read = p => fs.readFileSync(path.join(T, p), "utf8"), json = p => JSON.parse(read("data/ascent/" + p + ".json")), rows = json("floors");
 
 test("100층: 모든 회차가 층 검사를 통과하고, 문제마다 상대가 정한 시각에 끝낸다", () => {
@@ -34,4 +34,10 @@ test("1층부터 100층까지 엔진으로 오른다", async () => {
   const { tower } = setup(rows, { store: memoryStore() }); let games = 0;
   for (const row of rows) { assert.ok(tower.enter(fid(row.f)).ok); while (tower.active()) { const r = await tower.prepareRound(), a = tower.active(), result = play(r.spec, true, { rate: r.spec.rival.pace * .5 }); assert.ok(result.win && !result.implausible, fid(row.f) + result.cause); assert.ok(tower.settleRound({ id: a.id, round: a.round, result }).ok); assert.equal(tower.settleRound({ id: a.id, round: a.round, result }).code, "stale"); games++; } }
   assert.equal(tower.summary().highest, 100); assert.equal(games, 112); assert.equal(Object.keys(tower.summary().wallet).length, 100);
+});
+test("최근 대결: 20판만 남기고, 예전 기록의 모르는 값은 짐작하지 않는다", () => {
+  const result = { win: false, cause: "zones", endedAt: 301.26, total: 40, zones: { player: 4, rival: 5 } }, one = k => entryOf({ id: "dabc:" + k, at: k, floor: 20, turn: 2, round: 1, bestOf: 3, mode: "zone", result, rivalSec: 340 });
+  assert.match(logText([one(1)]).text, /\n20,2,2\/3,구역전,패,구역 부족,301\.3,340,40,4:5,실전\n/); let log = []; for (let k = 0; k < 25; k++) log = addEntry(log, one(k)); assert.equal(log.length, KEEP); assert.equal(log[0].at, 24);
+  const history = [{ id: "dabc:1", floor: "f020", no: 20, at: 1, outcome: "loss", cause: "zones", sec: null, points: [1, 2] }, { id: "dabc:0", floor: "f003", no: 3, at: 0, outcome: "loss", cause: "submit", sec: null, points: [0, 1] }], r = logText([one(1)], history); assert.equal(r.count, 2, "같은 도전을 두 번 세지 않는다"); assert.match(r.text, /\n3,-,-,-,패,오답,-,-,-,-,예전 기록\n/); assert.ok(!r.text.includes("dabc"));
+  assert.deepEqual(cleanLog("x"), []); assert.deepEqual(cleanLog([null, { f: "1" }]), []);
 });
