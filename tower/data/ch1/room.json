@@ -1,0 +1,372 @@
+{
+ "schema": 1,
+ "objects": [
+  {
+   "id": "wall",
+   "label": "방 배경",
+   "z": 0,
+   "backdrop": true,
+   "states": [
+    {
+     "art": "terrace2"
+    },
+    {
+     "when": {
+      "cleared": 10
+     },
+     "art": "terrace3"
+    }
+   ]
+  },
+  {
+   "id": "shelf01",
+   "label": "1층 전리품",
+   "z": 30,
+   "at": {
+    "tall": {
+     "x": 240,
+     "y": 1560,
+     "w": 170
+    },
+    "short": {
+     "x": 240,
+     "y": 1300,
+     "w": 150
+    }
+   },
+   "states": [
+    {
+     "when": {
+      "loot": "loot01"
+     },
+     "art": "r1"
+    }
+   ],
+   "open": {
+    "loot": "loot01"
+   }
+  },
+  {
+   "id": "shelf02",
+   "label": "2층 전리품",
+   "z": 30,
+   "at": {
+    "tall": {
+     "x": 500,
+     "y": 1560,
+     "w": 170
+    },
+    "short": {
+     "x": 500,
+     "y": 1300,
+     "w": 150
+    }
+   },
+   "states": [
+    {
+     "when": {
+      "loot": "loot02"
+     },
+     "art": "r2"
+    }
+   ],
+   "open": {
+    "loot": "loot02"
+   }
+  },
+  {
+   "id": "shelf03",
+   "label": "3층 전리품",
+   "z": 30,
+   "at": {
+    "tall": {
+     "x": 760,
+     "y": 1560,
+     "w": 170
+    },
+    "short": {
+     "x": 760,
+     "y": 1300,
+     "w": 150
+    }
+   },
+   "states": [
+    {
+     "when": {
+      "loot": "loot03"
+     },
+     "art": "r3"
+    }
+   ],
+   "open": {
+    "loot": "loot03"
+   }
+  },
+  {
+   "id": "shelf04",
+   "label": "4층 전리품",
+   "z": 30,
+   "at": {
+    "tall": {
+     "x": 240,
+     "y": 1270,
+     "w": 170
+    },
+    "short": {
+     "x": 240,
+     "y": 1050,
+     "w": 150
+    }
+   },
+   "states": [
+    {
+     "when": {
+      "loot": "loot04"
+     },
+     "art": "r4"
+    }
+   ],
+   "open": {
+    "loot": "loot04"
+   }
+  },
+  {
+   "id": "shelf05",
+   "label": "5층 전리품",
+   "z": 30,
+   "at": {
+    "tall": {
+     "x": 500,
+     "y": 1270,
+     "w": 170
+    },
+    "short": {
+     "x": 500,
+     "y": 1050,
+     "w": 150
+    }
+   },
+   "states": [
+    {
+     "when": {
+      "loot": "loot05"
+     },
+     "art": "r5"
+    }
+   ],
+   "open": {
+    "loot": "loot05"
+   }
+  },
+  {
+   "id": "shelf06",
+   "label": "6층 전리품",
+   "z": 30,
+   "at": {
+    "tall": {
+     "x": 760,
+     "y": 1270,
+     "w": 170
+    },
+    "short": {
+     "x": 760,
+     "y": 1050,
+     "w": 150
+    }
+   },
+   "states": [
+    {
+     "when": {
+      "loot": "loot06"
+     },
+     "art": "r6"
+    }
+   ],
+   "open": {
+    "loot": "loot06"
+   }
+  },
+  {
+   "id": "shelf07",
+   "label": "7층 전리품",
+   "z": 30,
+   "at": {
+    "tall": {
+     "x": 240,
+     "y": 980,
+     "w": 170
+    },
+    "short": {
+     "x": 240,
+     "y": 800,
+     "w": 150
+    }
+   },
+   "states": [
+    {
+     "when": {
+      "loot": "loot07"
+     },
+     "art": "r7"
+    }
+   ],
+   "open": {
+    "loot": "loot07"
+   }
+  },
+  {
+   "id": "shelf08",
+   "label": "8층 전리품",
+   "z": 30,
+   "at": {
+    "tall": {
+     "x": 500,
+     "y": 980,
+     "w": 170
+    },
+    "short": {
+     "x": 500,
+     "y": 800,
+     "w": 150
+    }
+   },
+   "states": [
+    {
+     "when": {
+      "loot": "loot08"
+     },
+     "art": "r8"
+    }
+   ],
+   "open": {
+    "loot": "loot08"
+   }
+  },
+  {
+   "id": "shelf09",
+   "label": "9층 전리품",
+   "z": 30,
+   "at": {
+    "tall": {
+     "x": 760,
+     "y": 980,
+     "w": 170
+    },
+    "short": {
+     "x": 760,
+     "y": 800,
+     "w": 150
+    }
+   },
+   "states": [
+    {
+     "when": {
+      "loot": "loot09"
+     },
+     "art": "r9"
+    }
+   ],
+   "open": {
+    "loot": "loot09"
+   }
+  },
+  {
+   "id": "desk",
+   "label": "책상",
+   "z": 20,
+   "at": {
+    "tall": {
+     "x": 760,
+     "y": 430,
+     "w": 340
+    },
+    "short": {
+     "x": 760,
+     "y": 360,
+     "w": 300
+    }
+   },
+   "states": [
+    {
+     "art": "w1"
+    },
+    {
+     "when": {
+      "loot": "loot10"
+     },
+     "art": "r10"
+    }
+   ],
+   "open": {
+    "loot": "loot10"
+   }
+  },
+  {
+   "id": "ren",
+   "label": "렌",
+   "z": 40,
+   "at": {
+    "tall": {
+     "x": 230,
+     "y": 330,
+     "w": 330
+    },
+    "short": {
+     "x": 230,
+     "y": 230,
+     "w": 300
+    }
+   },
+   "states": [
+    {
+     "actor": "ren",
+     "pose": "idle"
+    },
+    {
+     "when": {
+      "cleared": 10
+     },
+     "actor": "ren",
+     "pose": "cheer"
+    }
+   ],
+   "open": {
+    "journal": true
+   }
+  },
+  {
+   "id": "lumi",
+   "label": "루미",
+   "z": 41,
+   "at": {
+    "tall": {
+     "x": 470,
+     "y": 330,
+     "w": 180
+    },
+    "short": {
+     "x": 470,
+     "y": 230,
+     "w": 170
+    }
+   },
+   "states": [
+    {
+     "actor": "lumi",
+     "pose": "sleep"
+    },
+    {
+     "when": {
+      "count": 3
+     },
+     "actor": "lumi",
+     "pose": "idle",
+     "dir": "left"
+    }
+   ],
+   "open": {
+    "scene": "f001.first-visit"
+   }
+  }
+ ]
+}

@@ -49,7 +49,7 @@ function garden(where,outcome=''){
  let tickId,frame=0,hit='',until=0,climb=false
  const draw=(el,i,key)=>{if(el.dataset.n!=i){let [x,s]=FEET[key][i];el.style.transformOrigin=x/1.92+'% 100%';el.style.transform='translateX('+(BASE[key]-x)/1.92+'%) scale('+s+')';el.style.backgroundPosition=(i%4*100/3)+'% '+(Math.floor(i/4)*50)+'%';el.dataset.n=i}}
  function update(first){
-   if(!first&&(!box.isConnected||dlg.open||document.hidden))return
+   if(!first&&(!box.isConnected||dlg.open||playing||document.hidden))return
    const n=frame++,m=n%78,action=n<until?hit:''
    const moving=climb||(n<5&&!mini&&!outcome&&!still.matches)
    const happy=won&&n<10&&!still.matches

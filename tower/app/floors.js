@@ -31,6 +31,7 @@ export function setup(rows, { practiced = () => 0, store = browserStore() } = {}
   const turn = (f, tries, practice) => tries + (practice ? practiced(f) : 0);
   const tower = createTower({
     data: checked.tower, device: saved.device, progress: saved.progress, active: saved.active, save: repo.save, latest: () => { repo.refresh(); return repo.progress; },
+    lumi: { start: 1, floors: rows.filter(r => r.f % 10 === 0).map(r => fid(r.f)) },
     supply(id, { tries, practice }) { const f = no(id), one = loadTower(makeData([rows[f - 1]], turn(f, tries, practice))); return one.ok ? one.tower.floor(id).rounds : null; }
   });
   repo.on(e => { if (e.type === "progress.merged" || e.type === "progress.replaced") tower.adopt(e.progress); });

@@ -7,6 +7,8 @@ GPT 가 만든 독립판(기준 `40adaa0`)을 이 저장소에 이은 것이다.
 | 화면 | `app/index.html`(모양) · `app/game.js`(동작) |
 | 층 데이터를 엔진에 잇기 | `app/floors.js` |
 | 1~3층 정원(움직이는 렌·루미·상대, 층 이동) | `app/garden.js`, `app/garden.css` |
+| 1장 규칙(장면 고르기·전리품·방·데이터 검사) / 장면 재생 / 화면 | `app/story.js` / `app/scene.js` / `app/ch1.js`, `app/ch1.css` |
+| 1장 데이터 | `data/ch1/*.json`. 지금은 임시 내용이고 GPT 데이터로 바꾼다 |
 | 최근 대결 기록 글 | `app/log.js` |
 | 연출·소리 | `app/stage.js`, 규칙은 `data/ascent/rules.json` |
 | 층·문제·상대 성향 | `data/ascent/floors.json` (100층, 문제 1,348개) |
@@ -14,7 +16,9 @@ GPT 가 만든 독립판(기준 `40adaa0`)을 이 저장소에 이은 것이다.
 
 ```sh
 node tower/tools/build-app.mjs     # → tower/dist/sky-tower.html (더블클릭으로 열림)
+node tower/tools/check-ch1.mjs     # 1장 데이터·그림 검사. 틀리면 build-app 도 멈춘다
 node tower/tests/app.mjs [폴더]    # 브라우저 검사. 폴더를 주면 화면을 남긴다
+node tower/tests/ch1.mjs [폴더]    # 1장 시스템 브라우저 검사
 ```
 
 ## 규칙
@@ -48,7 +52,7 @@ node tower/tests/app.mjs [폴더]    # 브라우저 검사. 폴더를 주면 화
 
 설정 → 등반 기록 → 최근 대결 복사. 누를 때만 클립보드에 넣고 서버로 보내지 않는다. 한 판마다 `settings` 의 `ascent.log` 에 20개까지 남기며, 진행 기록·내보내기 파일의 형식은 그대로다.
 
-- 값: 층, 도전 회차, 판, 유형, 결과, 사유, 내 시간, 상대 시간, 빈칸, 구역(나:상대), 구분(실전·연습·기록 제외)
+- 값: 층, 도전 회차, 판, 유형, 결과, 사유, 내 시간, 상대 시간, 빈칸, 구역(나:상대), 구분(실전·연습·기록 제외, 루미 도움)
 - 오답·기권의 시간은 그때까지 걸린 시간이지 완주 시간이 아니다. "상대가 먼저"인데 끝까지 푼 판의 시간이 난이도를 맞출 때 가장 쓸모 있다.
 - 이 기능이 생기기 전 기록은 "예전 기록"으로 표시하고, 남아 있지 않은 값은 `-` 로 둔다.
 

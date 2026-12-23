@@ -132,14 +132,17 @@ export function build(spec, now, saved, script) {
     const v = judge(mode, puz, sol, log, plan, { constraints: spec.constraints, mid: spec.mid });
     if (cause && !v.win && v.cause === "unfinished") v.cause = cause; if (cause === "forfeit") { v.win = false; v.cause = "forfeit"; v.perfect = false; }
     if (v.win && locked) { v.win = false; v.cause = locked; v.perfect = false; }
-    const done = v.sec !== null, ms = log.filter(e => e.a === "p").map(e => e.t * 1000);
+    const done = v.sec !== null, ms = log.filter(e => e.a === "p" && !e.h).map(e => e.t * 1000);
     result = { win: v.win, cause: v.cause, perfect: v.perfect, completed: done, endedAt: t, sec: v.sec, slips: v.slips.length, rejected, filled, total: blanks,
       zones: v.zones ? { player: v.zones.filter(z => z.mine).length, rival: v.zones.filter(z => !z.mine && z.rival !== null && z.rival <= t).length } : null,
-      constraints: v.constraints || null, score: done ? score({ sec: Math.round(v.sec), par: spec.par, rev: rejected }) : null, implausible: implausible(ms, t, spec.par), judge: v };
+      constraints: v.constraints || null, score: done ? score({ sec: Math.round(v.sec), par: spec.par, rev: rejected }) : null, implausible: implausible(ms, t, spec.par), assisted: !!aid(), judge: v };
     emit("duel.ended", t, { win: v.win, cause: v.cause, perfect: v.perfect });
   }
 
   const no = code => ({ ok: false, code });
+  // 루미의 마법: 고른 빈칸 하나만, 한 판에 한 번. 칸이 비어 있지 않으면 맞고 틀림과 상관없이 거절한다
+  const aid = () => S._log.find(e => e.h) || null;
+  const cannotAssist = i => status === "ended" ? "ended" : aid() ? "used" : !Number.isInteger(i) || i < 0 || i > 80 ? "input" : puz[i] ? "given" : S._g()[i] ? "filled" : null;
   function op(act, i, fn) {
     if (status === "ended") return no("ended"); if (status !== "running") return no("not-running");
     nowMs = sw.ms(); advance(nowMs); if (status === "ended") return no("ended");
@@ -165,13 +168,17 @@ export function build(spec, now, saved, script) {
     /** 화면이 틈틈이 부른다. 지난 시간만큼의 사건을 순서대로 내보낸다 */
     tick() { if (status === "running") { nowMs = sw.ms(); advance(nowMs); } return status; },
     place: (i, d) => op("place", i, () => S.place(i, d)), erase: i => op("erase", i, () => S.erase(i)), note: (i, d) => op("note", i, () => S.note(i, d)), undo: () => op("undo", null, () => S.undo()),
+    /** 정답을 알려 주는 단 하나의 길. 사용권을 셈한 뒤에만 부른다(tower.useLumi). canAssist 는 안 되는 까닭 또는 null.
+        force: 값을 치렀는데 채우기 전에 꺼진 판을 되살릴 때만 쓴다(그 칸에 넣어 둔 숫자를 덮는다) */
+    canAssist: cannotAssist,
+    assist(i, { force = false } = {}) { const why = cannotAssist(i); return why && !(force && why === "filled") ? no(why) : op("assist", i, () => S.assist(i, sol[i])); },
     submit,
     forfeit() { if (status === "ended") return no("ended"); if (status === "running") { nowMs = sw.ms(); advance(nowMs); if (status === "ended") return no("ended"); } finish("forfeit", nowMs / 1000); return { ok: true, code: null }; },
     /** 지금 화면에 보여도 되는 것 전부. 정답 여부와 상대가 둔 자리는 들어 있지 않다 */
     view() {
       const g = S.board, hide = !rules.rivalProgress, end = status === "ended";
       return { status, mode, sec: (status === "running" ? sw.ms() : nowMs) / 1000, par: spec.par, limit: mode === "clean" ? plan.end : rules.timeLimit, puzzle: puz.slice(), board: g, notes: S.notes,
-        filled, total: blanks, canUndo: S.canUndo, canSubmit: status === "running" && S.full, submissionsLeft: rules.submissions - rejected, locked,
+        filled, total: blanks, canUndo: S.canUndo, canSubmit: status === "running" && S.full, submissionsLeft: rules.submissions - rejected, locked, assist: { used: !!aid(), cell: aid() ? aid().i : null },
         rival: mode === "solo" || mode === "clean" ? null : { filled: hide ? null : rivalCount, total: hide ? null : plan.ticks.length, finished: hide && mode !== "race" ? null : rivalDone }, leader: mode === "race" && !hide ? lead : null,
         zones: mode === "zone" ? owners.map(o => o === 1 ? "player" : o === -1 && (rules.rivalZones || end) ? "rival" : null) : null, constraints: constraintStatus({ puz, g, log: S._log, constraints: spec.constraints }) };
     },

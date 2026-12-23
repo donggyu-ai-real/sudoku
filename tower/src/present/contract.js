@@ -22,7 +22,7 @@ export const CUE_KINDS = Object.keys(CUES);
 export const validCue = c => !!c && !!CUES[c.do] && CUES[c.do](c);
 /** 엔진이 내보내는 사건 이름 전체 */
 export const EVENTS = ["duel.started", "duel.paused", "duel.resumed", "duel.locked", "duel.ended", "player.input", "player.progress", "rival.progress", "rival.finished", "checkpoint", "final.stretch", "lead.changed", "zone.changed", "zone.tie", "zone.majority", "time.over", "board.full", "submit.rejected",
-  "floor.entered", "round.ready", "round.settled", "attempt.settled", "floor.unlocked", "tower.highest"];
+  "floor.entered", "round.ready", "round.settled", "attempt.settled", "floor.unlocked", "tower.highest", "tower.lumi"];
 /** 렌더러가 갖춰야 하는 것. 상태를 스스로 갖지 않고 무대 모형(stage.model)을 받아 그리기만 한다 */
 export const RENDERER = ["mount", "draw", "resize", "destroy"];
 export function checkRenderer(r) { const miss = RENDERER.filter(k => typeof r[k] !== "function"); if (miss.length) throw new TypeError("렌더러에 없는 함수: " + miss.join(", ")); return r; }

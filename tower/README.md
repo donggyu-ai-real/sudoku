@@ -11,6 +11,7 @@
 | 기존 게임을 조사한 결과 | [docs/AUDIT.md](docs/AUDIT.md) |
 | 저장·동기화, 서버에 적용할 SQL | [docs/SAVE-SYNC.md](docs/SAVE-SYNC.md) |
 | DOM·Canvas·PixiJS 비교 | [docs/RENDERING.md](docs/RENDERING.md) |
+| 1장(1~10층) 장면·원화·전리품과 방·루미의 마법 | [SCENE-INTERFACE](docs/SCENE-INTERFACE.md) · [ART-SPEC-CH1](docs/ART-SPEC-CH1.md) · [COLLECTION-INTERFACE](docs/COLLECTION-INTERFACE.md) · [LUMI-MAGIC](docs/LUMI-MAGIC.md) |
 | 검사와 결과 | [docs/TEST-RESULTS.md](docs/TEST-RESULTS.md) |
 | 남은 일과 결정할 것 | [docs/NEXT.md](docs/NEXT.md) |
 

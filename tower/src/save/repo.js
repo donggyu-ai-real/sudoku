@@ -6,7 +6,7 @@ import { scoped } from "./stores.js";
 import { docStore } from "./docs.js";
 import { migrator } from "./migrate.js";
 import { createEmitter } from "../core/emitter.js";
-import { emptyProgress, mergeProgress, checkProgress, PROGRESS_VERSION } from "../tower/progress.js";
+import { emptyProgress, mergeProgress, checkProgress, joinLumi, PROGRESS_VERSION } from "../tower/progress.js";
 
 export const FILE_APP = "sudoku-tower";
 const FILE_VERSION = 1, BACKUPS = 3;
@@ -30,11 +30,11 @@ export function createRepo({ store, owner = "guest", now = Date.now, random = ()
     else if (p.state === "blocked") out.code = "blocked";
     const a = D.read(at("active")), s = D.read("settings"); if (!readOnly && a.state === "ok" && a.data) out.active = a.data; if (s.state === "ok") out.settings = s.data; out.progress = clone(mem); return out;
   }
-  /** 진행 저장. 다른 탭이 먼저 썼으면 합쳐서 쓴다 */
-  function saveProgress(p) {
+  /** 진행 저장. 다른 탭이 먼저 썼으면 합쳐서 쓴다. strict: 기기에 남지 않으면 메모리도 바꾸지 않는다(나중에 몰래 저장되지 않게) */
+  function saveProgress(p, strict = false) {
     if (readOnly) return { ok: false, code: readOnly }; const cur = D.read(at("progress")); let next = p;
     if (cur.state === "ok") { const o = openProgress(cur.data, cur.v); if (o.ok) next = mergeProgress(p, o.data); else { readOnly = o.code; return { ok: false, code: o.code }; } }
-    mem = clone(next); const same = cur.state === "ok" && canon(cur.data) === canon(next), r = same ? { ok: true, code: null } : write(at("progress"), PROGRESS_VERSION, next);
+    const same = cur.state === "ok" && canon(cur.data) === canon(next), r = same ? { ok: true, code: null } : write(at("progress"), PROGRESS_VERSION, next); if (strict && !r.ok) return { ok: false, code: r.code }; mem = clone(next);
     if (r.ok) delete pending.progress; else pending.progress = true; if (r.ok && !same) em.emit({ type: "progress.saved" }); if (canon(next) !== canon(p)) em.emit({ type: "progress.merged", progress: clone(next) }); return { ok: r.ok, code: r.code };
   }
   function saveActive(a) { if (readOnly) return { ok: false, code: readOnly }; if (a === null) { D.remove(at("active")); delete pending.active; return { ok: true, code: null }; } const r = write(at("active"), 1, a); if (r.ok) delete pending.active; else pending.active = clone(a); return { ok: r.ok, code: r.code }; }
@@ -45,12 +45,12 @@ export function createRepo({ store, owner = "guest", now = Date.now, random = ()
     return { ok: r.ok, code: r.code };
   }
   /** 되돌린 진행은 세대를 올려, 다른 기기의 이후 기록과 섞이지 않고 그대로 기준이 되게 한다 */
-  function replace(progress, why) { if (readOnly) return { ok: false, code: readOnly }; const b = backup(why); if (!b.ok) return { ok: false, code: "backup-failed" }; const p = clone(progress); p.epoch = Math.max(p.epoch, mem.epoch) + 1; const r = write(at("progress"), PROGRESS_VERSION, p); if (!r.ok) return r; mem = p; saveActive(null); em.emit({ type: "progress.replaced", progress: clone(p) }); return { ok: true, code: null, progress: clone(p) }; }
+  function replace(progress, why) { if (readOnly) return { ok: false, code: readOnly }; const b = backup(why); if (!b.ok) return { ok: false, code: "backup-failed" }; const p = clone(progress); if (why !== "before-reset") joinLumi(p, mem.lumi); /* 되돌려도 쓴 사용권은 돌아오지 않는다 */ p.epoch = Math.max(p.epoch, mem.epoch) + 1; const r = write(at("progress"), PROGRESS_VERSION, p); if (!r.ok) return r; mem = p; saveActive(null); em.emit({ type: "progress.replaced", progress: clone(p) }); return { ok: true, code: null, progress: clone(p) }; }
 
   return {
     on: em.on, owner, load, get device() { return device; }, get progress() { return clone(mem); }, get readOnly() { return readOnly; },
     /** createTower 의 save 자리에 그대로 넣는다 */
-    save: o => { let r = { ok: true, code: null }; if ("progress" in o) r = saveProgress(o.progress); if ("active" in o) { const q = saveActive(o.active); if (r.ok) r = q; } return r; },
+    save: o => { let r = { ok: true, code: null }; if ("progress" in o) r = saveProgress(o.progress, o.strict); if ("active" in o) { const q = saveActive(o.active); if (r.ok) r = q; } return r; },
     saveSettings: s => D.write("settings", 1, s),
     pending: () => Object.keys(pending), flush() { let ok = true; if (pending.progress) ok = saveProgress(mem).ok && ok; if ("active" in pending) ok = saveActive(pending.active).ok && ok; return { ok, code: ok ? null : "pending" }; },
     /** 다른 탭이 바꾼 내용을 받아들인다(storage 이벤트에서 부른다) */

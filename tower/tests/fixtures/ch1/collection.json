@@ -1,0 +1,207 @@
+{
+ "schema": 1,
+ "loot": [
+  {
+   "id": "loot01",
+   "floor": 1,
+   "kind": "normal",
+   "icon": "r1",
+   "name": "1층 전리품",
+   "desc": "임시 설명. GPT 데이터로 바뀔 자리.",
+   "how": "1층 최초 돌파",
+   "foe": "foe01",
+   "scene": "f001.first-win"
+  },
+  {
+   "id": "loot02",
+   "floor": 2,
+   "kind": "normal",
+   "icon": "r2",
+   "name": "2층 전리품",
+   "desc": "임시 설명. GPT 데이터로 바뀔 자리.",
+   "how": "2층 최초 돌파",
+   "foe": "foe02",
+   "scene": "f002.first-win"
+  },
+  {
+   "id": "loot03",
+   "floor": 3,
+   "kind": "normal",
+   "icon": "r3",
+   "name": "3층 전리품",
+   "desc": "임시 설명. GPT 데이터로 바뀔 자리.",
+   "how": "3층 최초 돌파",
+   "foe": "foe03",
+   "scene": "f003.first-win"
+  },
+  {
+   "id": "loot04",
+   "floor": 4,
+   "kind": "normal",
+   "icon": "r4",
+   "name": "4층 전리품",
+   "desc": "임시 설명. GPT 데이터로 바뀔 자리.",
+   "how": "4층 최초 돌파",
+   "foe": "foe04",
+   "scene": "f004.first-win"
+  },
+  {
+   "id": "loot05",
+   "floor": 5,
+   "kind": "normal",
+   "icon": "r5",
+   "name": "5층 전리품",
+   "desc": "임시 설명. GPT 데이터로 바뀔 자리.",
+   "how": "5층 최초 돌파",
+   "foe": "foe05",
+   "scene": "f005.first-win"
+  },
+  {
+   "id": "loot06",
+   "floor": 6,
+   "kind": "normal",
+   "icon": "r6",
+   "name": "6층 전리품",
+   "desc": "임시 설명. GPT 데이터로 바뀔 자리.",
+   "how": "6층 최초 돌파",
+   "foe": "foe06",
+   "scene": "f006.first-win"
+  },
+  {
+   "id": "loot07",
+   "floor": 7,
+   "kind": "normal",
+   "icon": "r7",
+   "name": "7층 전리품",
+   "desc": "임시 설명. GPT 데이터로 바뀔 자리.",
+   "how": "7층 최초 돌파",
+   "foe": "foe07",
+   "scene": "f007.first-win"
+  },
+  {
+   "id": "loot08",
+   "floor": 8,
+   "kind": "normal",
+   "icon": "r8",
+   "name": "8층 전리품",
+   "desc": "임시 설명. GPT 데이터로 바뀔 자리.",
+   "how": "8층 최초 돌파",
+   "foe": "foe08",
+   "scene": "f008.first-win"
+  },
+  {
+   "id": "loot09",
+   "floor": 9,
+   "kind": "normal",
+   "icon": "r9",
+   "name": "9층 전리품",
+   "desc": "임시 설명. GPT 데이터로 바뀔 자리.",
+   "how": "9층 최초 돌파",
+   "foe": "foe09",
+   "scene": "f009.first-win"
+  },
+  {
+   "id": "loot10",
+   "floor": 10,
+   "kind": "boss",
+   "icon": "r10",
+   "name": "10층 전리품",
+   "desc": "임시 설명. GPT 데이터로 바뀔 자리.",
+   "how": "10층 최초 돌파",
+   "foe": "foe10",
+   "scene": "f010.final"
+  }
+ ],
+ "foes": [
+  {
+   "id": "foe01",
+   "floor": 1,
+   "name": "불새",
+   "desc": "임시 설명. GPT 데이터로 바뀔 자리.",
+   "art": "r1",
+   "loot": "loot01",
+   "scene": "f001.first-win"
+  },
+  {
+   "id": "foe02",
+   "floor": 2,
+   "name": "심지기",
+   "desc": "임시 설명. GPT 데이터로 바뀔 자리.",
+   "art": "r2",
+   "loot": "loot02",
+   "scene": "f002.first-win"
+  },
+  {
+   "id": "foe03",
+   "floor": 3,
+   "name": "뿔짐승",
+   "desc": "임시 설명. GPT 데이터로 바뀔 자리.",
+   "art": "r3",
+   "loot": "loot03",
+   "scene": "f003.first-win"
+  },
+  {
+   "id": "foe04",
+   "floor": 4,
+   "name": "구리뱀",
+   "desc": "임시 설명. GPT 데이터로 바뀔 자리.",
+   "art": "r4",
+   "loot": "loot04",
+   "scene": "f004.first-win"
+  },
+  {
+   "id": "foe05",
+   "floor": 5,
+   "name": "등지기",
+   "desc": "임시 설명. GPT 데이터로 바뀔 자리.",
+   "art": "r5",
+   "loot": "loot05",
+   "scene": "f005.first-win"
+  },
+  {
+   "id": "foe06",
+   "floor": 6,
+   "name": "잿날개",
+   "desc": "임시 설명. GPT 데이터로 바뀔 자리.",
+   "art": "r6",
+   "loot": "loot06",
+   "scene": "f006.first-win"
+  },
+  {
+   "id": "foe07",
+   "floor": 7,
+   "name": "종지기",
+   "desc": "임시 설명. GPT 데이터로 바뀔 자리.",
+   "art": "r7",
+   "loot": "loot07",
+   "scene": "f007.first-win"
+  },
+  {
+   "id": "foe08",
+   "floor": 8,
+   "name": "붉은부리",
+   "desc": "임시 설명. GPT 데이터로 바뀔 자리.",
+   "art": "r8",
+   "loot": "loot08",
+   "scene": "f008.first-win"
+  },
+  {
+   "id": "foe09",
+   "floor": 9,
+   "name": "들불",
+   "desc": "임시 설명. GPT 데이터로 바뀔 자리.",
+   "art": "r9",
+   "loot": "loot09",
+   "scene": "f009.first-win"
+  },
+  {
+   "id": "foe10",
+   "floor": 10,
+   "name": "새무리",
+   "desc": "임시 설명. GPT 데이터로 바뀔 자리.",
+   "art": "r10",
+   "loot": "loot10",
+   "scene": "f010.final"
+  }
+ ]
+}

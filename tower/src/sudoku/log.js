@@ -1,6 +1,7 @@
 /* 플레이 기록. 판정·분석·리플레이·저장은 모두 이 기록만 본다.
    t 는 시작 뒤 초(소수 3자리), 멈춘 시간은 빠져 있다.
      {t,a:"p",i,d}        숫자 놓기(덮어쓰기 포함)
+     {t,a:"p",i,d,h:1}    루미가 채움. 그 칸은 그 뒤로 바꿀 수 없다(저장할 때는 "h" 줄)
      {t,a:"e",i,m?}       숫자 지우기. m 은 지운 뒤 되살아난 메모
      {t,a:"n",i,d}        메모 하나 켜고 끄기
      {t,a:"ns",i,m}       칸의 메모를 통째로 바꿈
@@ -33,7 +34,7 @@ export function encodeLog(log) {
   return log.map(e => {
     const ms = Math.round(e.t * 1000), dt = n36(ms - last); last = ms; const u = e.u ? "~" : "";
     switch (e.a) {
-      case "p": return "p" + u + dt + "." + n36(e.i) + "." + e.d;
+      case "p": return (e.h ? "h" : "p") + u + dt + "." + n36(e.i) + "." + e.d;
       case "e": return "e" + u + dt + "." + n36(e.i) + (e.m ? "." + n36(e.m) : "");
       case "n": return "n" + u + dt + "." + n36(e.i) + "." + e.d;
       case "ns": return "m" + u + dt + "." + n36(e.i) + "." + n36(e.m);
@@ -53,6 +54,7 @@ export function decodeLog(s) {
     const k = w[0], u = w[1] === "~", f = w.slice(u ? 2 : 1).split("."); last += num(f[0]); const t = last / 1000, U = u ? { u: 1 } : {};
     switch (k) {
       case "p": return { t, a: "p", i: cell(f[1]), d: dig(f[2]), ...U };
+      case "h": return { t, a: "p", i: cell(f[1]), d: dig(f[2]), h: 1 };
       case "e": return { t, a: "e", i: cell(f[1]), ...(f[2] ? { m: num(f[2]) } : {}), ...U };
       case "n": return { t, a: "n", i: cell(f[1]), d: dig(f[2]), ...U };
       case "m": return { t, a: "ns", i: cell(f[1]), m: num(f[2]), ...U };
