@@ -10,7 +10,8 @@ test("세계관 이름이 남아 있지 않다", () => { for (const f of [...src
 test("비밀 값이 들어 있지 않다", () => { for (const f of walk(T).filter(f => !f.includes(path.sep + "dist" + path.sep))) { const s = fs.readFileSync(f, "utf8"); assert.ok(!/eyJ[\w-]{20,}\.eyJ/.test(s) && !/sb_secret_[A-Za-z0-9]{10,}/.test(s) && !/https:\/\/[a-z]{20}\.supabase\.co/.test(s), f); } });
 test("운영 빌드에 마탑 코드와 검증 도구가 들어가지 않는다", { timeout: 120000 }, () => {
   const out = fs.mkdtempSync(path.join(os.tmpdir(), "rel-")), copy = fs.mkdtempSync(path.join(os.tmpdir(), "src-")); try {
-    const files = execFileSync("git", ["ls-files", "-z"], { cwd: ROOT, maxBuffer: 1 << 26 }).toString().split("\0").filter(Boolean); for (const f of files) { const to = path.join(copy, f); fs.mkdirSync(path.dirname(to), { recursive: true }); fs.copyFileSync(path.join(ROOT, f), to); }
+    let files; try { files = execFileSync("git", ["ls-files", "-z"], { cwd: ROOT, maxBuffer: 1 << 26, stdio: ["ignore", "pipe", "ignore"] }).toString().split("\0").filter(Boolean); } catch { files = walk(ROOT).map(f => path.relative(ROOT, f)).filter(f => !/(^|[\\/])(node_modules|release)[\\/]/.test(f)); }   /* 압축을 푼 폴더에는 git 이 없다 */
+    for (const f of files) { const to = path.join(copy, f); fs.mkdirSync(path.dirname(to), { recursive: true }); fs.copyFileSync(path.join(ROOT, f), to); }
     execFileSync("python3", ["release.py", path.join(out, "r")], { cwd: copy }); const all = walk(path.join(out, "r")); assert.ok(all.length > 20); for (const f of all) { assert.ok(!/tower|harness/i.test(path.relative(out, f)), f); if (/\.(html|js|json|css)$/.test(f)) assert.ok(!/twr1\.|tower_saves|__tower|tower-dev/.test(fs.readFileSync(f, "utf8")), f); }
   } finally { fs.rmSync(out, { recursive: true }); fs.rmSync(copy, { recursive: true }); }
 });
