@@ -109,7 +109,7 @@ saved && saved.started ? duel.resume() : duel.start();
 
 입력은 `place(칸, 숫자)`·`erase(칸)`·`note(칸, 숫자)`·`undo()`·`submit()`·`forfeit()`·`pause()`·`resume()`. 칸은 0~80(왼쪽 위부터). 모두 `{ok, code}`.
 
-화면을 떠나면 `pause()` 와 `keep()` 을 부른다. 멈춰 있는 동안 상대도 멈춘다.
+화면을 떠나면 `pause()` 와 `keep()` 을 부른다. 멈춰 있는 동안 상대도 멈춘다. `status` 가 `paused` 이면 화면은 판의 숫자와 메모를 모두 가리고, `resume()` 뒤에 다시 보여 준다(저장본을 이어 할 때도 같다).
 
 `view()`: 지금 보여도 되는 것 전부.
 
