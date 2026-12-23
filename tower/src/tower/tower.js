@@ -10,8 +10,9 @@ import * as P from "./progress.js";
 const clone = x => JSON.parse(JSON.stringify(x));
 
 /** data: loadTower().tower · device: 기기 id · now: 벽시계(ms)
-    save({progress}|{active}) → {ok, code}: 바뀔 때마다 부른다. 실패해도 진행은 메모리에 남는다 */
-export function createTower({ data, device, now = Date.now, progress = P.emptyProgress(), active = null, save = () => ({ ok: true }), make = generateAsync }) {
+    save({progress}|{active}) → {ok, code}: 바뀔 때마다 부른다. 실패해도 진행은 메모리에 남는다
+    latest() → 저장소의 최신 진행. 다른 탭이 그사이 진행했을 수 있어 입장 직전에 한 번 본다 */
+export function createTower({ data, device, now = Date.now, progress = P.emptyProgress(), active = null, save = () => ({ ok: true }), latest = null, make = generateAsync }) {
   if (!/^[A-Za-z0-9_-]{1,40}$/.test(device || "")) throw new TypeError("기기 id 형식");
   let S = progress, A = active, busy = null; const em = createEmitter(); const no = (code, x) => ({ ok: false, code, ...x });
   const put = o => { const r = save(o); if (r && !r.ok) em.emit({ type: "save.failed", code: r.code }); return !r || r.ok; };
@@ -45,7 +46,7 @@ export function createTower({ data, device, now = Date.now, progress = P.emptyPr
 
     /** 층에 들어간다. practice 는 기록과 보상이 없다. force 는 개발 도구 전용(잠긴 층 입장) */
     enter(floorId, { practice = false, force = false } = {}) {
-      const f = data.floor(floorId); if (!f) return no("no-floor"); if (A) return no("active-exists", { active: activeInfo() }); if (!P.isUnlocked(S, f) && !force) return no("locked");
+      const f = data.floor(floorId); if (latest) S = P.mergeProgress(S, latest()); if (!f) return no("no-floor"); if (A) return no("active-exists", { active: activeInfo() }); if (!P.isUnlocked(S, f) && !force) return no("locked");
       let id; if (practice) id = "practice:" + now(); else { const r = P.beginAttempt(S, f.id, device); S = r.S; id = r.id; }
       A = { v: 1, id, floor: f.id, no: f.no, rev: f.rev, practice, seed: seedOf(data.id, f.id, f.rev, f.puzzles === "same" ? "same" : id), bestOf: f.bestOf, rounds: clone(f.rounds), rewards: clone(f.rewards), round: 0, results: [], spec: null, duel: null, at: now() };
       if (!practice) put({ progress: S }); put({ active: A });   // 번호를 먼저 남긴다: 같은 번호를 두 번 쓰지 않게
