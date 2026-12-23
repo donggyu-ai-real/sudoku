@@ -10,6 +10,16 @@
 - Supabase 비밀 키(service_role, sb_secret_)는 쓰지 않는다. config.js 의 publishable 키만 쓴다. 표·정책 변경은 SQL 을 만들어 사용자에게 요청한다.
 - 비무 규칙(도움 없음·정답 비노출·점수 계산 src/engine/rules.js)과 저장 형식은 바꿀 때 관련 검사를 모두 돌린다.
 
+## 마탑 재구축 (tower-rebuild 브랜치)
+
+무협 세계관과 화면은 폐기 예정이고, 마탑을 오르는 스도쿠 RPG 로 다시 만든다. 새 코드는 모두 `tower/` 에 있다. 시작은 tower/README.md, 화면을 만들 때는 tower/docs/INTERFACE.md.
+
+- 기존 `src/` 는 고치지 않는다. 새 엔진 검사가 기존 결과와 비교하는 기준이다.
+- 새 게임은 저장 키 `twr1.` 만 쓴다. 기존 키와 표(saves, naru_saves)에는 쓰지 않는다. 표 `tower_saves` 는 아직 서버에 없다(tower/docs/SAVE-SYNC.md).
+- 경기 중에는 정답 여부와 상대가 놓은 칸·숫자를 화면·사건·저장본에 넣지 않는다.
+- 엔진에 문장·화면·Math.random 을 넣지 않는다. `node --test tower/tests/*.test.mjs` 가 확인한다.
+- `release.py` 의 목록에 tower/ 를 넣는 것은 새 게임을 공개하기로 한 뒤에 한다.
+
 ## 구조
 
 ```
