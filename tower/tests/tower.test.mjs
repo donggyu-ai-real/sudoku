@@ -64,3 +64,6 @@ test("합치기: 순서·반복과 상관없이 같고, 기록이 줄지 않고,
   }
   const x = P.emptyProgress(), y = P.emptyProgress(); y.epoch = 1; x.seq.A = 9; assert.equal(T.mergeProgress(x, y).seq.A, undefined, "세대가 다르면 섞지 않는다");
 });
+test("진행 받아들이기: 합친 것이면 경기를 이어 하고, 되돌린 것이면 하던 도전을 버린다", async () => {
+  const { w, log } = mk(); w.enter("f001"); const p = await w.prepareRound(), a = w.active(); assert.equal(w.adopt(w.progress).dropped, false); assert.ok(w.active()); assert.equal(w.adopt({ ...P.emptyProgress(), epoch: 1 }).dropped, true); assert.equal(w.active(), null); assert.equal(log.at(-1).active, null); assert.equal(w.settleRound({ id: a.id, round: 0, result: play(p.spec, true) }).code, "stale"); assert.deepEqual(w.progress.floors, {});
+});

@@ -22,7 +22,7 @@ function log(e) { events.push(e); if (events.length > 400) events.shift(); inspe
 
 function boot() {
   repo = V.createRepo({ store, now: Date.now }); const l = repo.load(); tower = T.createTower({ data, device: l.device, progress: l.progress, active: l.active, save: repo.save, latest: () => { repo.refresh(); return repo.progress; } });
-  tower.on(log); repo.on(e => { if (e.type === "progress.merged" || e.type === "progress.replaced") tower.adopt(e.progress); }); sync = V.createSync({ repo, transport: server.transport() }); sync.on(e => { syncState = e.status + (e.code ? " (" + e.code + ")" : ""); });
+  tower.on(log); repo.on(e => { if (e.type === "progress.merged" || e.type === "progress.replaced") { if (tower.adopt(e.progress).dropped) { duel = null; ctx = null; } } }); sync = V.createSync({ repo, transport: server.transport() }); sync.on(e => { syncState = e.status + (e.code ? " (" + e.code + ")" : ""); });
   duel = null; ctx = null; replay = null; auto = null; presenter = R.createPresenter({ rules: PRESENT.rules, actors: PRESENT.actors, renderer: R.recorderRenderer(), now: clock.now, audio: { play: id => cues.push("소리 " + id), music: id => cues.push("음악 " + id) } });
   say(l.code ? "저장본 상태: " + l.code : l.recovered ? "깨진 저장본이 있어 바로 앞 내용으로 열었다" : l.active ? "진행 중이던 도전이 있다. [이번 판 준비]를 누르면 이어진다" : "준비됨"); draw();
 }

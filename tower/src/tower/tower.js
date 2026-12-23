@@ -41,8 +41,9 @@ export function createTower({ data, device, now = Date.now, progress = P.emptyPr
     floors: () => data.floors.map(info), floor: id => { const f = data.floor(id); return f && info(f); },
     summary: () => ({ highest: P.highestCleared(S, data), top: data.top, cleared: data.floors.filter(f => P.isCleared(S, f.id)).length, wallet: P.wallet(S), history: clone(S.history) }),
     active: activeInfo, get progress() { return clone(S); }, get activeState() { return A && clone(A); },
-    /** 동기화·복원으로 바뀐 진행을 받아들인다. 진행 중인 도전은 그대로 둔다 */
-    adopt(p) { S = clone(p); em.emit({ type: "progress.replaced" }); },
+    /** 동기화·복원으로 바뀐 진행을 받아들인다. 합쳐진 것이면 진행 중인 도전은 그대로 두고,
+        되돌리거나 초기화한 것(세대가 다름)이면 그 도전도 없던 일이 된다 */
+    adopt(p) { const cut = p.epoch !== S.epoch && !!A && !A.practice; S = clone(p); if (cut) { A = null; put({ active: null }); } return { dropped: cut }; },
 
     /** 층에 들어간다. practice 는 기록과 보상이 없다. force 는 개발 도구 전용(잠긴 층 입장) */
     enter(floorId, { practice = false, force = false } = {}) {
