@@ -1,15 +1,8 @@
 import test from "node:test"; import assert from "node:assert/strict"; import fs from "node:fs";
 import * as T from "../src/tower/index.js"; import * as P from "../src/tower/progress.js"; import * as D from "../src/duel/index.js"; import * as S from "../src/sudoku/index.js";
-import { createRng } from "../src/core/rng.js"; import { manualClock } from "../src/core/clock.js";
-export const RAW = JSON.parse(fs.readFileSync(new URL("../data/dev/tower.dev.json", import.meta.url)));
+import { createRng } from "../src/core/rng.js"; import { manualClock } from "../src/core/clock.js"; import { play } from "./helpers.mjs";
+const RAW = JSON.parse(fs.readFileSync(new URL("../data/dev/tower.dev.json", import.meta.url)));
 const J = x => JSON.parse(JSON.stringify(x)), DATA = T.loadTower(RAW).tower;
-/** 경기 하나를 실제 엔진으로 끝낸다. win=true 면 상대보다 빨리, 아니면 기권 */
-export function play(spec, win, { rate = .5, wrong = 0 } = {}) {
-  const c = manualClock(), d = D.createDuel({ spec, now: c.now }), sol = S.solve(S.parseGrid(spec.puzzle)); d.start(); if (!win) { c.advance(3000); d.forfeit(); return d.result(); }
-  const seal = spec.constraints.find(x => x.k === "digitSeal"), rows = spec.constraints.find(x => x.k === "startRows"), kz = spec.constraints.find(x => x.k === "keepZones"), P0 = S.parseGrid(spec.puzzle);
-  let cells = P0.map((v, i) => v ? -1 : i).filter(i => i >= 0); const first = i => (rows && rows.rows.includes(S.ROW(i)) ? 0 : 2) + (kz && kz.zones.includes(S.BOX(i)) ? 0 : 1) + (seal && sol[i] === seal.d ? 9 : 0); cells = cells.map((i, k) => [first(i) * 1000 + S.BOX(i) * 10 + k / 100, i]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
-  const step = spec.par * rate * 1000 / cells.length; cells.forEach((i, k) => { c.advance(step); if (k < wrong) d.place(i, sol[i] % 9 + 1); d.place(i, sol[i]); }); d.submit(); assert.equal(d.status, "ended"); return d.result();
-}
 const mk = (o = {}) => { const log = [], ev = []; let t = 1000; const w = T.createTower({ data: DATA, device: "A", now: () => ++t, save: x => { log.push(J(x)); return { ok: true }; }, ...o }); w.on(e => ev.push(e)); return { w, log, ev }; };
 async function climb(w, floor, wins) { assert.equal(w.enter(floor).ok, true); let r; for (const x of wins) { let p = await w.prepareRound(); if (p.code === "need-zones") p = await w.prepareRound({ playerZones: D.rivalZones(S.parseGrid(p.puzzle)) }); assert.ok(p.ok, p.code); const a = w.active(); r = w.settleRound({ id: a.id, round: a.round, result: play(p.spec, x) }); } return r; }
 
