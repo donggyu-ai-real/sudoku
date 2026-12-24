@@ -1,0 +1,509 @@
+{
+ "schema": 1,
+ "chapter": {
+  "id": "ch1",
+  "floors": [
+   1,
+   10
+  ]
+ },
+ "backgrounds": {
+  "garden": {
+   "art": "terrace",
+   "ground": 0.73
+  },
+  "corridor": {
+   "art": "terrace2",
+   "ground": 0.7
+  },
+  "copper": {
+   "art": "terrace3",
+   "ground": 0.725
+  },
+  "garden-wide": {
+   "art": "terrace",
+   "ground": 0.73,
+   "span": 1.5
+  }
+ },
+ "scenes": [
+  {
+   "id": "smp.talk",
+   "title": "1 좌우 대화와 표정",
+   "journal": false,
+   "start": {
+    "bg": "garden",
+    "cast": {
+     "ren": {
+      "x": 26
+     },
+     "kira": {
+      "x": 74,
+      "dir": "left"
+     }
+    }
+   },
+   "steps": [
+    {
+     "do": "say",
+     "who": "ren",
+     "text": "(견본) 왼쪽 인물이 말합니다. 오른쪽은 아직 비어 있습니다."
+    },
+    {
+     "do": "say",
+     "who": "kira",
+     "text": "(견본) 오른쪽 인물이 말하면 왼쪽이 어두워집니다.",
+     "face": "smile"
+    },
+    {
+     "do": "stand",
+     "who": "ren",
+     "face": "surprise"
+    },
+    {
+     "do": "say",
+     "who": "kira",
+     "text": "(견본) 듣는 사람의 표정만 먼저 바꿀 수도 있습니다.",
+     "face": "angry"
+    },
+    {
+     "do": "say",
+     "who": "ren",
+     "text": "(견본) 말하면서 표정을 바꿉니다.",
+     "face": "sad"
+    },
+    {
+     "do": "tell",
+     "text": "(견본) 내레이션에서는 두 사람 모두 어두워집니다."
+    },
+    {
+     "do": "stand",
+     "off": "all"
+    },
+    {
+     "do": "act",
+     "who": "ren",
+     "pose": "cheer",
+     "ms": 700
+    }
+   ]
+  },
+  {
+   "id": "smp.field",
+   "title": "2 대화하는 동안 필드의 행동",
+   "journal": false,
+   "start": {
+    "bg": "garden",
+    "cast": {
+     "ren": {
+      "x": 20
+     },
+     "kira": {
+      "x": 50,
+      "dir": "left"
+     },
+     "lumi": {
+      "x": 76,
+      "dir": "left"
+     }
+    }
+   },
+   "steps": [
+    {
+     "do": "all",
+     "steps": [
+      {
+       "do": "say",
+       "who": "ren",
+       "text": "(견본) 말하는 동안 루미가 뛰어다닙니다. 터치하면 움직임이 먼저 끝나고, 한 번 더 누르면 넘어갑니다."
+      },
+      {
+       "do": "seq",
+       "steps": [
+        {
+         "do": "move",
+         "who": "lumi",
+         "x": 36,
+         "gait": "run"
+        },
+        {
+         "do": "jump",
+         "who": "lumi",
+         "times": 2
+        },
+        {
+         "do": "move",
+         "who": "lumi",
+         "x": 80,
+         "gait": "run"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "do": "all",
+     "steps": [
+      {
+       "do": "say",
+       "who": "kira",
+       "text": "(견본) 말하는 사람도 걸을 수 있습니다.",
+       "face": "smile"
+      },
+      {
+       "do": "move",
+       "who": "kira",
+       "x": 62
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "smp.crowd",
+   "title": "3 여러 인물의 등장과 이동",
+   "journal": false,
+   "start": {
+    "bg": "corridor",
+    "cast": {
+     "ren": {
+      "x": 50
+     },
+     "lumi": {
+      "x": 62,
+      "z": 2
+     },
+     "kira": {
+      "x": 0,
+      "hidden": true
+     },
+     "elder": {
+      "x": 0,
+      "hidden": true
+     },
+     "girl": {
+      "x": 0,
+      "hidden": true
+     }
+    }
+   },
+   "steps": [
+    {
+     "do": "all",
+     "steps": [
+      {
+       "do": "show",
+       "who": "kira",
+       "x": 18,
+       "from": "left",
+       "gait": "run",
+       "dir": "right"
+      },
+      {
+       "do": "show",
+       "who": "elder",
+       "x": 88,
+       "from": "right",
+       "dir": "left"
+      },
+      {
+       "do": "show",
+       "who": "girl",
+       "x": 72,
+       "from": "right",
+       "gait": "run",
+       "dir": "left"
+      }
+     ]
+    },
+    {
+     "do": "all",
+     "steps": [
+      {
+       "do": "move",
+       "who": "kira",
+       "x": 34
+      },
+      {
+       "do": "jump",
+       "who": "girl",
+       "times": 3
+      },
+      {
+       "do": "act",
+       "who": "elder",
+       "pose": "cast",
+       "ms": 900
+      }
+     ]
+    },
+    {
+     "do": "all",
+     "steps": [
+      {
+       "do": "hide",
+       "who": "kira",
+       "to": "left",
+       "gait": "run"
+      },
+      {
+       "do": "hide",
+       "who": "elder",
+       "to": "right"
+      },
+      {
+       "do": "move",
+       "who": "girl",
+       "x": 36,
+       "gait": "run"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "smp.size",
+   "title": "4 크기와 발 위치",
+   "journal": false,
+   "start": {
+    "bg": "garden",
+    "cast": {
+     "kira": {
+      "x": 14
+     },
+     "ren": {
+      "x": 34
+     },
+     "elder": {
+      "x": 54
+     },
+     "girl": {
+      "x": 72
+     },
+     "lumi": {
+      "x": 88
+     }
+    }
+   },
+   "steps": [
+    {
+     "do": "wait",
+     "ms": 1200
+    },
+    {
+     "do": "tell",
+     "text": "(견본) 다섯의 발이 같은 선에 놓입니다."
+    }
+   ]
+  },
+  {
+   "id": "smp.bubble",
+   "title": "5 말풍선",
+   "journal": false,
+   "start": {
+    "bg": "garden",
+    "cast": {
+     "ren": {
+      "x": 24
+     },
+     "girl": {
+      "x": 56,
+      "dir": "left"
+     },
+     "lumi": {
+      "x": 82,
+      "dir": "left"
+     }
+    }
+   },
+   "steps": [
+    {
+     "do": "bubble",
+     "who": "girl",
+     "text": "(짧은 말)"
+    },
+    {
+     "do": "all",
+     "steps": [
+      {
+       "do": "bubble",
+       "who": "ren",
+       "text": "!",
+       "style": "shout",
+       "ms": 900
+      },
+      {
+       "do": "act",
+       "who": "ren",
+       "pose": "cheer",
+       "ms": 900
+      }
+     ]
+    },
+    {
+     "do": "all",
+     "steps": [
+      {
+       "do": "bubble",
+       "who": "lumi",
+       "text": "…",
+       "style": "think"
+      },
+      {
+       "do": "bubble",
+       "who": "girl",
+       "text": "(걸으면서도\n따라옵니다)",
+       "ms": 2000
+      },
+      {
+       "do": "move",
+       "who": "girl",
+       "x": 40,
+       "ms": 1800
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "smp.silent",
+   "title": "6 대화 없는 장면",
+   "journal": false,
+   "start": {
+    "bg": "corridor",
+    "cast": {
+     "girl": {
+      "x": 120
+     },
+     "lumi": {
+      "x": 70,
+      "pose": "sleep",
+      "dir": "left"
+     }
+    }
+   },
+   "steps": [
+    {
+     "do": "move",
+     "who": "girl",
+     "x": 92
+    },
+    {
+     "do": "act",
+     "who": "girl",
+     "pose": "surprise",
+     "ms": 700
+    },
+    {
+     "do": "all",
+     "steps": [
+      {
+       "do": "move",
+       "who": "girl",
+       "x": 80,
+       "ms": 1600
+      },
+      {
+       "do": "camera",
+       "x": 72,
+       "zoom": 1.5,
+       "ms": 1600
+      }
+     ]
+    },
+    {
+     "do": "pose",
+     "who": "girl",
+     "pose": "sit"
+    },
+    {
+     "do": "wait",
+     "ms": 600
+    },
+    {
+     "do": "pose",
+     "who": "lumi",
+     "pose": "wink"
+    },
+    {
+     "do": "jump",
+     "who": "lumi"
+    },
+    {
+     "do": "camera",
+     "x": 50,
+     "zoom": 1,
+     "ms": 900
+    }
+   ]
+  },
+  {
+   "id": "smp.long",
+   "title": "7 긴 글과 가림",
+   "journal": false,
+   "start": {
+    "bg": "garden",
+    "cast": {
+     "ren": {
+      "x": 24
+     },
+     "elder": {
+      "x": 76,
+      "dir": "left"
+     }
+    }
+   },
+   "steps": [
+    {
+     "do": "say",
+     "who": "elder",
+     "text": "(견본) 여든 자를 가득 채운 대사입니다. 작은 화면에서도 글이 상자를 넘치지 않는지, 필드에 선 인물의 발이 가려지지 않는지 살펴봅니다. 가나"
+    },
+    {
+     "do": "stand",
+     "off": "all"
+    },
+    {
+     "do": "move",
+     "who": "ren",
+     "x": 44
+    },
+    {
+     "do": "tell",
+     "text": "(견본) 일러스트를 치우면 필드가 제자리로 내려옵니다."
+    }
+   ]
+  },
+  {
+   "id": "smp.small",
+   "title": "8 작은 얼굴 대사",
+   "journal": false,
+   "talk": "small",
+   "start": {
+    "bg": "garden",
+    "cast": {
+     "ren": {
+      "x": 26
+     },
+     "lumi": {
+      "x": 60,
+      "dir": "left"
+     }
+    }
+   },
+   "steps": [
+    {
+     "do": "say",
+     "who": "lumi",
+     "text": "(견본) 일러스트 없이 작은 얼굴로만 말합니다.",
+     "face": "smile"
+    },
+    {
+     "do": "say",
+     "who": "ren",
+     "text": "(견본) 얼굴 그림이 없으면 이름만 나옵니다."
+    }
+   ]
+  }
+ ]
+}

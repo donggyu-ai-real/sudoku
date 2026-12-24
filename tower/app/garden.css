@@ -1,0 +1,100 @@
+.hero.living{background:var(--aura)}
+.living .poster.garden{inset:0 0 29%;background:#78dcfa;animation:none;z-index:0}
+.living>div:not(.poster),.living section,.living #lb{position:relative;z-index:1}
+.living section{background:none;padding-top:0}
+.garden{overflow:hidden;isolation:isolate;pointer-events:none}
+.garden .panorama{position:absolute;inset:0;background:var(--vista) center/cover}
+.garden2 .panorama{background-position:28% center;filter:hue-rotate(-18deg) saturate(.97)}
+.garden3 .panorama{background-position:76% center;filter:hue-rotate(16deg)}
+.living .garden:after{content:"";position:absolute;inset:0;background:linear-gradient(#0b395359,transparent 24%,transparent 72%,var(--aura) 100%)}
+.sprite{position:absolute;bottom:25%;width:32%;max-width:155px;aspect-ratio:1;background-size:400% 300%;image-rendering:pixelated;z-index:1;filter:drop-shadow(0 3px 1px #17274b50)}
+.courier{left:2%}.kitten{left:34%;width:17%;max-width:80px}.enemy{right:6%;width:30%}
+.garden1 .enemy,.garden2 .enemy{bottom:33%}
+.won .garden .enemy{bottom:25%}
+.living #lb{position:absolute;top:auto;bottom:46%;left:33%;width:19%;height:12%;box-shadow:none;border:none;background:none}
+.living #lb:after{bottom:-11px;left:50%;transform:translateX(-50%);padding:2px}
+.match .arena.garden{background:#90dbec;container-type:size;isolation:isolate}
+.arena.garden:before{display:none}
+.arena.garden .panorama{background-position:50% 74%}
+.arena.garden .sprite{max-width:80cqh;bottom:13%}
+.arena.garden .kitten{max-width:44cqh;left:25%}
+.arena.garden .enemy{right:9%;bottom:14%}
+.petals i{position:absolute;top:-4%;width:6px;height:4px;background:#fff5a3;box-shadow:1px 1px #f7bd6c;animation:petal 7s linear infinite}
+@keyframes petal{to{transform:translate(60px,62vh) rotate(480deg)}}
+@media(prefers-reduced-motion:no-preference){
+.living .panorama{animation:drift 18s ease-in-out alternate infinite}
+@keyframes drift{from{transform:scale(1.045) translateX(-1%)}to{transform:scale(1.045) translateX(1%)}}
+.living:not(.result) .courier{animation:arrive .55s ease-out}
+.living:not(.result) .kitten{animation:arrive .44s ease-out}
+@keyframes arrive{from{translate:-145% 0}}
+.living:not(.won) :is(.garden1,.garden2) .enemy{animation:floaty 2.6s ease-in-out infinite alternate}
+@keyframes floaty{to{translate:0 -8%}}
+.depart .kitten{animation:jump .78s ease-in forwards}
+.depart .courier{animation:jump .88s .14s ease-in forwards}
+.depart .enemy{transition:opacity .25s;opacity:0}
+.depart .panorama{animation:lift 1.15s ease-in forwards}
+@keyframes jump{0%{translate:0 0}32%{translate:58px -28px}48%{translate:100px -16px}77%{translate:190px -106px}100%{translate:400px -145px}}
+@keyframes lift{from{transform:scale(1.04)}to{transform:scale(1.5) translate(-12%,15%);}}
+}
+@media(prefers-reduced-motion:reduce){.petals{display:none}}
+@media(max-height:710px){.living .poster.garden{bottom:36%}.living #lb{bottom:48%}.living .title{font-size:26px}}
+.fl.cur{box-shadow:inset 4px 0 #ffda77}
+.fl:disabled{opacity:.59}
+.fl .icon{margin-right:8px}
+
+.living .poster.garden.lastView,.hero .poster.garden.lastView{inset:0 0 29%;z-index:1;animation:departFade 1.15s forwards}
+.hero .poster.garden.lastView:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 66%,var(--aura))}
+.hero:has(.lastView)>.topnav,.hero:has(.lastView)>section{z-index:3;position:relative}
+@keyframes departFade{0%,66%{opacity:1}100%{opacity:0}}
+.crest{display:grid;place-items:center;position:absolute;top:19%;width:100%;color:#fff8db;z-index:1;filter:drop-shadow(0 3px #093060)}
+.crest strong{font-size:clamp(31px,10vw,46px);line-height:1.2;letter-spacing:-.065em;font-weight:1000;-webkit-text-stroke:5px #102c55;paint-order:stroke fill;transform:rotate(-4deg)}
+.crest em{color:#ffdb60;font-style:normal}
+.crest span{margin-top:9px;font-size:11px;letter-spacing:.2em;background:#112d4af0;padding:3px 12px;border-radius:3px}
+@media(max-height:710px){.crest{top:22%}.crest strong{font-size:28px}.crest span{display:none}.hero .poster.garden.lastView{bottom:36%}}
+.garden2 .panorama,.garden3 .panorama{filter:none}
+
+.garden2 .sprite,.garden3 .sprite{bottom:30%}
+.garden2:not(.arena) .enemy{bottom:36%}
+.won .garden2 .enemy,.won .garden3 .enemy{bottom:30%}
+.arena.garden2 .panorama,.arena.garden3 .panorama{background-position:50% 69%}
+.living:has(.garden2) #lb,.living:has(.garden3) #lb{bottom:49%}
+@media(max-height:710px){.living:has(.garden2) #lb,.living:has(.garden3) #lb{bottom:52%}}
+.trail{position:relative;isolation:isolate}
+.trail:before{content:"";position:absolute;left:28px;height:100%;width:3px;background:#b09867;z-index:-1}
+.trail h3{background:#132b42;color:#ffde85;border-radius:6px;padding:9px 14px}
+.trail .fl{position:relative;opacity:1;background:linear-gradient(90deg,transparent 51px,#e6dfce 51px);border:none;padding-left:8px}
+.trail .fl.cur{background:linear-gradient(90deg,transparent 51px,#ffce66 51px);box-shadow:none}
+.trail .fl:disabled{background:linear-gradient(90deg,transparent 51px,#243850 51px);color:#bbcad3}
+.trail .fl .empty{border-radius:50%;background:#122739;outline:2px solid #82744e;outline-offset:-6px;color:#f6d590}
+.trail .fl small{font-size:12px}
+.trail .fl b{font-size:14px}
+
+.hero:has(.lastView) #lb{visibility:hidden}
+.hero .poster.garden.lastView{animation:departFade 1.15s forwards}
+.lastView.depart .kitten{animation:jump .78s ease-in forwards}
+.lastView.depart .courier{animation:jump .88s .14s ease-in forwards}
+.garden3:not(.arena) .sprite,.won .garden3 .enemy{bottom:28%}
+.arena.garden .sprite{bottom:20%;max-width:75cqh}
+.arena.garden .kitten{max-width:42cqh}
+.arena.garden3 .sprite{bottom:23%}
+.trail .fl small,.trail .fl b{white-space:nowrap}
+.sticky{z-index:4}
+.lastView.depart .petals:after{content:"";position:absolute;bottom:32%;left:49%;height:9px;width:23%;background:#ffedad;border-top:3px solid white;box-shadow:0 3px #d68742,62px -36px #fff3c8,62px -33px #d68742,124px -72px #fff3c8,124px -69px #d68742,186px -108px #fff3c8,186px -105px #d68742}
+
+/* 이동 중 밝아짐: 배경 전체에 filter 를 걸지 않고 흰 막의 투명도만 바꾼다 */
+.lastView.depart:before{content:"";position:absolute;inset:0;background:#fff;opacity:0;animation:brighten 1.15s ease-in forwards}
+@keyframes brighten{to{opacity:.45}}
+/* 정원이 없는 층으로 갈 때 다음 그림이 아래로 비치지 않게 늦게 띄운다 */
+.hero:not(.living):has(.lastView){background:var(--aura)}
+.hero:not(.living):has(.lastView)>.poster:not(.lastView){animation:unveil 1.15s both}
+@keyframes unveil{0%,55%{opacity:0}100%{opacity:1}}
+/* 대화창을 읽는 동안 뒤에서 그리지 않는다 */
+body:has(dialog[open]) :is(.garden,.garden *){animation-play-state:paused}
+#log{width:100%;font:12px/1.5 ui-monospace,monospace;border:1px solid #b9ae95;border-radius:6px;padding:8px;background:#fff;color:#132b3d;white-space:pre;overflow:auto;user-select:text;-webkit-user-select:text}
+/* 인물이 없는 새 배경: 그림의 바닥선(--ground)을 발이 놓이는 높이(--g)에 맞추고 빈 곳이 없을 만큼만 키운다 */
+.garden.plain{container-type:size;--g:.75}.garden.plain .sprite{bottom:calc(100% - var(--g)*100%)}.arena.garden.plain{--g:.87}
+.plain .panorama{inset:auto;left:50%;top:calc(var(--g)*100%);width:max(100cqw,var(--g)*100cqh*var(--iw)/(var(--ground)*var(--ih)),(1 - var(--g))*100cqh*var(--iw)/((1 - var(--ground))*var(--ih)));aspect-ratio:var(--iw)/var(--ih);transform:translate(-50%,calc(var(--ground)*-100%));background:var(--vista) center/100% 100%;animation:none}
+.arena.garden.plain .theirs{position:absolute;right:4%;top:50%;transform:translateY(-50%);z-index:2}
+[data-unmet] #lb:after{content:'연습'}
+/* 배경이 투명한 새 얼굴이 어두운 화면에 묻히지 않게 한다. 네모 그림이면 보이지 않는다 */
+.react,#lb img{background:#f6dfae}

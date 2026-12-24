@@ -1,0 +1,626 @@
+{
+ "schema": 1,
+ "chapter": {
+  "id": "ch1",
+  "floors": [
+   1,
+   10
+  ]
+ },
+ "backgrounds": {
+  "garden": {
+   "art": "terrace",
+   "ground": 0.73
+  },
+  "corridor": {
+   "art": "terrace2",
+   "ground": 0.7
+  },
+  "copper": {
+   "art": "terrace3",
+   "ground": 0.725
+  },
+  "garden-wide": {
+   "art": "terrace",
+   "ground": 0.73,
+   "span": 1.5
+  }
+ },
+ "scenes": [
+  {
+   "id": "f001.first-visit",
+   "title": "임시 · 1층 최초 방문",
+   "when": {
+    "on": "visit",
+    "floor": 1,
+    "first": true
+   },
+   "start": {
+    "bg": "garden-wide",
+    "music": "garden",
+    "camera": {
+     "x": 100,
+     "zoom": 1.2
+    },
+    "cast": {
+     "ren": {
+      "x": 20,
+      "hidden": true
+     },
+     "lumi": {
+      "x": 40,
+      "hidden": true
+     },
+     "foe": {
+      "actor": "foe01",
+      "x": 120,
+      "y": 10
+     }
+    }
+   },
+   "steps": [
+    {
+     "do": "tell",
+     "text": "(임시) 내레이션 자리."
+    },
+    {
+     "do": "camera",
+     "x": 40,
+     "zoom": 1,
+     "ms": 1100
+    },
+    {
+     "do": "all",
+     "steps": [
+      {
+       "do": "show",
+       "who": "ren",
+       "x": 22,
+       "from": "left",
+       "gait": "run"
+      },
+      {
+       "do": "seq",
+       "steps": [
+        {
+         "do": "wait",
+         "ms": 250
+        },
+        {
+         "do": "show",
+         "who": "lumi",
+         "x": 44,
+         "from": "left",
+         "gait": "run"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "do": "say",
+     "who": "lumi",
+     "text": "(임시) 루미 대사 자리.",
+     "face": "smile"
+    },
+    {
+     "do": "all",
+     "steps": [
+      {
+       "do": "jump",
+       "who": "lumi",
+       "times": 2
+      },
+      {
+       "do": "sound",
+       "id": "mew"
+      }
+     ]
+    },
+    {
+     "do": "think",
+     "who": "ren",
+     "text": "(임시) 렌 독백 자리."
+    },
+    {
+     "do": "all",
+     "steps": [
+      {
+       "do": "move",
+       "who": "ren",
+       "x": 80,
+       "gait": "walk"
+      },
+      {
+       "do": "move",
+       "who": "lumi",
+       "x": 98,
+       "gait": "run"
+      },
+      {
+       "do": "camera",
+       "x": 105,
+       "zoom": 1,
+       "ms": 1500
+      }
+     ]
+    },
+    {
+     "do": "say",
+     "who": "foe",
+     "text": "(임시) 상대 대사 자리."
+    },
+    {
+     "do": "pose",
+     "who": "foe",
+     "pose": "act"
+    },
+    {
+     "do": "fade",
+     "to": "black",
+     "ms": 400
+    }
+   ]
+  },
+  {
+   "id": "f001.first-win",
+   "title": "임시 · 1층 첫 승리",
+   "when": {
+    "on": "win",
+    "floor": 1,
+    "first": true
+   },
+   "start": {
+    "bg": "garden",
+    "music": "garden",
+    "cast": {
+     "ren": {
+      "x": 22
+     },
+     "lumi": {
+      "x": 42
+     },
+     "foe": {
+      "actor": "foe01",
+      "x": 78,
+      "pose": "down"
+     }
+    }
+   },
+   "steps": [
+    {
+     "do": "all",
+     "steps": [
+      {
+       "do": "jump",
+       "who": "ren",
+       "times": 2
+      },
+      {
+       "do": "sound",
+       "id": "win"
+      }
+     ]
+    },
+    {
+     "do": "say",
+     "who": "lumi",
+     "text": "(임시) 첫 승리 대사 자리.",
+     "face": "smile"
+    },
+    {
+     "do": "bg",
+     "id": "corridor",
+     "via": "white",
+     "ms": 700
+    },
+    {
+     "do": "hide",
+     "who": "foe",
+     "to": "fade",
+     "ms": 200
+    },
+    {
+     "do": "say",
+     "who": "ren",
+     "text": "(임시) 배경이 바뀐 뒤 대사 자리."
+    }
+   ]
+  },
+  {
+   "id": "loss.first",
+   "title": "임시 · 첫 패배",
+   "when": {
+    "on": "loss",
+    "first": true
+   },
+   "start": {
+    "bg": "garden",
+    "music": null,
+    "cast": {
+     "ren": {
+      "x": 30,
+      "pose": "sad"
+     },
+     "lumi": {
+      "x": 60,
+      "dir": "left",
+      "pose": "alert"
+     }
+    }
+   },
+   "steps": [
+    {
+     "do": "say",
+     "who": "lumi",
+     "text": "(임시) 첫 패배 대사 자리.",
+     "face": "worry"
+    }
+   ]
+  },
+  {
+   "id": "loss.streak",
+   "title": "임시 · 세 번 연속 패배",
+   "when": {
+    "on": "loss",
+    "streak": 3
+   },
+   "priority": 1,
+   "start": {
+    "bg": "corridor",
+    "cast": {
+     "ren": {
+      "x": 30,
+      "pose": "sad"
+     },
+     "lumi": {
+      "x": 60,
+      "dir": "left"
+     }
+    }
+   },
+   "steps": [
+    {
+     "do": "say",
+     "who": "lumi",
+     "text": "(임시) 반복 패배 대사 자리.",
+     "face": "calm"
+    }
+   ]
+  },
+  {
+   "id": "revisit",
+   "title": "임시 · 재방문",
+   "when": {
+    "on": "visit",
+    "first": false,
+    "count": 3
+   },
+   "start": {
+    "bg": "garden",
+    "cast": {
+     "ren": {
+      "x": 22
+     },
+     "lumi": {
+      "x": 42
+     }
+    }
+   },
+   "steps": [
+    {
+     "do": "say",
+     "who": "lumi",
+     "text": "(임시) 세 번째 방문부터 나오는 대사 자리."
+    }
+   ]
+  },
+  {
+   "id": "f010.round-win",
+   "title": "임시 · 보스전 중간 승리",
+   "when": {
+    "on": "round",
+    "floor": 10,
+    "result": "win"
+   },
+   "start": {
+    "bg": "copper",
+    "music": "belfry",
+    "cast": {
+     "ren": {
+      "x": 22
+     },
+     "lumi": {
+      "x": 42
+     }
+    }
+   },
+   "steps": [
+    {
+     "do": "say",
+     "who": "foe10",
+     "text": "(임시) 보스전 한 판 승리 뒤 대사 자리."
+    }
+   ]
+  },
+  {
+   "id": "f010.round-loss",
+   "title": "임시 · 보스전 중간 패배",
+   "when": {
+    "on": "round",
+    "floor": 10,
+    "result": "loss"
+   },
+   "start": {
+    "bg": "copper",
+    "music": "belfry",
+    "cast": {
+     "ren": {
+      "x": 22
+     },
+     "lumi": {
+      "x": 42
+     }
+    }
+   },
+   "steps": [
+    {
+     "do": "say",
+     "who": "foe10",
+     "text": "(임시) 보스전 한 판 패배 뒤 대사 자리."
+    }
+   ]
+  },
+  {
+   "id": "f010.final",
+   "title": "임시 · 1장 끝",
+   "when": {
+    "on": "win",
+    "floor": 10,
+    "final": true
+   },
+   "priority": 1,
+   "start": {
+    "bg": "copper",
+    "music": "belfry",
+    "cast": {
+     "ren": {
+      "x": 22
+     },
+     "lumi": {
+      "x": 42
+     }
+    }
+   },
+   "steps": [
+    {
+     "do": "say",
+     "who": "lumi",
+     "text": "(임시) 최종 돌파 대사 자리.",
+     "face": "smile"
+    },
+    {
+     "do": "fade",
+     "to": "white",
+     "ms": 700
+    }
+   ]
+  },
+  {
+   "id": "f002.first-win",
+   "title": "임시 · 2층 첫 승리",
+   "when": {
+    "on": "win",
+    "floor": 2,
+    "first": true
+   },
+   "start": {
+    "bg": "garden",
+    "cast": {
+     "ren": {
+      "x": 22
+     },
+     "lumi": {
+      "x": 42
+     }
+    }
+   },
+   "steps": [
+    {
+     "do": "say",
+     "who": "foe02",
+     "text": "(임시) 2층 승리 대사 자리."
+    }
+   ]
+  },
+  {
+   "id": "f003.first-win",
+   "title": "임시 · 3층 첫 승리",
+   "when": {
+    "on": "win",
+    "floor": 3,
+    "first": true
+   },
+   "start": {
+    "bg": "garden",
+    "cast": {
+     "ren": {
+      "x": 22
+     },
+     "lumi": {
+      "x": 42
+     }
+    }
+   },
+   "steps": [
+    {
+     "do": "say",
+     "who": "foe03",
+     "text": "(임시) 3층 승리 대사 자리."
+    }
+   ]
+  },
+  {
+   "id": "f004.first-win",
+   "title": "임시 · 4층 첫 승리",
+   "when": {
+    "on": "win",
+    "floor": 4,
+    "first": true
+   },
+   "start": {
+    "bg": "garden",
+    "cast": {
+     "ren": {
+      "x": 22
+     },
+     "lumi": {
+      "x": 42
+     }
+    }
+   },
+   "steps": [
+    {
+     "do": "say",
+     "who": "foe04",
+     "text": "(임시) 4층 승리 대사 자리."
+    }
+   ]
+  },
+  {
+   "id": "f005.first-win",
+   "title": "임시 · 5층 첫 승리",
+   "when": {
+    "on": "win",
+    "floor": 5,
+    "first": true
+   },
+   "start": {
+    "bg": "garden",
+    "cast": {
+     "ren": {
+      "x": 22
+     },
+     "lumi": {
+      "x": 42
+     }
+    }
+   },
+   "steps": [
+    {
+     "do": "say",
+     "who": "foe05",
+     "text": "(임시) 5층 승리 대사 자리."
+    }
+   ]
+  },
+  {
+   "id": "f006.first-win",
+   "title": "임시 · 6층 첫 승리",
+   "when": {
+    "on": "win",
+    "floor": 6,
+    "first": true
+   },
+   "start": {
+    "bg": "garden",
+    "cast": {
+     "ren": {
+      "x": 22
+     },
+     "lumi": {
+      "x": 42
+     }
+    }
+   },
+   "steps": [
+    {
+     "do": "say",
+     "who": "foe06",
+     "text": "(임시) 6층 승리 대사 자리."
+    }
+   ]
+  },
+  {
+   "id": "f007.first-win",
+   "title": "임시 · 7층 첫 승리",
+   "when": {
+    "on": "win",
+    "floor": 7,
+    "first": true
+   },
+   "start": {
+    "bg": "garden",
+    "cast": {
+     "ren": {
+      "x": 22
+     },
+     "lumi": {
+      "x": 42
+     }
+    }
+   },
+   "steps": [
+    {
+     "do": "say",
+     "who": "foe07",
+     "text": "(임시) 7층 승리 대사 자리."
+    }
+   ]
+  },
+  {
+   "id": "f008.first-win",
+   "title": "임시 · 8층 첫 승리",
+   "when": {
+    "on": "win",
+    "floor": 8,
+    "first": true
+   },
+   "start": {
+    "bg": "garden",
+    "cast": {
+     "ren": {
+      "x": 22
+     },
+     "lumi": {
+      "x": 42
+     }
+    }
+   },
+   "steps": [
+    {
+     "do": "say",
+     "who": "foe08",
+     "text": "(임시) 8층 승리 대사 자리."
+    }
+   ]
+  },
+  {
+   "id": "f009.first-win",
+   "title": "임시 · 9층 첫 승리",
+   "when": {
+    "on": "win",
+    "floor": 9,
+    "first": true
+   },
+   "start": {
+    "bg": "garden",
+    "cast": {
+     "ren": {
+      "x": 22
+     },
+     "lumi": {
+      "x": 42
+     }
+    }
+   },
+   "steps": [
+    {
+     "do": "say",
+     "who": "foe09",
+     "text": "(임시) 9층 승리 대사 자리."
+    }
+   ]
+  }
+ ]
+}

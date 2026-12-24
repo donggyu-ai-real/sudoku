@@ -1,0 +1,19 @@
+{
+  "_설명": "연출 규칙 임시 예시. 연결이 되는지 확인하는 용도이며 실제 연출이 아니다.",
+  "rules": [
+    { "on": "floor.entered", "cues": [{ "do": "scene", "id": "$floor", "transition": "fade", "ms": 400 }, { "do": "music", "id": "dev.climb" }] },
+    { "on": "duel.started", "cues": [{ "do": "actor", "who": "rival", "state": "think" }, { "do": "sound", "id": "dev.start" }] },
+    { "on": "player.progress", "gap": 250, "cues": [{ "do": "actor", "who": "player", "state": "strike" }, { "do": "sound", "id": "dev.tick", "gain": 0.4 }] },
+    { "on": "rival.progress", "gap": 250, "cues": [{ "do": "actor", "who": "rival", "state": "strike" }] },
+    { "on": "lead.changed", "if": { "leader": ["player", "rival"] }, "cues": [{ "do": "actor", "who": "$leader|player=rival,rival=player", "state": "hurt" }, { "do": "effect", "id": "dev.pass", "at": "$leader", "ms": 500 }] },
+    { "on": "zone.changed", "if": { "owner": ["player", "rival"] }, "cues": [{ "do": "effect", "id": "dev.zone", "at": "$owner" }] },
+    { "on": "final.stretch", "cues": [{ "do": "shake", "power": 0.3, "ms": 300 }, { "do": "layer", "layer": "front", "alpha": 0.6 }] },
+    { "on": "duel.ended", "sets": "end", "if": { "win": true }, "cues": [{ "do": "actor", "who": "player", "state": "win", "hold": true }, { "do": "actor", "who": "rival", "state": "lose", "hold": true }, { "do": "wait", "ms": 300 }, { "do": "sound", "id": "dev.win" }] },
+    { "on": "duel.ended", "sets": "end", "cues": [{ "do": "actor", "who": "player", "state": "lose", "hold": true }, { "do": "actor", "who": "rival", "state": "win", "hold": true }, { "do": "wait", "ms": 300 }, { "do": "sound", "id": "dev.lose" }] },
+    { "on": "attempt.settled", "if": { "firstClear": true }, "cues": [{ "do": "move", "who": "player", "x": 0.5, "ms": 600 }, { "do": "effect", "id": "dev.clear", "ms": 900 }] }
+  ],
+  "actors": {
+    "player": { "x": 0.25, "facing": 1, "states": { "idle": { "frames": [0, 1], "fps": 2, "loop": true }, "strike": { "frames": [2, 3, 4], "fps": 12, "next": "idle" }, "hurt": { "frames": [5], "ms": 300, "next": "idle" }, "win": { "frames": [6, 7], "fps": 4 }, "lose": { "frames": [8], "fps": 0 } } },
+    "rival": { "x": 0.75, "facing": -1, "states": { "idle": { "frames": [0, 1], "fps": 2, "loop": true }, "strike": { "frames": [2, 3], "fps": 10, "next": "idle" }, "win": { "frames": [4], "fps": 0 }, "lose": { "frames": [5], "fps": 0 } } }
+  }
+}
