@@ -5,6 +5,7 @@
 
 | 하려는 일 | 볼 곳 |
 |---|---|
+| **이야기 작업의 기준**(먼저 읽는다, 스포일러) / 지금 내용과 부딪히는 곳 | [Tower-Canon-v1](docs/Tower-Canon-v1.md) · [CANON-CONFLICTS](docs/CANON-CONFLICTS.md) |
 | 100층 게임의 구성·고친 점·밸런스 | [docs/ASCENT.md](docs/ASCENT.md) |
 | 화면·층 데이터·연출을 만든다 | [docs/INTERFACE.md](docs/INTERFACE.md) |
 | 구조와 설계 이유 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |

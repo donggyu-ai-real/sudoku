@@ -14,6 +14,7 @@
 
 무협 세계관과 화면은 폐기 예정이고, 마탑을 오르는 스도쿠 RPG 로 다시 만든다. 새 코드는 모두 `tower/` 에 있다. 시작은 tower/README.md, 화면을 만들 때는 tower/docs/INTERFACE.md.
 
+- 이야기·대사·인물 작업은 tower/docs/Tower-Canon-v1.md 를 기준으로 한다. 거기서 미정인 것은 지어내지 않는다. `data/ascent/story.md` 는 옛 설정이라 근거로 쓰지 않는다(tower/docs/CANON-CONFLICTS.md).
 - 기존 `src/` 는 고치지 않는다. 새 엔진 검사가 기존 결과와 비교하는 기준이다.
 - 새 게임은 저장 키 `twr1.` 만 쓴다. 기존 키와 표(saves, naru_saves)에는 쓰지 않는다. 표 `tower_saves` 는 아직 서버에 없다(tower/docs/SAVE-SYNC.md).
 - 경기 중에는 정답 여부와 상대가 놓은 칸·숫자를 화면·사건·저장본에 넣지 않는다.
