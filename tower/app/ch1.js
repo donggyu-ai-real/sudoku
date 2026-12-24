@@ -40,7 +40,7 @@ function arrive(){let f=number;setTimeout(function wait(){
 document.addEventListener('keydown',e=>{if(!playing||dlg.open)return;if([' ','Enter','ArrowRight'].includes(e.key)&&!e.target.closest('.skip')){e.preventDefault();playing.next()}else if(e.key==='Escape')playing.skip()})
 
 /* ── 수첩: 장면·전리품·상대 ── */
-const tabs=now=>`<div class="tabs">${[['이야기','journal()'],['장면','sceneList()'],['전리품','lootList()'],['상대','foeList()']].map(([s,f])=>`<button class="${s===now?'on':''}" onclick="${f}">${s}</button>`).join('')}</div>`
+const tabs=now=>`<div class="tabs" style="--n:${2+!!chapters.length+!!(lib.scenes.scenes.length||!chapters.length)}">${[...(chapters.length?[['이야기','journal()']]:[]),...(lib.scenes.scenes.length||!chapters.length?[['장면','sceneList()']]:[]),['전리품','lootList()'],['상대','foeList()']].map(([s,f])=>`<button class="${s===now?'on':''}" onclick="${f}">${s}</button>`).join('')}</div>`
 const sheet=(tab,html)=>modal(`<div class="sticky">${btn('닫기','back()')}</div>${tabs(tab)}${html}`)
 const canSee=id=>{let s=sceneOf(id);return !!s&&canReplay(s,{cleared:world().cleared,seen:db.story.seen})}
 function replay(id,back='sceneList'){if(!canSee(id)||playing||mode==='play')return;closeBox();playStory(id,()=>back&&window[back]())}
@@ -88,7 +88,7 @@ function openRoom(past=false){
 }
 function touch(id){
  let o=lib.room.objects.find(x=>x.id===id).open;if(!o)return
- if(o.loot)lootCard(o.loot);else if(o.foe)foeCard(o.foe);else if(o.scene)canSee(o.scene)?replay(o.scene,''):sceneList();else journal()
+ if(o.loot)lootCard(o.loot);else if(o.foe)foeCard(o.foe);else if(o.scene&&lib.scenes.scenes.length)canSee(o.scene)?replay(o.scene,''):sceneList();else journal()
 }
 window.addEventListener('resize',()=>{if(mode==='room'&&!playing&&layoutOf(root.clientWidth,root.clientHeight)!==roomShape)openRoom()})
 

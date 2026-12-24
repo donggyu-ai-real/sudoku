@@ -1,13 +1,16 @@
 'use strict'
 /* 100층 게임 화면. 판정·정산·저장은 엔진이 하고 여기서는 보여 주기만 한다. tools/build-app.mjs 가 엔진·데이터·그림과 묶는다.
-   묶을 때 들어오는 이름: setup fid createSound createStageView createDuel floors scenes cueRules images chapters (그림은 garden.js 의 art 로 쓴다) */
+   묶을 때 들어오는 이름: setup fid createSound createStageView createDuel floors scenes cueRules images chapters content (그림은 garden.js 의 art 로 쓴다) */
 const $=q=>document.querySelector(q),root=$('main'),dlg=$('dialog'),clock=()=>performance.now(),tm=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'),exact=s=>tm(s)+'.'+String(Math.round(s*1000)%1000).padStart(3,'0')
 let db={quiet:true,zoneIntro:false,drill:0,practice:{},input:{}}
 const {tower,repo,saved,upcoming,spend}=setup(floors,{practiced:f=>db.practice[f]||0,peerNotes:()=>db.input.clean})
 let duel,roundID,trial=false,game,plan,g,p,m,sel,pencil,mode='',retry=false,paused=null,elapsed=0,number=1,zone=false,latest,busy=false
 // 독립판(twr1.ascent-ui-v1)에서 쓰던 설정은 처음 한 번만 읽어 온다
 try{Object.assign(db,saved.settings?.ascent||JSON.parse(localStorage.getItem('twr1.ascent-ui-v1')||'{}'))}catch{}
-db.practice??={};db.input=cleanInput(db.input);db.log=cleanLog(db.log);db.story=cleanStory(saved.settings?.story)
+db.practice??={};db.input=cleanInput(db.input);db.log=cleanLog(db.log);
+// 콘텐츠 판마다 열람 기록을 따로 둔다. 옛 판(record 없음)의 기록은 새 판에서도 지우지도 고치지도 않는다
+const oldStory=saved.settings?.story,stories=saved.settings?.stories
+db.story=cleanStory(content.record?stories?.[content.record]:oldStory)
 const sound=createSound(()=>!db.quiet),stage=createStageView({rules:cueRules,root,audio:sound,now:clock})
 tower.on(stage.handle)
 tower.on(e=>{if(e.type==='save.failed')warning()})
@@ -15,7 +18,7 @@ function sync(){db.top=tower.summary().highest;db.active=tower.active()}
 sync()
 function warning(){$('#warn').textContent=repo.readOnly?'더 새로운 버전에서 저장한 기록이라 이 화면에서는 저장하지 않습니다.':'이 브라우저에서 저장할 수 없어요. 창을 닫으면 진행이 사라집니다.'}
 function flush(){if(repo.pending().length&&!repo.flush().ok)warning();else if(!repo.readOnly)$('#warn').textContent=''}
-function save(){let {music,quiet,zoneIntro,drill,practice,log,input}=db;if(!repo.saveSettings({...saved.settings,ascent:{music,quiet,zoneIntro,drill,practice,log,input},story:db.story}).ok)warning()}
+function save(){let {music,quiet,zoneIntro,drill,practice,log,input}=db;if(!repo.saveSettings({...saved.settings,ascent:{music,quiet,zoneIntro,drill,practice,log,input},...(content.record?{stories:{...stories,[content.record]:db.story}}:{story:db.story})}).ok)warning()}
 const row=(a,b)=>'<div class="row">'+a+b+'</div>',btn=(s,f,c='minor')=>`<button class="${c}" onclick="${f}">${s}</button>`,go=(a,b)=>btn(a+'<span>→</span>',b,'go')
 const worlds=['','해 뜨는 정원','잠긴 회랑','나무의 도서관','청동 종탑','밤의 서고','공중 온실','설원의 결투장','백각의 문','유리 다리','별의 관측소','건너편 바다']
 const first=()=>tower.active()?.no||Math.min(100,tower.summary().highest+1)
@@ -224,9 +227,10 @@ function backup(){
 }
 function ending(){
  position(100);root.style.setProperty('--cover','url('+art.w12+')')
- view('ending',`<div class="hero"><div class="poster"></div><div>${btn('층 지도','mapView()','badge')}</div><section><div class="cap">100층　·　첫 주문</div><div class="title">두 바다 사이</div><p>배 두 척이 마주 오자 그 사이에 별이 떴다. 무사히 스쳐 지나가자 별은 꺼졌다. 수평선 너머, 다른 바다에서도 작은 불빛들이 하나둘 켜졌다.</p>${go('마지막 기록 읽기','journal('+(chapters.length-2)+')')}<div class="row">${btn('등반 기록','records()')}${btn('설정','info()')}</div></section></div>`)
+ view('ending',`<div class="hero"><div class="poster"></div><div>${btn('층 지도','mapView()','badge')}</div><section><div class="cap">${esc(content.ending.cap)}</div><div class="title">${esc(content.ending.title)}</div><p>${esc(content.ending.text)}</p>${chapters.length?go('마지막 기록 읽기','journal('+(chapters.length-2)+')'):go('여행 수첩','journal()')}<div class="row">${btn('등반 기록','records()')}${btn('설정','info()')}</div></section></div>`)
 }
 function journal(which){
+ if(!chapters.length)return sceneList()
  sync();let unlocked=chapters.filter(x=>x[0]<=db.top),ch=unlocked[which]||unlocked.at(-1)
  modal(`<div class="sticky">${btn('닫기','back()')}</div>${tabs('이야기')}<h3>여행 수첩　${unlocked.length} / ${chapters.length}</h3><select id="chap" onchange="journal(+this.value)">${unlocked.map((c,i)=>`<option value="${i}" ${c===ch?'selected':''}>${c[1]}</option>`).join('')}</select><div class="story">${ch[2].split('\n').filter(Boolean).map(t=>'<p>'+t+'</p>').join('')}</div>${ch!==unlocked.at(-1)?btn('다음 장','journal('+(unlocked.indexOf(ch)+1)+')'):''}${btn('돌아가기','back()')}`)
 }

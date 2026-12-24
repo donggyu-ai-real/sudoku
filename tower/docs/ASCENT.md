@@ -13,7 +13,7 @@ GPT 가 만든 독립판(기준 `40adaa0`)을 이 저장소에 이은 것이다.
 | 최근 대결 기록 글 | `app/log.js` |
 | 연출·소리 | `app/stage.js`, 규칙은 `data/ascent/rules.json` |
 | 층·문제·상대 성향 | `data/ascent/floors.json` (100층, 문제 1,348개) |
-| 이름·장면 / 그림 목록 / 이야기 | `data/ascent/presentation.json` / `manifest.json` / `story.md` |
+| 이름·장면 / 그림 목록 / 이야기 | `data/ascent/presentation.json` / `manifest.json` / `story.md`(옛 판. [CONTENT](CONTENT.md)) |
 
 ```sh
 node tower/tools/build-app.mjs     # → tower/dist/sky-tower.html (더블클릭으로 열림)

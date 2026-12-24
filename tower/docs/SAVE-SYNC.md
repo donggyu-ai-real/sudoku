@@ -13,7 +13,7 @@
 | `twr1.backup@주인` | 자동 백업 최근 3개 | - |
 | `twr1.device@주인` | 기기 id | - |
 | `twr1.broken@주인` | 읽을 수 없던 원본 | - |
-| `twr1.settings` | 설정, 최근 대결 20판, 본 장면(`story`) | - |
+| `twr1.settings` | 설정, 최근 대결 20판, 본 장면(`story`, 신규 콘텐츠 판은 `stories.v2`. [CONTENT](CONTENT.md)) | - |
 
 `주인` 은 로그인 전 `guest`, 로그인 뒤 사용자 id 다. 계정이 바뀌어도 기록이 섞이지 않는다. 로그인할 때 손님 기록을 옮기려면 `claimGuest` 를 부른다(두 번 불러도 같다).
 

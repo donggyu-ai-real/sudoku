@@ -14,6 +14,7 @@
 | DOM·Canvas·PixiJS 비교 | [docs/RENDERING.md](docs/RENDERING.md) |
 | 1장(1~10층) 장면·원화·전리품과 방·루미의 마법 | [SCENE-INTERFACE](docs/SCENE-INTERFACE.md) · [ART-SPEC-CH1](docs/ART-SPEC-CH1.md) · [COLLECTION-INTERFACE](docs/COLLECTION-INTERFACE.md) · [LUMI-MAGIC](docs/LUMI-MAGIC.md) |
 | 난이도 분석 / 성능·배포용 빌드 / 원화·장면 제약 | [difficulty](docs/difficulty/README.md) · [PERFORMANCE](docs/PERFORMANCE.md) · [GPT-NOTES](docs/GPT-NOTES.md) |
+| 수직 지도 시제품 / 아트·장면 검수 도구 | [MAP-INTERFACE](docs/MAP-INTERFACE.md) · `tools/dev-pages.mjs` |
 | 검사와 결과 | [docs/TEST-RESULTS.md](docs/TEST-RESULTS.md) |
 | 남은 일과 결정할 것 | [docs/NEXT.md](docs/NEXT.md) |
 
@@ -21,6 +22,8 @@
 node --test tower/tests/*.test.mjs     # 엔진 검사
 node tower/tools/build-app.mjs         # 100층 게임 → tower/dist/sky-tower.html (더블클릭으로 열림)
 node tower/tests/app.mjs               # 100층 게임을 브라우저에서 검사 (Playwright 필요)
+node tower/tools/dev-pages.mjs          # 지도 시제품·검수 도구 → tower/dist/ (게임에는 들어가지 않는다)
+node tower/tests/art.mjs               # 표현·콘텐츠 판·지도·검수 도구를 브라우저에서 검사
 node tower/tools/quickstart.mjs        # 엔진을 잇는 가장 짧은 예
 node tower/tools/bundle.mjs            # 검증 도구 → tower/dist/tower-dev.html (더블클릭으로 열림)
 python3 tower/tests/harness.py         # 검증 도구를 브라우저에서 검사 (Playwright 필요)

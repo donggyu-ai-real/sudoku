@@ -7,6 +7,7 @@
    "cols": 4,
    "rows": 3,
    "size": 40,
+   "head": 8,
    "foot": [
     [
      123,
@@ -120,6 +121,7 @@
    "cols": 4,
    "rows": 3,
    "size": 21,
+   "head": 24,
    "foot": [
     [
      110,
@@ -510,6 +512,15 @@
    "faces": {
     "default": "r10"
    }
+  },
+  "kira": {
+   "name": "키라"
+  },
+  "elder": {
+   "name": "노인"
+  },
+  "girl": {
+   "name": "아이"
   }
  }
 }

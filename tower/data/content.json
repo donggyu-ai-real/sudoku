@@ -1,0 +1,28 @@
+{
+ "schema": 1,
+ "use": "old",
+ "editions": {
+  "old": {
+   "label": "구버전",
+   "journal": "data/ascent/story.md",
+   "scenes": false,
+   "record": null,
+   "ending": {
+    "cap": "100층　·　첫 주문",
+    "title": "두 바다 사이",
+    "text": "배 두 척이 마주 오자 그 사이에 별이 떴다. 무사히 스쳐 지나가자 별은 꺼졌다. 수평선 너머, 다른 바다에서도 작은 불빛들이 하나둘 켜졌다."
+   }
+  },
+  "new": {
+   "label": "신규",
+   "journal": null,
+   "scenes": true,
+   "record": "v2",
+   "ending": {
+    "cap": "100층",
+    "title": "(임시) 끝 화면 제목",
+    "text": "(임시) 끝 화면 글 자리."
+   }
+  }
+ }
+}

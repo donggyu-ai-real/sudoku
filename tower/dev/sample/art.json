@@ -1,0 +1,120 @@
+{
+ "schema": 1,
+ "items": {
+  "smp-ren-default": {
+   "url": "ch1/stand-ren-default.webp",
+   "w": 720,
+   "h": 960
+  },
+  "smp-ren-smile": {
+   "url": "ch1/stand-ren-smile.webp",
+   "w": 720,
+   "h": 960
+  },
+  "smp-ren-surprise": {
+   "url": "ch1/stand-ren-surprise.webp",
+   "w": 720,
+   "h": 960
+  },
+  "smp-ren-sad": {
+   "url": "ch1/stand-ren-sad.webp",
+   "w": 720,
+   "h": 960
+  },
+  "smp-ren-angry": {
+   "url": "ch1/stand-ren-angry.webp",
+   "w": 720,
+   "h": 960
+  },
+  "smp-kira-default": {
+   "url": "ch1/stand-kira-default.webp",
+   "w": 720,
+   "h": 960
+  },
+  "smp-kira-smile": {
+   "url": "ch1/stand-kira-smile.webp",
+   "w": 720,
+   "h": 960
+  },
+  "smp-kira-surprise": {
+   "url": "ch1/stand-kira-surprise.webp",
+   "w": 720,
+   "h": 960
+  },
+  "smp-kira-sad": {
+   "url": "ch1/stand-kira-sad.webp",
+   "w": 720,
+   "h": 960
+  },
+  "smp-kira-angry": {
+   "url": "ch1/stand-kira-angry.webp",
+   "w": 720,
+   "h": 960
+  },
+  "smp-kira": {
+   "url": "ch1/sheet-kira.webp",
+   "w": 768,
+   "h": 960
+  },
+  "smp-elder-default": {
+   "url": "ch1/stand-elder-default.webp",
+   "w": 720,
+   "h": 960
+  },
+  "smp-elder-smile": {
+   "url": "ch1/stand-elder-smile.webp",
+   "w": 720,
+   "h": 960
+  },
+  "smp-elder-surprise": {
+   "url": "ch1/stand-elder-surprise.webp",
+   "w": 720,
+   "h": 960
+  },
+  "smp-elder-sad": {
+   "url": "ch1/stand-elder-sad.webp",
+   "w": 720,
+   "h": 960
+  },
+  "smp-elder-angry": {
+   "url": "ch1/stand-elder-angry.webp",
+   "w": 720,
+   "h": 960
+  },
+  "smp-elder": {
+   "url": "ch1/sheet-elder.webp",
+   "w": 768,
+   "h": 960
+  },
+  "smp-girl-default": {
+   "url": "ch1/stand-girl-default.webp",
+   "w": 720,
+   "h": 960
+  },
+  "smp-girl-smile": {
+   "url": "ch1/stand-girl-smile.webp",
+   "w": 720,
+   "h": 960
+  },
+  "smp-girl-surprise": {
+   "url": "ch1/stand-girl-surprise.webp",
+   "w": 720,
+   "h": 960
+  },
+  "smp-girl-sad": {
+   "url": "ch1/stand-girl-sad.webp",
+   "w": 720,
+   "h": 960
+  },
+  "smp-girl-angry": {
+   "url": "ch1/stand-girl-angry.webp",
+   "w": 720,
+   "h": 960
+  },
+  "smp-girl": {
+   "url": "ch1/sheet-girl.webp",
+   "w": 768,
+   "h": 960
+  }
+ }
+}

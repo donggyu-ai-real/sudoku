@@ -7,32 +7,54 @@ export function createSprite(def, url) {
   const pose = p => def.poses[p] || (p === "walk" && def.poses.run) || (p === "run" && def.poses.walk) || def.poses.idle;
   s.set = i => { if (i === now || i >= n) return; now = i; const [x, k] = Array.isArray(def.foot[0]) ? def.foot[i] : def.foot; s.fx = x / 192; s.k = k; el.dataset.n = i; el.style.backgroundPosition = `${def.cols > 1 ? i % def.cols * 100 / (def.cols - 1) : 0}% ${def.rows > 1 ? Math.floor(i / def.cols) * 100 / (def.rows - 1) : 0}%`; };
   /** ms: 자세를 시작한 뒤 흐른 시간. 움직임을 줄이면 첫 칸에 멈춘다 */
-  s.pose = (p, ms = 0) => { const q = pose(p); s.set(q.frames[Math.floor(ms / 1000 * (q.fps || 4)) % q.frames.length]); };
+  s.pose = (p, ms = 0) => { const q = pose(p), k = Math.floor(ms / 1000 * (q.fps || 4)), n = q.frames.length; s.set(q.frames[q.loop === false ? Math.min(k, n - 1) : k % n]); };
+  /** 자세를 한 번 다 보여 주는 데 걸리는 ms */
+  s.length = p => { const q = pose(p); return q.frames.length / (q.fps || 4) * 1000; };
   /** 뒤집기와 크기. 발 가운데를 축으로 한다 */
   s.turn = dir => { const flip = (dir === "left") !== !!def.faces_left ? -1 : 1; el.style.transformOrigin = `${s.fx * 100}% 100%`; return `scale(${flip * s.k},${s.k})`; };
   return s;
 }
 
 export function playScene({ host, scene, actors, backgrounds, art, still = false, sound = () => { }, music = () => { }, onEnd }) {
-  host.innerHTML = `<div class="stage"><div class="world"><img class="back" alt=""><div class="troupe"></div><img class="front" alt=""></div><div class="veil"></div></div><div class="talk" hidden><img class="who" alt=""><b></b><p aria-live="polite"></p><i class="more"></i></div><button class="skip">건너뛰기</button>`;
+  host.innerHTML = `<div class="stage"><div class="world"><img class="back" alt=""><div class="troupe"></div><img class="front" alt=""></div></div><div class="stands">${["left", "right"].map(s => `<div class="stand ${s}"><img alt=""><img alt=""></div>`).join("")}</div><div class="marks"></div><div class="veil"></div><div class="talk" hidden><img class="who" alt=""><b></b><p aria-live="polite"></p><i class="more"></i></div><button class="skip">건너뛰기</button>`;
   const $ = q => host.querySelector(q), world = $(".world"), back = $(".back"), front = $(".front"), veil = $(".veil"), talk = $(".talk"), cast = {}, now = () => performance.now();
-  let W = 0, H = 0, unit = 0, bg = null, cam = { x: 50, zoom: 1, y: 0 }, moves = [], waiting = null, raf = 0, dead = false, last = 0, clock = 0, tapped = -1e9, shade = 0;
+  const stands = { left: null, right: null }, slots = Object.fromEntries(["left", "right"].map(s => [s, { el: $(".stand." + s), at: 0, n: 0 }])), standBox = $(".stands"), marks = $(".marks"), keep = [];
+  let lift = 0, aim = 0, quiet = 0, bubbles = [], W = 0, H = 0, unit = 0, bg = null, cam = { x: 50, zoom: 1, y: 0 }, moves = [], waiting = null, raf = 0, dead = false, last = 0, clock = 0, tapped = -1e9, shade = 0;
 
   /* 배치: 배경의 바닥선을 무대의 바닥선(66%)에 맞추고, 어느 쪽도 비지 않을 만큼만 키운다 */
   function layBg() {
     if (!bg || !W) return; const iw = back.naturalWidth || 1, ih = back.naturalHeight || 1, g = bg.ground, span = bg.span || 1, s = Math.max(W * span / iw, H * GROUND / (g * ih), H * (1 - GROUND) / ((1 - g) * ih));
     const w = iw * s, left = (W * span - w) * (bg.focus ?? .5); world.style.width = W * span + "px"; for (const e of [back, front]) { e.style.width = w + "px"; e.style.height = ih * s + "px"; e.style.left = left + "px"; e.style.top = H * GROUND - g * ih * s + "px"; }
   }
-  function measure() { W = host.clientWidth; H = host.clientHeight; unit = Math.min(W, H * .6) / 100; layBg(); paint(); }
+  function measure() { W = host.clientWidth; H = host.clientHeight; unit = Math.min(W, H * .6) / 100; layBg(); laySt(); if (still) lift = aim; paint(); }
   function paint() {
-    if (!W) return; const z = cam.zoom, span = (bg && bg.span) || 1, x = Math.min(0, Math.max(W - W * span * z, W / 2 - cam.x / 100 * W * z)), y = Math.min(0, Math.max(H - H * z, H * GROUND * (1 - z) + cam.y / 100 * H * z));
+    if (!W) return; const z = cam.zoom, span = (bg && bg.span) || 1, x = Math.min(0, Math.max(W - W * span * z, W / 2 - cam.x / 100 * W * z)), y = Math.min(0, Math.max(H - H * z, H * GROUND * (1 - z) + cam.y / 100 * H * z)) - lift;
     world.style.transform = `translate(${x}px,${y}px) scale(${z})`; for (const a of Object.values(cast)) draw(a); veil.style.opacity = shade;
+    for (const b of bubbles) { const a = b.a, w = b.el.offsetWidth, c = x + a.x / 100 * W * z, top = y + (H * GROUND - (a.size * a.s.k * (1 - a.head / 192) + a.y + a.up) * unit) * z, l = Math.max(8, Math.min(W - w - 8, c - w / 2)); b.el.style.transform = `translate(${l}px,${Math.max(60, top - 8) - b.el.offsetHeight}px)`; b.el.style.setProperty("--tail", Math.max(12, Math.min(w - 12, c - l)) + "px"); }
   }
   function draw(a) {
     a.s.pose(a.act || a.pose, still ? 0 : clock - a.since); const w = a.size * unit, t = a.s.turn(a.dir); a.s.el.style.width = a.s.el.style.height = w + "px"; a.s.el.style.opacity = a.alpha; a.s.el.style.transform = `translate(${a.x / 100 * W - a.s.fx * w}px,${H * GROUND - w - (a.y + a.up) * unit}px) ${t}`;
   }
-  function frame(t) { if (dead) return; const dt = Math.min(100, last ? t - last : 16); last = t; clock += dt; for (const m of moves.slice()) { m.t += dt; if (m.t >= m.ms) settle(m); else m.fn(m.t / m.ms); } paint(); raf = requestAnimationFrame(frame); }
+  function frame(t) { if (dead) return; const dt = Math.min(100, last ? t - last : 16); last = t; clock += dt; if (talk.hidden && !open()) { quiet += dt; if (quiet > 260) aim = 0; } else quiet = 0; lift = still || Math.abs(aim - lift) < .5 ? aim : lift + (aim - lift) * (1 - Math.exp(-dt / 70)); for (const m of moves.slice()) { m.t += dt; if (m.t >= m.ms) settle(m); else m.fn(m.t / m.ms); } paint(); raf = requestAnimationFrame(frame); }
   function settle(m) { if (m.done) return; m.done = true; moves = moves.filter(x => x !== m); m.fn(1); m.ok(); }
+
+  /* 대화용 일러스트. 대사 상자 뒤에 좌우 한 명씩 서고, 필드는 그 위로 올라가 발이 가려지지 않는다 */
+  let reserve = 134; const SHOW = .72, open = () => !!(stands.left || stands.right);
+  function laySt() {
+    if (!W) return; const w = Math.min(W * .58, H * .29); standBox.style.setProperty("--w", w + "px"); standBox.style.setProperty("--floor", reserve - w * 4 / 3 * (1 - SHOW) + "px"); standBox.style.setProperty("--top", H - reserve - w * 4 / 3 * SHOW + "px");
+    for (const s of ["left", "right"]) { const q = stands[s]; if (q) { const d = actors[q.id].stand; slots[s].el.style.setProperty("--k", d.size || 1); slots[s].el.style.setProperty("--dx", (d.x || 0) * (s === "left" ? 1 : -1) + "%"); slots[s].el.style.setProperty("--dy", (d.y || 0) + "%"); slots[s].el.style.setProperty("--flip", (s === "right") !== !!d.faces_left ? -1 : 1); } }
+    aimLift();
+  }
+  /** 발바닥 선이 대사 상자·일러스트의 윗선보다 아래면 그만큼 필드를 올린다 */
+  function aimLift() { const need = talk.hidden ? reserve : Math.max(134, H - talk.offsetTop); if (need !== reserve) { reserve = need; return laySt(); } let top = H; if (open()) top = H - reserve - Math.min(W * .58, H * .29) * 4 / 3 * SHOW; else if (!talk.hidden) top = talk.offsetTop - ($(".who").hidden ? 0 : 58); aim = Math.max(0, Math.min(H * .3, H * GROUND + 10 - top)); }
+  /** 그 자리에 세우거나 표정을 바꾼다. 새 그림이 풀린 뒤에 겹쳐 바꿔 깜빡이지 않는다 */
+  function setStand(id, face, side) {
+    const d = actors[id].stand, was = ["left", "right"].find(s => stands[s] && stands[s].id === id), a = Object.values(cast).find(c => c.id === id && !c.hidden); if (!side && !was) { side = a ? (a.x < 50 ? "left" : "right") : stands.left ? "right" : "left"; const o = side === "left" ? "right" : "left"; if (stands[side] && !stands[o]) side = o; } side ||= was; if (was && was !== side) clearStand(was);
+    const S = slots[side], src = art(d.faces[face] || d.faces.default), fresh = !stands[side] || stands[side].id !== id; stands[side] = { id, face: d.faces[face] ? face : "default" }; S.el.dataset.who = id; S.el.dataset.face = stands[side].face; laySt(); standBox.classList.add("open"); S.el.classList.add("on");
+    const ims = S.el.children, n = ++S.n, next = ims[1 - S.at]; if (!fresh && ims[S.at].getAttribute("src") === src) return side; if (fresh) for (const i of ims) i.classList.remove("on"); next.src = src; ready(next).then(() => { if (dead || S.n !== n) return; ims[S.at].classList.remove("on"); next.classList.add("on"); S.at = 1 - S.at; }); return side;
+  }
+  function clearStand(side) { for (const s of side === "all" ? ["left", "right"] : [side]) { stands[s] = null; slots[s].n++; slots[s].el.classList.remove("on", "speaks"); delete slots[s].el.dataset.who; } if (!open()) standBox.classList.remove("open"); aimLift(); }
+  function spot(side) { for (const s of ["left", "right"]) slots[s].el.classList.toggle("speaks", s === side); }
   const move = (ms, fn) => new Promise(ok => { const m = { ms: still && fn !== null ? 0 : ms, fn: fn || (() => { }), t: 0, ok }; if (dead || !m.ms) { m.done = true; m.fn(1); ok(); } else { moves.push(m); m.fn(0); } });
 
   async function setBg(id) { bg = backgrounds[id]; back.src = art(bg.art); front.hidden = !bg.front; if (bg.front) front.src = art(bg.front); await ready(back); if (!dead) layBg(); }
@@ -45,8 +67,8 @@ export function playScene({ host, scene, actors, backgrounds, art, still = false
   const dim = (to, ms, color) => { if (color) veil.style.background = color; const from = shade; return move(ms, k => { shade = from + (to - from) * k; }); };
 
   function speak(c, kind) {
-    const a = cast[c.who], id = a ? a.id : c.who, def = actors[id], face = def && (def.faces || {})[c.face || "default"]; if (a && c.pose) pose(a, c.pose);
-    talk.className = "talk " + kind; talk.hidden = false; $(".talk b").textContent = kind === "tell" ? "" : c.name || def.name; $(".talk p").textContent = c.text; const im = $(".who"); im.hidden = !face; if (face) im.src = art(face); talk.style.animation = "none"; void talk.offsetWidth; talk.style.animation = "";
+    const a = cast[c.who], id = a ? a.id : c.who, def = actors[id], tall = !!def && !!def.stand && scene.talk !== "small", side = tall ? setStand(id, c.face || "default", c.side) : null, face = def && !tall && (def.faces || {})[c.face || "default"]; spot(side); if (a && c.pose) pose(a, c.pose);
+    talk.className = `talk ${kind}${side ? " " + side : ""}${open() ? " with" : ""}`; talk.hidden = false; $(".talk b").textContent = kind === "tell" ? "" : c.name || def.name; $(".talk p").textContent = c.text; const im = $(".who"); im.hidden = !face; if (face) im.src = art(face); talk.style.animation = "none"; void talk.offsetWidth; talk.style.animation = ""; aimLift();
     return new Promise(ok => { waiting = () => { waiting = null; talk.hidden = true; ok(); }; if (dead) waiting(); });
   }
   const DO = {
@@ -54,6 +76,11 @@ export function playScene({ host, scene, actors, backgrounds, art, still = false
     async hide(c) { const a = cast[c.who]; if (c.to === "left" || c.to === "right") await travel(a, edge(c.to), c.gait, c.ms); else if (c.to !== "none") await fade(a, 0, c.ms); a.alpha = 0; a.hidden = true; a.s.el.hidden = true; },
     move: c => travel(cast[c.who], c.x, c.gait, c.ms),
     async jump(c) { const a = cast[c.who], h = c.height ?? 12, from = a.x, to = c.x ?? from, n = c.times || 1; if (to !== from) a.dir = to > from ? "right" : "left"; act(a, "jump"); await move((c.ms ?? 420) * n, k => { a.up = 4 * h * (k * n % 1) * (1 - k * n % 1); a.x = from + (to - from) * k; }); a.up = 0; act(a, null); },
+    /** 자세를 정한 만큼 보여 주고 원래 자세로 돌아온다 */
+    async act(c) { const a = cast[c.who]; act(a, c.pose); await move(Math.min(5000, c.ms ?? a.s.length(c.pose) * (c.times || 1)), null); if (a.act === c.pose) act(a, null); },
+    /** 필드 위 짧은 말. 터치를 기다리지 않고 저절로 사라진다 */
+    async bubble(c) { const b = { a: cast[c.who], el: document.createElement("span") }; b.el.className = "bubble " + (c.style || "say"); b.el.textContent = c.text; marks.append(b.el); bubbles.push(b); paint(); await move(c.ms ?? 1400, null); b.el.remove(); bubbles = bubbles.filter(x => x !== b); },
+    async stand(c) { if (c.off) clearStand(c.off); else setStand(c.who, c.face || "default", c.side); },
     async pose(c) { const a = cast[c.who]; pose(a, c.pose); if (c.dir) a.dir = c.dir; },
     say: c => speak(c, "say"), think: c => speak(c, "think"), tell: c => speak(c, "tell"),
     camera(c) { const a = { ...cam }, b = { ...cam, ...("x" in c ? { x: c.x } : {}), ...("zoom" in c ? { zoom: c.zoom } : {}), ...("y" in c ? { y: c.y } : {}) }; return move(c.ms ?? 600, k => { const e = ease(k); cam = { x: a.x + (b.x - a.x) * e, zoom: a.zoom + (b.zoom - a.zoom) * e, y: a.y + (b.y - a.y) * e }; }); },
@@ -64,17 +91,22 @@ export function playScene({ host, scene, actors, backgrounds, art, still = false
   };
   const step = c => dead ? undefined : DO[c.do](c);
 
+  /** 이 장면에 나올 일러스트와 배경을 미리 풀어 둔다 */
+  function preload() { const want = new Set(), look = list => { for (const c of list) { if (c.steps) look(c.steps); if (c.do === "bg") want.add(backgrounds[c.id].art); if (["say", "think", "stand"].includes(c.do) && c.who && scene.talk !== "small") { const d = actors[cast[c.who] ? cast[c.who].id : c.who], f = d && d.stand && d.stand.faces; if (f) want.add(f[c.face] || f.default); } } }; look(scene.steps); for (const k of want) { const i = new Image(); i.src = art(k); if (i.decode) i.decode().catch(() => { }); keep.push(i); } }
+
   function end(how) { if (dead) return; destroy(); onEnd(how); }
-  function destroy() { if (dead) return; dead = true; cancelAnimationFrame(raf); size.disconnect(); for (const m of moves) { m.done = true; m.ok(); } moves = []; if (waiting) waiting(); host.innerHTML = ""; }
+  function destroy() { if (dead) return; dead = true; cancelAnimationFrame(raf); size.disconnect(); for (const m of moves) { m.done = true; m.ok(); } moves = []; bubbles = []; keep.length = 0; if (waiting) waiting(); host.innerHTML = ""; }
   /** 터치: 움직이는 중이면 그 움직임을 끝내고, 아니면 다음 대사로 */
-  function next() { const t = now(); if (dead || t - tapped < 160) return; tapped = t; if (moves.length) { moves.slice().forEach(settle); paint(); } else if (waiting) waiting(); }
+  function next() { const t = now(); if (dead || t - tapped < 160) return; tapped = t; if (moves.length) { moves.slice().forEach(settle); paint(); if (waiting) rush(waiting); } else if (waiting) waiting(); }
+  /** 대사가 떠 있는 동안의 이어지는 동작(seq)은 한 번의 터치로 끝까지 간다. 대사는 남는다 */
+  async function rush(w) { for (let k = 0; k < 400 && !dead && waiting === w; k++) { await null; if (moves.length) { moves.slice().forEach(settle); k = 0; } } if (!dead) paint(); }
   host.onclick = e => { e.stopPropagation(); if (e.target.closest(".skip")) end("skip"); else next(); };
   const size = new ResizeObserver(measure); size.observe(host);
 
   (async () => {
-    const S = scene.start; for (const [k, c] of Object.entries(S.cast || {})) { const id = c.actor || k, def = actors[id], s = createSprite(def, art(def.sheet)); cast[k] = { id, s, x: c.x, y: c.y || 0, up: 0, dir: c.dir || "right", pose: c.pose || "idle", act: null, since: 0, size: c.size || def.size || 40, alpha: c.hidden ? 0 : 1, hidden: !!c.hidden }; s.el.hidden = !!c.hidden; s.el.style.zIndex = c.z || 0; s.el.dataset.who = k; $(".troupe").append(s.el); }
-    if (S.camera) cam = { ...cam, ...S.camera }; else cam.x = 50; if ("music" in S) music(S.music); await setBg(S.bg); if (dead) return; measure(); raf = requestAnimationFrame(frame);
+    const S = scene.start; for (const [k, c] of Object.entries(S.cast || {})) { const id = c.actor || k, def = actors[id], s = createSprite(def, art(def.sheet)); cast[k] = { id, s, head: def.head || 0, x: c.x, y: c.y || 0, up: 0, dir: c.dir || "right", pose: c.pose || "idle", act: null, since: 0, size: c.size || def.size || 40, alpha: c.hidden ? 0 : 1, hidden: !!c.hidden }; s.el.hidden = !!c.hidden; s.el.style.zIndex = c.z || 0; s.el.dataset.who = k; $(".troupe").append(s.el); }
+    if (S.camera) cam = { ...cam, ...S.camera }; else cam.x = 50; if ("music" in S) music(S.music); await setBg(S.bg); preload(); if (dead) return; measure(); raf = requestAnimationFrame(frame);
     for (const c of scene.steps) { await step(c); if (dead) return; } end("done");
   })().catch(e => { console.error(e); end("error"); });
-  return { next, skip: () => end("skip"), destroy, get cast() { return Object.fromEntries(Object.entries(cast).map(([k, a]) => [k, { x: a.x, up: a.up, dir: a.dir, pose: a.pose, act: a.act, hidden: a.hidden }])); }, get camera() { return { ...cam }; }, get busy() { return moves.length; } };
+  return { next, skip: () => end("skip"), destroy, get cast() { return Object.fromEntries(Object.entries(cast).map(([k, a]) => [k, { x: a.x, up: a.up, dir: a.dir, pose: a.pose, act: a.act, hidden: a.hidden }])); }, get camera() { return { ...cam }; }, get stands() { return { left: stands.left && { ...stands.left }, right: stands.right && { ...stands.right } }; }, get ground() { return H * GROUND - lift; }, get settled() { return lift === aim; }, get busy() { return moves.length; } };
 }

@@ -1,6 +1,12 @@
-# 원화·장면을 만들 때의 기술 제약 (0d589d7 이후)
+# 원화·장면을 만들 때의 기술 제약
 
-장면·원화·전리품·방의 데이터 형식은 **바뀌지 않았다**. SCENE-INTERFACE · ART-SPEC-CH1 · COLLECTION-INTERFACE 를 그대로 쓴다. 아래는 이번에 재어 보고 알게 된 것이다.
+달라진 것과 새 규격은 [ART-SPEC-CH1](ART-SPEC-CH1.md) 0절, 새 명령(`stand` `act` `bubble`)은 [SCENE-INTERFACE](SCENE-INTERFACE.md) 3절, 지도 그림은 [MAP-INTERFACE](MAP-INTERFACE.md). 이미 만든 장면·전리품·방 데이터는 고치지 않아도 그대로 돈다.
+
+## 넘겨줄 때
+
+- 이 저장소는 공개다. 결말·반전·미공개 인물 설정이 든 문서와 원고는 사용자에게 파일로 직접 준다. 배우 이름(`id`)과 파일명, 장면 제목에도 숨길 내용을 쓰지 않는다.
+- 배우 `id`: `ren` `lumi` `kira` `elder` `girl`, 상대는 `foe01`~`foe10`.
+- 받은 WebP·JSON 은 검수 도구의 "받은 파일 넣기"로 한꺼번에 고른다. 규격에 어긋나면 이유가 나온다.
 
 ## 그림
 

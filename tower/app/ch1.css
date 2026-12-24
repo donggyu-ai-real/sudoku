@@ -1,20 +1,31 @@
 /* 장면 */
 .scene{position:absolute;top:0;left:0;width:100%;height:min(100%,100dvh);z-index:20;background:#05090f;overflow:hidden;cursor:pointer;user-select:none;-webkit-user-select:none}
 .scene [hidden]{display:none!important}
-.scene .stage,.scene .veil{position:absolute;inset:0;overflow:hidden}
+.scene .stage,.scene .veil,.scene .marks,.scene .stands{position:absolute;inset:0;overflow:hidden}
 .scene .world{position:absolute;top:0;left:0;height:100%;transform-origin:0 0}
 .scene .world>img{position:absolute;max-width:none}.scene .troupe{position:absolute;inset:0;isolation:isolate}
 .actor{position:absolute;left:0;top:0;display:block;image-rendering:pixelated;background-repeat:no-repeat}
 .scene .veil{opacity:0;background:#05090f;pointer-events:none}
+.scene .stage{background:#0a1b29}.scene .marks{overflow:hidden;pointer-events:none}
+/* 대화용 일러스트: 대사 상자 뒤, 좌우 한 명씩. --top 아래로 바탕이 어두워진다 */
+.scene .stands{pointer-events:none;opacity:0;isolation:isolate}.scene .stands.open{opacity:1}
+.stands:before{content:"";position:absolute;inset:calc(var(--top) - 6px) 0 0;background:linear-gradient(transparent,#0a1b29e8 64px,#0a1b29)}
+.stand{position:absolute;bottom:var(--floor);width:var(--w);aspect-ratio:3/4;opacity:0;transform-origin:50% 100%;transform:translate(var(--dx,0),var(--dy,0)) scale(calc(var(--k,1)*.95));filter:brightness(.52) saturate(.8)}
+.stand.left{left:2%}.stand.right{right:2%}.stand.on{opacity:1}.stand.speaks{z-index:1;filter:none;transform:translate(var(--dx,0),var(--dy,0)) scale(var(--k,1))}
+.stand img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;opacity:0;transform:scaleX(var(--flip,1))}.stand img.on{opacity:1}
+@media(prefers-reduced-motion:no-preference){.scene .stands{transition:opacity .2s}.stand{transition:opacity .2s,transform .18s,filter .18s,bottom .16s}.stand img{transition:opacity .12s}}
+.bubble{position:absolute;left:0;top:0;max-width:62%;padding:6px 11px;background:#fff9eb;color:#132b3d;border:2px solid #132b3d;border-radius:14px;font-size:14px;font-weight:700;line-height:1.35;white-space:pre-line;width:max-content}
+.bubble:after{content:"";position:absolute;left:var(--tail,50%);top:100%;border:6px solid transparent;border-top:8px solid #132b3d;border-bottom:0;transform:translateX(-50%)}.bubble.shout{background:#ffce5c;font-size:16px;font-weight:900;border-radius:5px}.bubble.think{border-style:dashed;color:#4a6472}
 .talk{position:absolute;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));min-height:92px;padding:14px 16px 16px;background:#0b2639f5;border:2px solid #e1b064;border-radius:10px;box-shadow:0 4px 0 #05132a;color:#fff;animation:talk .16s ease-out}
 @keyframes talk{from{opacity:0;translate:0 6px}}
 .talk b{display:block;color:var(--key);font-size:14px;min-height:20px}.talk p{margin:2px 0 0;font-size:16px;line-height:1.5;white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere}
 .talk .who{position:absolute;left:12px;bottom:calc(100% - 10px);width:68px;height:68px;object-fit:cover;border:2px solid #e1b064;border-radius:12px;background:#0d192c}
 .talk .who:not([hidden])+b{padding-left:0}.talk.think{border-style:dashed;border-color:#8fb4c4}.talk.think p{font-style:italic;color:#d5e6ec}.talk.tell{background:#05090fe6;border-color:transparent;text-align:center;display:grid;place-content:center}.talk.tell b{display:none}
+.talk.with{min-height:122px}.talk.right b{text-align:right}.talk.with .who{left:50%;translate:-50% 0}
 .talk .more{position:absolute;right:12px;bottom:8px;border:5px solid transparent;border-top-color:var(--key);border-bottom:0}
 .skip{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;min-height:44px;padding:0 14px;background:#0b2639eb;border:1px solid #fff6;border-radius:6px;color:#fff;font-size:14px}
 /* 수첩 */
-.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:4px}.tabs button{margin:0;padding:10px 0;font-size:14px;background:#dcd8c6;color:#273c4b}.tabs .on{background:#193a4a;color:#fff}
+.tabs{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:4px;margin-top:4px}.tabs button{margin:0;padding:10px 0;font-size:14px;background:#dcd8c6;color:#273c4b}.tabs .on{background:#193a4a;color:#fff}
 .loots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.loots button{margin:0;padding:8px 4px;background:#edeada;color:#273c4b;font-size:12px;line-height:1.3}.loots img{display:block;width:64px;height:64px;object-fit:contain;margin:0 auto 6px}
 .loots .boss,.card.boss img{box-shadow:inset 0 0 0 3px #e1b064}.off img{filter:brightness(0) opacity(.38)}
 .card{display:flex;align-items:center;gap:14px;margin-top:14px}.card img{width:96px;height:96px;object-fit:contain;border-radius:12px;background:#edeada}.how{color:#5b6d74;font-size:14px}

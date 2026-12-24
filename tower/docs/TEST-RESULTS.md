@@ -4,10 +4,11 @@
 
 | 검사 | 결과 |
 |---|---|
-| 엔진·100층 데이터 `node --test tower/tests/*.test.mjs` | 110개 통과, 실패 0 |
+| 엔진·100층 데이터 `node --test tower/tests/*.test.mjs` | 116개 통과, 실패 0 |
 | 100층 게임 화면 `node tower/tests/app.mjs` | 72개 통과, 실패 0 (장면만 뺀 빌드로 돌린다. 1층부터 100층까지 화면으로 113판 포함, 시간은 가속) |
 | 입력·기록 신뢰성 화면 `node tower/tests/input.mjs` | 43개 통과, 실패 0 (탭 두 개 동시 사용 18번 포함) |
 | 1장 시스템 화면 `node tower/tests/ch1.mjs` | 88개 통과, 실패 0 (320×568 · 390×844 · 430×932 · 1280×800, 실제 데이터로 1~10층 완주 포함) |
+| 표현·콘텐츠 판·지도 시제품·검수 도구 `node tower/tests/art.mjs` | 62개 통과, 실패 0 (320×568 · 390×844 · 1280×800) |
 | 검증 도구 `node tower/tests/harness.mjs` | 37개 통과, 실패 0. `harness.py` 의 항목을 Node 로 옮긴 것(파이썬 Playwright 없이 돌아간다) |
 | SQL `tower/tools/sql-check.sh` | 20개 통과, 실패 0 |
 | 기존 게임 회귀 | 27종 모두 통과 (아래) |
