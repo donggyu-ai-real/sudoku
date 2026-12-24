@@ -23,3 +23,8 @@ test("전리품: 돌파 기록에서만 계산하고, 방의 이전·지금 모�
 test("다시 보기와 저장된 이야기 기록", () => {
   const s = id => base.scenes.scenes.find(x => x.id === id), k = { cleared: new Set([1]), seen: { "loss.first": 1 } }; assert.deepEqual(["f001.first-win", "f001.first-visit", "f002.first-win", "loss.first", "loss.streak"].map(id => Y.canReplay(s(id), k)), [true, true, false, true, false]); assert.deepEqual(Y.cleanStory(null), { seen: {}, visits: {}, queue: [], room: [] }); assert.deepEqual(Y.cleanStory({ seen: { a: 1, b: "x" }, visits: { 1: 2, 2: -1 }, queue: ["ok", 3, "<b>"], room: [1, "2"] }), { seen: { a: 1 }, visits: { 1: 2 }, queue: ["ok"], room: [1] });
 });
+
+test("새 배경(backdrops)은 새로 넣은 그림만 받는다", () => {
+  const d = loadChapter(), at = b => { const c = structuredClone(d); c.art.backdrops = b; return check(c).map(e => e.path + ":" + e.code).filter(e => e.startsWith("art.backdrops")); };
+  assert.deepEqual(at({ 4: { art: "w1", ground: .7 } }), ["art.backdrops.4.art:baked"]); assert.deepEqual(at({ 4: { art: "none", ground: .7 } }), ["art.backdrops.4.art:no-art"]); assert.deepEqual(at({ 0: { art: "w1", ground: 2 } }).length, 3); assert.deepEqual(at({}), []);
+});

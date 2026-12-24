@@ -15,7 +15,9 @@ function playStory(id,then=()=>{}){
   playing=null;shownAt=clock();host.remove();under.forEach(e=>e.inert=false);db.story.seen[id]??=Date.now();save();tune(mode==='home'?number:0);then()
  }})
 }
-const due=ctx=>pickScene(lib.scenes.scenes,ctx,db.story.seen)
+const due=ctx=>pickScene(lib.scenes.scenes.filter(s=>!tooSoon(s)),ctx,db.story.seen)
+/** 루미를 만나기 전에는 층을 가리지 않는 패배·재방문 장면(빈 의자, 잠든 루미, 비어 있는 자리)을 틀지 않는다. 본 것으로 치지도 밀어 두지도 않는다 */
+const tooSoon=s=>!metLumi()&&['loss','visit'].includes(s.when?.on)&&!s.when.floor
 function storyAfter(s,r){   // 정산 직후. 저장은 부르는 쪽이 한다
  let by=s.aided?'lumi':'solo',cause=r.win?null:r.cause,floor=number,x=tower.floor(fid(floor)),streak=0
  for(let h of tower.summary().history)if(h.no===floor){if(h.outcome==='win')break;if(h.outcome==='loss')streak++}
@@ -23,7 +25,7 @@ function storyAfter(s,r){   // 정산 직후. 저장은 부르는 쪽이 한다
  let pick=ctx&&due(ctx);if(pick)db.story.queue=[pick.id]
 }
 /** 밀린 장면을 튼 뒤 then */
-function onward(then){let id=db.story.queue[0];if(!id)return then();playStory(id,()=>{db.story.queue=[];save();then()})}
+function onward(then){let id=db.story.queue[0],s=id&&sceneOf(id);if(s&&tooSoon(s)){db.story.queue=[];save();id=null}if(!id)return then();playStory(id,()=>{db.story.queue=[];save();then()})}
 /** 이 층에 막 도착했으면 방문을 센다. 장면을 틀면 true */
 function visitNow(){
  let f=number;if(here===f||trial||retry||tower.active())return false
@@ -74,13 +76,15 @@ function gain(s){   // 결과 화면의 획득 줄
 
 /* ── 여행자의 방 ── */
 let roomShape=''
+/** 화면 낭독기가 읽는 이름. 전리품이 놓인 가구는 물건 이름까지, 만나기 전의 루미는 이름 없이 */
+function says(o){let l=o.open?.loot&&byId('loot',o.open.loot);return l&&o.state&&l.name!==o.label?`${o.label}, ${l.name}`:o.actor==='lumi'?named(o.label,'검은 고양이'):o.label}
 function openRoom(past=false){
  let mine=[...world().cleared].filter(inChapter),last=Math.max(0,...mine);roomShape=layoutOf(root.clientWidth,root.clientHeight)
  let seen=resolveRoom(lib.room,world([...world().cleared].filter(f=>!db.story.room.includes(f))),roomShape),now=resolveRoom(lib.room,world(past?[last]:[]),roomShape),fresh=past?[]:changed(seen,now)
  view('room',`<div class="room"><div class="row roomnav">${btn('돌아가기','lobby()','badge')}${last?btn(past?'지금 모습':'이전 모습',`openRoom(${!past})`,'badge'):''}</div>${now.map(o=>{
   if(o.backdrop)return `<img class="wall" alt="" src="${art[o.art]}" style="z-index:${o.z}">`
   let at=`style="--x:${o.x};--y:${o.y};--w:${o.w};z-index:${o.z}" data-id="${o.id}"`,body=o.art?`<img alt="" src="${art[o.art]}">`:'',c=`thing ${o.actor?'live':''} ${fresh.includes(o.id)?'fresh':''}`
-  return o.open?`<button class="${c}" aria-label="${esc(o.label)}" onclick="touch('${o.id}')" ${at}>${body}</button>`:`<div class="${c}" ${at}>${body}</div>`}).join('')}</div>`)
+  return o.open?`<button class="${c}" aria-label="${esc(says(o))}" onclick="touch('${o.id}')" ${at}>${body}</button>`:`<div class="${c}" ${at}>${body}</div>`}).join('')}</div>`)
  let live=now.filter(o=>o.actor).map(o=>{let d=lib.actors.actors[o.actor],s=createSprite(d,art[d.sheet]);root.querySelector(`[data-id="${o.id}"]`).append(s.el);return {s,o}}),t0=clock()
  let beat=first=>{if(!first&&(dlg.open||document.hidden||playing))return;for(let {s,o} of live){s.pose(o.pose,still.matches?0:clock()-t0);s.el.style.transform=`translateX(${50-s.fx*100}%) `+s.turn(o.dir)}}
  beat(true);if(live.length&&!still.matches){let t=setInterval(beat,130);stopGarden=()=>clearInterval(t)}
@@ -98,7 +102,7 @@ function hold(html){if(paused===null){tick();if(mode!=='play')return;duel.pause(
 function askLumi(){
  if(mode!=='play'||paused!==null||duel.canAssist(sel)||(!trial&&!lumiLeft))return
  lumiCell=sel
- hold(`<b>루미의 마법</b><p><b>${cellName(sel)}</b> 빈칸을 정답으로 채울까요?</p><p>${trial?'연습에서는 한 판에 한 번 무료예요.':`사용권 ${lumiLeft}장 → ${lumiLeft-1}장. 채운 칸은 바꿀 수 없고, 지거나 그만둬도 사용권은 돌아오지 않아요.`}</p>${trial?'':'<p>이번 도전은 <b>루미와 돌파</b>로 남고, 다음 층과 전리품은 똑같이 열려요. 단독 기록은 나중에 다시 도전할 수 있어요.</p>'}${btn('이 칸 채우기','useLumi()')}${btn('취소','back()')}`)
+ hold(`<b>${named('루미의 마법','한 칸 도움')}</b><p><b>${cellName(sel)}</b> 빈칸을 정답으로 채울까요?</p><p>${trial?'연습에서는 한 판에 한 번 무료예요.':`사용권 ${lumiLeft}장 → ${lumiLeft-1}장. 채운 칸은 바꿀 수 없고, 지거나 그만둬도 사용권은 돌아오지 않아요.`}</p>${trial?'':`<p>이번 도전은 <b>${named('루미와 돌파','도움받은 돌파')}</b>로 남고, 다음 층과 전리품은 똑같이 열려요. 단독 기록은 나중에 다시 도전할 수 있어요.</p>`}${btn('이 칸 채우기','useLumi()')}${btn('취소','back()')}`)
 }
 function useLumi(){
  let i=lumiCell,d=duel;lumiCell=null;if(i===null||mode!=='play'||paused===null)return
@@ -108,9 +112,9 @@ function useLumi(){
 function cast(i,free){
  back();if(duel.canAssist(i))return
  if(!trial){
-  if(!free)return void hold('<b>다른 창에서 루미의 마법을 쓰는 중이에요.</b><p>사용권은 줄지 않았어요. 잠시 뒤에 다시 눌러 주세요.</p>'+btn('계속 풀기','back()'))
+  if(!free)return void hold('<b>다른 창에서 '+named('루미의 마법을','한 칸 도움을')+' 쓰는 중이에요.</b><p>사용권은 줄지 않았어요. 잠시 뒤에 다시 눌러 주세요.</p>'+btn('계속 풀기','back()'))
   let kept=tower.keep(duel.snapshot()),r=kept.ok?tower.useLumi({...roundID,cell:i}):{ok:false,code:'save'}
-  if(!r.ok){lumiLeft=tower.lumi().left;return void hold('<b>루미의 마법을 쓰지 못했어요.</b><p>'+({save:'이 기기에 기록을 저장할 수 없어요. 사용권은 줄지 않았어요.',none:'남은 사용권이 없어요. 다른 창에서 먼저 썼을 수 있어요.',used:'이 판에서는 다른 창에서 이미 썼어요.'}[r.code]||'다른 창에서 이 도전을 마쳤어요.')+'</p>'+btn('계속 풀기','back()'))}
+  if(!r.ok){lumiLeft=tower.lumi().left;return void hold('<b>'+named('루미의 마법을','한 칸 도움을')+' 쓰지 못했어요.</b><p>'+({save:'이 기기에 기록을 저장할 수 없어요. 사용권은 줄지 않았어요.',none:'남은 사용권이 없어요. 다른 창에서 먼저 썼을 수 있어요.',used:'이 판에서는 다른 창에서 이미 썼어요.'}[r.code]||'다른 창에서 이 도전을 마쳤어요.')+'</p>'+btn('계속 풀기','back()'))}
  }
  duel.assist(i);lumiLeft=tower.lumi().left;sel=i;pencil=false;refresh();sound.play('rise');return {ok:true}
 }

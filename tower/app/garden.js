@@ -19,14 +19,19 @@ const BASE={ren:123,lumi:104,foe:98},troupe=chapter.actors.actors
 function garden(where,outcome=''){
  stopGarden()
  const box=root.querySelector(where)
- if(!box||number>3)return
+ const plain=chapter.backdrops?.[number]   // 인물이 없는 새 배경(art.json 의 backdrops). 있으면 인물이 그려진 옛 그림 대신 배경 + 인물로 그린다
+ if(!box||(number>3&&!plain))return
  const floor=number,mini=where==='.arena',won=outcome==='won',lost=outcome==='lost'
  box.classList.add('garden','garden'+floor)
  box.innerHTML=`<div class="panorama"></div><div class="petals"></div><i class="sprite courier"></i><i class="sprite kitten"></i><i class="sprite enemy"></i>`
  const [ren,cat,foe]=box.querySelectorAll('i')
- const who={ren:troupe.ren,lumi:troupe.lumi,foe:troupe['foe0'+floor]}
- for(const [node,key] of [[ren,'ren'],[cat,'lumi'],[foe,'foe']]){const d=who[key];node.style.backgroundImage='url('+art[d.sheet]+')';node.style.backgroundSize=d.cols*100+'% '+d.rows*100+'%'}
- box.style.setProperty('--vista','url('+(art['terrace'+floor]||art.terrace)+')')
+ const who={ren:troupe.ren,lumi:troupe.lumi,foe:floor<4?troupe['foe0'+floor]:null}
+ for(const [node,key] of [[ren,'ren'],[cat,'lumi'],[foe,'foe']]){const d=who[key];if(!d){node.remove();continue}node.style.backgroundImage='url('+art[d.sheet]+')';node.style.backgroundSize=d.cols*100+'% '+d.rows*100+'%'}
+ if(plain){
+  box.classList.add('plain');box.style.cssText+=`;--iw:${plain.w};--ih:${plain.h};--ground:${plain.ground}`
+  if(mini&&!who.foe)box.insertAdjacentHTML('beforeend','<div class="theirs" data-side="rival">'+emblem(floor)+'</div>')
+ }
+ box.style.setProperty('--vista','url('+(plain?art[plain.art]:art['terrace'+floor]||art.terrace)+')')
  if(!mini){
    box.closest('.hero').classList.add('living')
    if(!outcome){
@@ -35,7 +40,7 @@ function garden(where,outcome=''){
     crest.innerHTML='<strong>마탑의 <em>첫 별</em></strong><span>스도쿠　·　100층 등반</span>'
     box.append(crest)
     const b=$('#lb')
-    b.innerHTML='';b.title='루미의 연습실'
+    b.innerHTML='';b.title=named('루미의 연습실','연습실')
     b.onclick=()=>{sound.play('mew');catRoom()}
    }
    for(let j=0;j<9;j++){
@@ -45,7 +50,7 @@ function garden(where,outcome=''){
    }
  }
  let tickId,frame=0,hit='',until=0,climb=false
- const cell=(key,pose,n=0)=>{const f=(who[key].poses[pose]||who[key].poses.idle).frames;return f[n%f.length]},foe0=cell('foe','idle')
+ const cell=(key,pose,n=0)=>{const f=(who[key].poses[pose]||who[key].poses.idle).frames;return f[n%f.length]},foe0=who.foe?cell('foe','idle'):0
  const draw=(el,i,key)=>{if(el.dataset.n!=i){const d=who[key],[x,s]=Array.isArray(d.foot[0])?d.foot[i]:d.foot;el.style.transformOrigin=x/1.92+'% 100%';el.style.transform='translateX('+(BASE[key]-x)/1.92+'%) scale('+s+')';el.style.backgroundPosition=(d.cols>1?i%d.cols*100/(d.cols-1):0)+'% '+(d.rows>1?Math.floor(i/d.cols)*100/(d.rows-1):0)+'%';el.dataset.n=i}}
  function update(first){
    if(!first&&(!box.isConnected||dlg.open||playing||document.hidden))return
@@ -58,7 +63,7 @@ function garden(where,outcome=''){
    draw(cat,moving?cell('lumi','run',n+1):won?cell('lumi','happy'):lost||action?cell('lumi','alert'):c,'lumi')
    const wing=[0,1,2,1][Math.floor(n/(mini?4:2))%4]
    const pose=still.matches?0:action==='rival'||action==='both'||lost?2:floor===1?wing:floor===2?[0,1,0,2][Math.floor(n/8)%4]:m>60&&m<69?1:0
-   draw(foe,foe0+(won?3:pose),'foe')
+   if(who.foe)draw(foe,foe0+(won?3:pose),'foe')
  }
  box.addEventListener('pulse',e=>{if(!still.matches){hit=e.detail;until=frame+5}})
  box.addEventListener('depart',()=>{climb=true;box.classList.add('depart')})

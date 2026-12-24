@@ -91,3 +91,10 @@
 /* 대화창을 읽는 동안 뒤에서 그리지 않는다 */
 body:has(dialog[open]) :is(.garden,.garden *){animation-play-state:paused}
 #log{width:100%;font:12px/1.5 ui-monospace,monospace;border:1px solid #b9ae95;border-radius:6px;padding:8px;background:#fff;color:#132b3d;white-space:pre;overflow:auto;user-select:text;-webkit-user-select:text}
+/* 인물이 없는 새 배경: 그림의 바닥선(--ground)을 발이 놓이는 높이(--g)에 맞추고 빈 곳이 없을 만큼만 키운다 */
+.garden.plain{container-type:size;--g:.75}.garden.plain .sprite{bottom:calc(100% - var(--g)*100%)}.arena.garden.plain{--g:.87}
+.plain .panorama{inset:auto;left:50%;top:calc(var(--g)*100%);width:max(100cqw,var(--g)*100cqh*var(--iw)/(var(--ground)*var(--ih)),(1 - var(--g))*100cqh*var(--iw)/((1 - var(--ground))*var(--ih)));aspect-ratio:var(--iw)/var(--ih);transform:translate(-50%,calc(var(--ground)*-100%));background:var(--vista) center/100% 100%;animation:none}
+.arena.garden.plain .theirs{position:absolute;right:4%;top:50%;transform:translateY(-50%);z-index:2}
+[data-unmet] #lb:after{content:'연습'}
+/* 배경이 투명한 새 얼굴이 어두운 화면에 묻히지 않게 한다. 네모 그림이면 보이지 않는다 */
+.react,#lb img{background:#f6dfae}

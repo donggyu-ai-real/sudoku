@@ -37,11 +37,13 @@ function position(f){
 }
 /** 루미의 작은 얼굴. 장면과 같은 표정 목록(actors.json)을 쓴다 */
 const lumiFace=k=>{let f=chapter.actors.actors.lumi.faces;return art[f[k]||f.default]}
+/** 루미를 만났는가. 새 판에서는 첫 층을 돌파하기 전까지 이름을 쓰지 않는다. 돌파 기록에서 계산하고 따로 저장하지 않는다 */
+const metLumi=()=>content.id==='old'||tower.floor(fid(chapter.scenes.chapter.floors[0])).cleared,named=(a,b)=>metLumi()?a:b
 function emblem(f){return `<img alt="" class="icon" src="${art[scenes[fid(f)].face]}">`}
 // 화면이 바뀌면 단추가 같은 자리에 겹친다(제출 → 다음 층 → 대결 시작 → 숫자판). 이어서 누른 두 번째 터치는 버린다
 let shownAt=-1e9
 root.addEventListener('click',e=>{if(clock()-shownAt<350){e.stopPropagation();e.preventDefault()}},true)
-function view(name,html){if(mode){shownAt=clock();requestAnimationFrame(()=>{shownAt=clock()})}stopGarden();if(playing){playing.destroy();playing=null}tune(name==="home"?number:0);mode=name;root.innerHTML=html;root.style.visibility='';window.scrollTo(0,0)}
+function view(name,html){if(mode){shownAt=clock();requestAnimationFrame(()=>{shownAt=clock()})}stopGarden();if(playing){playing.destroy();playing=null}tune(name==="home"?number:0);mode=name;root.toggleAttribute('data-unmet',!metLumi());root.innerHTML=html;root.style.visibility='';window.scrollTo(0,0)}
 function modal(html){clearInterval(drillTimer);dlg.innerHTML=html;if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
 function closeBox(){clearInterval(drillTimer);dlg.close()}
 function info(){
@@ -75,10 +77,10 @@ function lobby(f=first(),practice=false,again=false){
  let known=tower.floor(fid(f)),title=trial?'연습　·　기록 제외':retry&&need===1?'단독 돌파 도전':need>1?`관문　${need}승 선취　 ·　 ${set[0]} : ${set[1]}`:`최고 돌파 ${db.top}층　 /　 100층`
  view('home',`<div class="hero"><div class="poster"></div>
  <div class="row topnav">${btn('층 지도','mapView()','badge')}${btn('여행자의 방','openRoom()','badge')}${btn('여행 수첩','journal()','badge')}${btn('설정','info()','badge')}</div>
- <button id="lb" aria-label="루미의 연습실" onclick="catRoom()"><img src="${lumiFace(f%2?"default":"surprise")}"></button><section><div class="cap">${f===1&&!db.top?'첫 대결':title}</div><div class="title">${f}층　${f===3?'구리 바닥':f===2?'등불 회랑':worlds[r.region]}</div>
+ <button id="lb" aria-label="${named('루미의 연습실','연습실')}" onclick="catRoom()"><img src="${lumiFace(f%2?"default":"surprise")}"></button><section><div class="cap">${f===1&&!db.top?'첫 대결':title}</div><div class="title">${f}층　${f===3?'구리 바닥':f===2?'등불 회랑':worlds[r.region]}</div>
  <div class="foeline">${emblem(f)}<div><b>${r.name}　·　${z?'구역전':'추월전'}</b><br>${goal}</div></div>
  ${go(active?'이어 풀기':trial?'연습 시작':need>1?(k+1)+'번째 대결 시작':'대결 시작',active?'resume()':'prepare()')}
- ${trial||retry?`<div class="row">${trial&&!db.active&&known.lumi&&!known.solo?btn('단독 돌파 도전',`lobby(${f},false,true)`):''}${btn('등반으로 돌아가기','lobby()')}</div>`:db.top===0&&!db.active?btn('루미와 60초 훈련','catRoom()'):btn('등반 기록','records()')}</section></div>`)
+ ${trial||retry?`<div class="row">${trial&&!db.active&&known.lumi&&!known.solo?btn('단독 돌파 도전',`lobby(${f},false,true)`):''}${btn('등반으로 돌아가기','lobby()')}</div>`:db.top===0&&!db.active?btn(named('루미와 60초 훈련','60초 연습'),'catRoom()'):btn('등반 기록','records()')}</section></div>`)
  garden(".poster");arrive()
 }
 function prepare(){
@@ -116,7 +118,7 @@ function mount(r){
  view('play',`<div class="match ${zone?'zone':''}"><div class="head"><div class="bar row"><button onclick="info()">Ⅱ　${trial?'연습 ':''}${number}층</button><strong id="gap"></strong><span id="time"></span></div>
  <div class="arena ${number===3?'ram':''}"><div class="theirs" data-side="rival">${emblem(number)}</div></div>
  <div class="score"><div class="meters">${['렌',r.name].map((s,i)=>'<div data-side="'+['player','rival'][i]+'">'+row('<span>'+s+'</span>','<b id="n'+i+'"></b>')+'<i><u id="p'+i+'"></u></i></div>').join('')}</div><div id="zones"></div></div></div>
- <div class="board"></div><div class="trackmsg" id="hint"></div><div class="input"><div class="tools"><button data-k="undo">되돌리기</button><button data-k="0">지우기</button><button id="memo" data-k="memo">메모</button><button id="lumi" onclick="askLumi()">루미 <b></b></button><button id="submit" onclick="submit()">제출</button></div><div class="keys">${Array.from({length:9},(_,i)=>`<button data-k="${i+1}">${i+1}</button>`).join('')}</div></div></div>`)
+ <div class="board"></div><div class="trackmsg" id="hint"></div><div class="input"><div class="tools"><button data-k="undo">되돌리기</button><button data-k="0">지우기</button><button id="memo" data-k="memo">메모</button><button id="lumi" onclick="askLumi()">${named('루미','도움')} <b></b></button><button id="submit" onclick="submit()">제출</button></div><div class="keys">${Array.from({length:9},(_,i)=>`<button data-k="${i+1}">${i+1}</button>`).join('')}</div></div></div>`)
  garden(".arena")
  for(let i=0;i<81;i++){let b=document.createElement('button');b.dataset.cell=i;$('.board').append(b)}
  listen($('.match'));dress();draw();paused=null;tick()
@@ -190,7 +192,7 @@ function finish(quit=false){
  let later=cleared&&s.firstClear&&number===lib.scenes.chapter.floors[1]&&!!db.story.queue.length
  afterStory=()=>onward(()=>{let b=$('.result .go');if(!b)return;b.insertAdjacentHTML('beforebegin',gain(s));b.outerHTML=go(label,'lobby()')})
  sync();flush()
- view('done',`<div class="hero result ${win?'won':'lost'}"><div class="poster"></div><div>${btn('층 지도','mapView()','badge')}</div><section><img class="react" src="${lumiFace(win?'smile':quit?'calm':bad.length?'worry':'angry')}"><div class="cap">${floors[number-1].name}　·　${zone?'구역전':'추월전'}　${floors[number-1].seq.length>1?'전적 '+s.points.join(' : '):''}${!trial&&s.done&&s.aided?'　루미와 함께':''}</div><div class="title">${title}</div><p>${why}</p>${later?'':gain(s)}${go(later?'계속':label,later?'afterStory()':trial?'mapView()':cleared&&!s.firstClear?'onward(()=>lobby())':cleared&&number===100?'onward(ending)':cleared&&number<=3?'onward(ascend)':s.done&&retry?'onward(()=>lobby(number,false,true))':'onward(()=>lobby())')}<div class="row">${btn('제출 기록','review()')}${btn(cleared&&chapters.some(c=>c[0]===number)?'새 이야기 읽기':'여행 수첩','journal()')}</div></section></div>`)
+ view('done',`<div class="hero result ${win?'won':'lost'}"><div class="poster"></div><div>${btn('층 지도','mapView()','badge')}</div><section><img class="react" src="${lumiFace(win?'smile':quit?'calm':bad.length?'worry':'angry')}"><div class="cap">${floors[number-1].name}　·　${zone?'구역전':'추월전'}　${floors[number-1].seq.length>1?'전적 '+s.points.join(' : '):''}${!trial&&s.done&&s.aided?named('　루미와 함께','　도움 사용'):''}</div><div class="title">${title}</div><p>${why}</p>${later?'':gain(s)}${go(later?'계속':label,later?'afterStory()':trial?'mapView()':cleared&&!s.firstClear?'onward(()=>lobby())':cleared&&number===100?'onward(ending)':cleared&&number<=3?'onward(ascend)':s.done&&retry?'onward(()=>lobby(number,false,true))':'onward(()=>lobby())')}<div class="row">${btn('제출 기록','review()')}${btn(cleared&&chapters.some(c=>c[0]===number)?'새 이야기 읽기':'여행 수첩','journal()')}</div></section></div>`)
  garden(".poster",win?"won":"lost")
  if(cleared&&s.firstClear)warm(number+1)
 }
@@ -216,13 +218,14 @@ function visit(f){
 function tally(x,aided){let n=k=>aided?x.aided[k]:x[k]-x.aided[k];return `${n('tries')}회 도전 · ${n('wins')}승 ${n('losses')}패${n('voids')?' · 제외 '+n('voids'):''}${!aided&&x.fast&&x.bestOf===1?' · 최단 '+tm(x.fast.sec):''}`}
 function records(){
  let a=tower.floors().filter(x=>x.tries),sum=tower.summary()
- modal(`<div class="sticky">${btn('닫기','back()')}</div><h2>최고 돌파 ${sum.highest}층</h2>${btn('최근 대결 복사','copyLog()')}<p>층별 도전 결과 · 관문은 한 세트로 집계합니다.</p>${a.reverse().map(x=>`<p><b>${x.no}층　${floors[x.no-1].name}</b>${x.cleared?'　'+[x.solo&&'단독 돌파',x.lumi&&'루미와 돌파'].filter(Boolean).join(' · '):''}<br>${x.aided.tries?'혼자　':''}${tally(x,false)}${x.aided.tries?'<br>루미와　'+tally(x,true):''}</p>`).join('')||'첫 도전을 기다리고 있어요.'}`)
+ modal(`<div class="sticky">${btn('닫기','back()')}</div><h2>최고 돌파 ${sum.highest}층</h2>${btn('최근 대결 복사','copyLog()')}<p>층별 도전 결과 · 관문은 한 세트로 집계합니다.</p>${a.reverse().map(x=>`<p><b>${x.no}층　${floors[x.no-1].name}</b>${x.cleared?'　'+[x.solo&&'단독 돌파',x.lumi&&'루미와 돌파'].filter(Boolean).join(' · '):''}<br>${x.aided.tries?'혼자　':''}${tally(x,false)}${x.aided.tries?'<br>'+named('루미와','도움받아')+'　'+tally(x,true):''}</p>`).join('')||'첫 도전을 기다리고 있어요.'}`)
 }
 /* 서버로 보내지 않는다. 사용자가 누를 때만 클립보드에 넣고, 막힌 브라우저에서는 보이는 글을 직접 복사하게 한다 */
 async function copyLog(){
  let {count,text}=logText(db.log,tower.summary().history)
  if(!count)return modal('<b>최근 대결</b><p>아직 끝낸 대결이 없어요.</p>'+btn('돌아가기','records()'))
  modal('<b>최근 대결 '+count+'판</b><p id="copied" role="status">복사하는 중</p><textarea id="log" readonly rows="9" aria-label="최근 대결 기록"></textarea><p>이 기기에만 있는 기록이에요. 문제와 정답, 개인정보는 들어 있지 않아요.</p>'+btn('다시 복사','copyLog()')+btn('돌아가기','records()'))
+ if(!metLumi())text=text.replaceAll('루미 도움','한 칸 도움')
  let box=$('#log'),ok=false;box.value=text
  try{await navigator.clipboard.writeText(text);ok=true}catch{if(box.isConnected){box.focus();box.select();try{ok=document.execCommand('copy')}catch{}}}
  if(box.isConnected)$('#copied').textContent=ok?'복사했어요. 대화창에 붙여 넣으세요.':'자동으로 복사하지 못했어요. 아래 글을 길게 눌러 모두 선택한 뒤 복사하세요.'
@@ -261,7 +264,7 @@ async function mergeFile(){
 function catRoom(){
  let {q}=state(number,trial)
  let tip=q.mode==='zone'?'한 구역이 막히면 그 구역과 줄을 공유하는 다른 칸부터 확인해 봐.':q.tempo[0]>q.tempo[2]?'후반이 더 빠른 상대야. 마지막에 몰아서 쓰지 마.':q.tempo[0]<q.tempo[2]?'처음엔 빠른데 뒤로 갈수록 느려져.':q.tempo[1]<q.tempo[0]?'중간에 속도가 붙는 상대야.':'일정한 속도로 푸는 상대야.'
- modal(`<div class="catline"><img src="${lumiFace('default')}"><div><b>루미 · ${number}층</b><br>${tip}</div></div><p>훈련 최고 기록　${db.drill||0}개<br>마법 사용권　${tower.lumi().left}장</p>${btn('기법 배우기','learn()')}${btn('60초 훈련 시작','drill()')}${btn('돌아가기','back()')}`)
+ modal(`<div class="catline"><img src="${lumiFace('default')}"><div><b>${named('루미','연습실')} · ${number}층</b><br>${named(tip,'후반이 더 빠른 상대예요. 마지막에 몰아서 쓰지 마세요.')}</div></div><p>훈련 최고 기록　${db.drill||0}개<br>${named('마법','도움')} 사용권　${tower.lumi().left}장</p>${btn('기법 배우기','learn()')}${btn(named('60초 훈련 시작','60초 연습 시작'),'drill()')}${btn('돌아가기','back()')}`)
 }
 function learn(){
  let texts=[
@@ -270,7 +273,7 @@ function learn(){
  ['포인팅','박스 안에서 5가 들어갈 후보가 한 가로줄에만 있으면 그 줄의 5는 박스 안에 있어. 줄을 따라 박스 밖의 5 후보를 지워. 세로도 같아.'],
  ['네이키드 페어','한 줄의 두 칸이 각각 2와 8만 후보라면 그 둘이 2와 8을 나눠 가져. 나머지 칸에서 2와 8을 지워. 박스에서도 가능해.'],
  ['엑스윙','두 가로줄에서 6 후보가 각각 두 곳이고 그 두 세로줄이 일치하면 직사각형이 돼. 그 세로줄의 다른 행에서 6을 지울 수 있어.']]
- modal('<h3>루미의 수첩</h3>'+texts.map(a=>'<details><summary>'+a[0]+'</summary><p>'+a[1]+'</p></details>').join('')+btn('유일한 후보 훈련','drill()')+btn('뒤로','catRoom()'))
+ modal('<h3>'+named('루미의 수첩','기법 배우기')+'</h3>'+texts.map(a=>'<details><summary>'+a[0]+'</summary><p>'+a[1]+'</p></details>').join('')+btn('유일한 후보 훈련','drill()')+btn('뒤로','catRoom()'))
 }
 function drill(){
  good=miss=0;until=clock()+60000;drillN=0
