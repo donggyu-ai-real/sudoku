@@ -17,7 +17,7 @@ const server = V.mockServer(); let repo, tower, sync, duel = null, ctx = null, s
 
 /* 진행 중에 나간 모든 사건과 화면 값에서 정답·상대 자리로 볼 만한 것을 찾는다 */
 const OPEN = new Set(["cell"]), FORBID = /^(solution|sol|correct|wrong|bad|slips|digit|d|i|ticks|plan|rivalMoves|rivalCells)$/;
-function inspect(where, x, running) { checked++; if (!running) return; const walk = (o, p) => { if (o && typeof o === "object") for (const k in o) { if (FORBID.test(k) || (OPEN.has(k) && where !== "player.input")) leaks.push(where + "." + p + k); if (!p && k === "constraints") continue; walk(o[k], p + k + "."); } }; walk(x, ""); }
+function inspect(where, x, running) { checked++; if (!running) return; const walk = (o, p) => { if (o && typeof o === "object") for (const k in o) { if (FORBID.test(k) || (OPEN.has(k) && where !== "player.input" && p !== "assist." /* 플레이어가 고른 마법 칸 */)) leaks.push(where + "." + p + k); if (!p && k === "constraints") continue; walk(o[k], p + k + "."); } }; walk(x, ""); }
 function log(e) { events.push(e); if (events.length > 400) events.shift(); inspect(e.type, e, e.type !== "duel.ended" && duel && duel.status !== "ended"); presenter.handle(e); }
 
 function boot() {
@@ -70,5 +70,5 @@ function draw() {
   $("save").textContent = `기기 ${repo.device}\n밀린 저장: ${repo.pending().join(", ") || "없음"}\n백업 ${J(repo.backups())}\n` + store.keys().filter(k => k.startsWith(V.NS)).sort().map(k => k + " " + store.get(k).value.length + "자").join("\n"); $("syncinfo").textContent = `상태 ${syncState} · 서버 버전 ${server.row ? server.row.rev : "없음"}`;
   $("leak").textContent = `${checked}번 검사 · ${leaks.length ? "노출 발견: " + [...new Set(leaks)].join(", ") : "노출 없음"}`; $("log").textContent = events.slice(-60).reverse().map(e => (e.t !== undefined ? e.t.toFixed(1) + " " : "") + J(Object.fromEntries(Object.entries(e).filter(([k]) => k !== "t" && k !== "seq")))).join("\n"); $("stage").textContent = "무대 " + J(presenter.model.actors) + "\n연출 " + J(presenter.stats) + "\n" + cues.slice(-6).join(" · ");
 }
-let last = performance.now(), n = 0; (function loop() { const t = performance.now(), d = Math.min(250, t - last) * +$("speed").value; last = t; if (d) flow(d); if (++n % 6 === 0 && duel && duel.status === "running" && !replay) draw(); requestAnimationFrame(loop); })();
+let last = performance.now(), n = 0; (function loop() { const t = performance.now(), d = Math.min(250, t - last) * +$("speed").value; last = t; if (d && presenter) flow(d); if (++n % 6 === 0 && duel && duel.status === "running" && !replay) draw(); requestAnimationFrame(loop); })();
 window.__tower = { run, flow, get duel() { return duel; }, get tower() { return tower; }, get repo() { return repo; }, get server() { return server; }, get leaks() { return leaks; }, get checked() { return checked; } }; boot();

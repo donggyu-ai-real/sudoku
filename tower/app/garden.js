@@ -1,6 +1,7 @@
 /* 그림은 파일 안에 base64 로 들어 있다. 수백 KB 문자열을 스타일에 넣으면 화면을 바꿀 때마다 느려서, 처음 쓸 때 짧은 blob 주소로 바꾼다.
    그림마다 한 번만 만들어 끝까지 쓰므로 쌓이지 않는다 */
 const art=new Proxy({},{get(made,k){
+ if(!made[k]&&images[k]?.startsWith('art/'))made[k]=images[k]   // 배포용 빌드: 파일 주소를 그대로 쓴다
  if(!made[k]&&images[k]){let s=atob(images[k]),b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);made[k]=URL.createObjectURL(new Blob([b],{type:'image/webp'}));images[k]=null}
  return made[k]
 }})

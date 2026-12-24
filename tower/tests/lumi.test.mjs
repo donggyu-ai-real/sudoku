@@ -1,5 +1,5 @@
 import test from "node:test"; import assert from "node:assert/strict"; import fs from "node:fs";
-import * as D from "../src/duel/index.js"; import * as S from "../src/sudoku/index.js"; import * as P from "../src/tower/progress.js"; import { createTower, loadTower } from "../src/tower/index.js"; import { createRepo, memoryStore } from "../src/save/index.js"; import { manualClock } from "../src/core/clock.js"; import { setup, fid } from "../app/floors.js"; import { play } from "./helpers.mjs"; import { entryOf, logText } from "../app/log.js";
+import * as D from "../src/duel/index.js"; import * as S from "../src/sudoku/index.js"; import * as P from "../src/tower/progress.js"; import { createTower, loadTower } from "../src/tower/index.js"; import { createRepo, memoryStore } from "../src/save/index.js"; import { manualClock } from "../src/core/clock.js"; import { setup, fid } from "../app/floors.js"; import { play } from "./helpers.mjs"; import { entryOf, logText } from "../app/log.js"; import { exclusive } from "../app/lock.js"; import { practiceTurn } from "../app/floors.js";
 const rows = JSON.parse(fs.readFileSync(new URL("../data/ascent/floors.json", import.meta.url))), J = x => JSON.parse(JSON.stringify(x)), open = store => setup(rows, { store });
 const spec = (() => { const store = memoryStore(), g = open(store); g.tower.enter("f001"); return g.tower.prepareRound().then(r => r.spec); })();
 const duelOf = async (o = {}) => { const s = await spec, c = manualClock(), d = D.createDuel({ spec: s, now: c.now, ...o }), puz = S.parseGrid(s.puzzle), sol = S.solve(puz); return { s, c, d, puz, sol, blanks: puz.map((v, i) => v ? -1 : i).filter(i => i >= 0) }; };
@@ -66,4 +66,20 @@ test("이전 버전 저장본: 그대로 열리고 모두 단독 돌파로 읽�
 });
 test("최근 대결 복사에 도움 여부가 들어간다", async () => {
   const { s, d, blanks } = await duelOf(); d.start(); d.assist(blanks[0]); d.forfeit(); const e = entryOf({ id: "d:1", at: 1, floor: 1, turn: 1, round: 0, bestOf: 1, mode: "race", result: d.result(), rivalSec: 200 }); assert.match(logText([e]).text, /,실전·루미 도움\n/); assert.doesNotMatch(logText([entryOf({ id: "d:2", at: 1, floor: 1, turn: 1, round: 0, bestOf: 1, mode: "race", result: play(s, false), rivalSec: 200 })]).text, /실전·루미/);
+});
+
+test("정보 유출: 다른 칸을 맞게 뒀든 틀리게 뒀든 사건·화면 값이 숫자 말고는 똑같다", async () => {
+  for (const row of [rows[0], rows[35], rows[60], rows[99]]) for (const d of row.deck.slice(0, 3)) {
+    const g = open(memoryStore()); clearTo(g, row.f - 1); g.tower.enter(fid(row.f)); const spec = { ...(await g.tower.prepareRound()).spec, puzzle: d.z }, sol = S.solve(S.parseGrid(d.z)), B = S.parseGrid(d.z).map((v, i) => v ? -1 : i).filter(i => i >= 0);
+    const run = wrong => { const c = manualClock(), x = D.createDuel({ spec, now: c.now }), out = []; x.on(e => out.push(e)); x.start(); B.slice(0, 9).forEach(i => { c.advance(2100); x.place(i, wrong ? sol[i] % 9 + 1 : sol[i]); }); out.push(B.map(i => x.canAssist(i))); x.assist(B[12]); c.advance(9000); x.tick(); const v = x.view(); out.push({ ...v, board: v.board.map(Boolean) }, x.report(), x.result()); assert.equal(v.board[B[12]], sol[B[12]]); return JSON.stringify(out); };
+    assert.equal(run(false), run(true));
+  }
+});
+test("자물쇠: 다른 탭이 쥐고 있으면 거절, 쓴 뒤에만 더 쥔다, 없거나 고장 나면 그냥 한다", async () => {
+  const held = new Set(), locks = { async request(n, o, f) { if (held.has(n)) return f(null); held.add(n); try { return await f({}); } finally { held.delete(n); } } }, waits = []; const o = { locks, wait: f => waits.push(f) }, seen = [], go = r => exclusive("t", free => { seen.push(free); return free ? r : null; }, o);
+  assert.equal(await go(1), 1); assert.equal(await go(1), null); assert.deepEqual([...held], ["twr1.t"]); waits.pop()(); await new Promise(r => setTimeout(r)); assert.equal(await go(null), null); await new Promise(r => setTimeout(r)); assert.equal(await go(1), 1, "안 썼으면 바로 푼다"); assert.deepEqual(seen, [true, false, true, true]);
+  for (const bad of [null, {}, { request() { throw new Error("x"); } }, { request: async () => { throw new Error("x"); } }]) { let n = 0; assert.equal(await exclusive("t", free => { n++; return free; }, { locks: bad, wait: f => f() }), true); assert.equal(n, 1); }
+});
+test("연습은 다음 실전 문제를 건너뛰고, 처음에는 이미 풀어 본 문제를 준다", () => {
+  for (const size of [8, 12]) for (let tries = 1; tries < 30; tries++) { const got = Array.from({ length: size - 1 }, (_, n) => practiceTurn(tries, n, size) % size); assert.ok(!got.includes(tries % size)); assert.equal(new Set(got).size, size - 1); assert.equal(got[0], (tries - 1) % size); } assert.equal(practiceTurn(3, 5, 1), 3);
 });

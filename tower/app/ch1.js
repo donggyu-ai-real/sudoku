@@ -101,13 +101,18 @@ function askLumi(){
  hold(`<b>루미의 마법</b><p><b>${cellName(sel)}</b> 빈칸을 정답으로 채울까요?</p><p>${trial?'연습에서는 한 판에 한 번 무료예요.':`사용권 ${lumiLeft}장 → ${lumiLeft-1}장. 채운 칸은 바꿀 수 없고, 지거나 그만둬도 사용권은 돌아오지 않아요.`}</p>${trial?'':'<p>이번 도전은 <b>루미와 돌파</b>로 남고, 다음 층과 전리품은 똑같이 열려요. 단독 기록은 나중에 다시 도전할 수 있어요.</p>'}${btn('이 칸 채우기','useLumi()')}${btn('취소','back()')}`)
 }
 function useLumi(){
- let i=lumiCell;lumiCell=null;if(i===null||mode!=='play'||paused===null)return
+ let i=lumiCell,d=duel;lumiCell=null;if(i===null||mode!=='play'||paused===null)return
+ // 자물쇠를 얻는 동안(보통 몇 ms) 판은 멈춘 채다. 그사이 취소했거나 판이 바뀌었으면 쓰지 않는다
+ return trial?cast(i,true):spend(free=>duel===d&&mode==='play'&&paused!==null?cast(i,free):null)
+}
+function cast(i,free){
  back();if(duel.canAssist(i))return
  if(!trial){
+  if(!free)return void hold('<b>다른 창에서 루미의 마법을 쓰는 중이에요.</b><p>사용권은 줄지 않았어요. 잠시 뒤에 다시 눌러 주세요.</p>'+btn('계속 풀기','back()'))
   let kept=tower.keep(duel.snapshot()),r=kept.ok?tower.useLumi({...roundID,cell:i}):{ok:false,code:'save'}
-  if(!r.ok){lumiLeft=tower.lumi().left;return hold('<b>루미의 마법을 쓰지 못했어요.</b><p>'+({save:'이 기기에 기록을 저장할 수 없어요. 사용권은 줄지 않았어요.',none:'남은 사용권이 없어요. 다른 창에서 먼저 썼을 수 있어요.',used:'이 판에서는 다른 창에서 이미 썼어요.'}[r.code]||'다른 창에서 이 도전을 마쳤어요.')+'</p>'+btn('계속 풀기','back()'))}
+  if(!r.ok){lumiLeft=tower.lumi().left;return void hold('<b>루미의 마법을 쓰지 못했어요.</b><p>'+({save:'이 기기에 기록을 저장할 수 없어요. 사용권은 줄지 않았어요.',none:'남은 사용권이 없어요. 다른 창에서 먼저 썼을 수 있어요.',used:'이 판에서는 다른 창에서 이미 썼어요.'}[r.code]||'다른 창에서 이 도전을 마쳤어요.')+'</p>'+btn('계속 풀기','back()'))}
  }
- duel.assist(i);lumiLeft=tower.lumi().left;sel=i;pencil=false;refresh();sound.play('rise')
+ duel.assist(i);lumiLeft=tower.lumi().left;sel=i;pencil=false;refresh();sound.play('rise');return {ok:true}
 }
 /** 값을 치른 뒤 채우기 전에 꺼진 판을 되살린다 */
 function mendLumi(){let x=trial?null:tower.lumiAt(roundID.id,roundID.round);if(x&&!duel.view().assist.used)duel.assist(x.cell,{force:true})}

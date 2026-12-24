@@ -31,3 +31,16 @@
 .tools{grid-template-columns:repeat(5,1fr)}#lumi{color:#ffdd87}#lumi b{font-variant-numeric:tabular-nums}.cell.magic{color:#8a5a00;background:#ffe9b0}.cell.magic.selected{background:var(--hot)}
 .topnav{gap:5px}.topnav .badge{padding:7px 8px;white-space:nowrap}
 @media(max-width:379px){.topnav .badge{font-size:12px;padding:7px 5px;min-width:0;flex:1 1 auto}.tools button{font-size:13px}}
+
+/* 대결 입력: 작은 화면에서도 도구·숫자판을 누르기 쉽게, 메모와 강조를 또렷하게 */
+.match{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.a{--peer:#d9ead3;--match:#95d6bb}
+.match .tools button{min-height:44px}.match .keys button{height:clamp(48px,7dvh,62px)}
+.keys .done{opacity:.4}.keys .armed{background:var(--key);box-shadow:inset 0 0 0 3px #a8591f}
+.cell.matching{box-shadow:inset 0 0 0 1.5px #2f8f73}
+.match .board{grid-template-rows:repeat(9,minmax(0,1fr))}.cell small{font-size:calc(var(--s)*.036);font-weight:600;line-height:.9}.cell small .on{background:var(--match);border-radius:2px;font-weight:800}
+.big .keys{grid-template-columns:repeat(5,1fr);gap:4px}.keys .wipe{font:700 15px system-ui,sans-serif}.big .match .keys button{height:clamp(46px,6.2dvh,56px)}
+.opt{display:flex!important;align-items:center;justify-content:space-between;gap:12px;text-align:left}.opt small{display:block;font-weight:500;font-size:13px;line-height:1.4;opacity:.85}.opt i{font-style:normal;flex:none;padding:4px 10px;border-radius:12px;background:#ffffff26}.opt[aria-checked=true] i{background:#ffce5c;color:#24222d}
+.dark .match{--board:#182831;--ink:#d5e0e4;--mark:#74d6b8;--peer:#223842;--match:#1f5a52;--hot:#57481f;--line:#3a505c;--num:#24404c}
+.dark .cell.magic{color:#ffd98a;background:#4a3c16}.dark .cell.matching{box-shadow:inset 0 0 0 1.5px #5cb9a0}
+.dark .cell:nth-child(3n){border-right-color:#7d96a1}.dark .cell:nth-child(n+19):nth-child(-n+27),.dark .cell:nth-child(n+46):nth-child(-n+54){border-bottom-color:#7d96a1}

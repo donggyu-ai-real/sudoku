@@ -41,3 +41,10 @@ test("최근 대결: 20판만 남기고, 예전 기록의 모르는 값은 짐�
   const history = [{ id: "dabc:1", floor: "f020", no: 20, at: 1, outcome: "loss", cause: "zones", sec: null, points: [1, 2] }, { id: "dabc:0", floor: "f003", no: 3, at: 0, outcome: "loss", cause: "submit", sec: null, points: [0, 1] }], r = logText([one(1)], history); assert.equal(r.count, 2, "같은 도전을 두 번 세지 않는다"); assert.match(r.text, /\n3,-,-,-,패,오답,-,-,-,-,예전 기록\n/); assert.ok(!r.text.includes("dabc"));
   assert.deepEqual(cleanLog("x"), []); assert.deepEqual(cleanLog([null, { f: "1" }]), []);
 });
+
+test("난이도 분석: 문제 1,348개가 모두 논리로 풀리고, 표시된 난이도와 엔진 판정이 같다", async () => {
+  const { analyzeAll, floorsOf } = await import("../tools/analyze-floors.mjs"), P = analyzeAll(), F = floorsOf(P); assert.equal(P.length, 1348); assert.ok(P.every(p => p.ok && p.plan && p.tier === p.label && p.blanks === p.box + p.line + p.naked)); assert.equal(F.length, 100); assert.ok(F.every(f => f.demand > 0));
+});
+test("배포용 빌드: 그림을 파일로 나누고, 코드에 그림 내용이 들어가지 않는다", async () => {
+  const { buildApp } = await import("../tools/build-app.mjs"), { html, files } = buildApp({ web: true }), js = Object.keys(files).find(k => k.endsWith(".js")); assert.ok(html.includes(js) && html.length < 1e5); assert.ok(files[js].length < 1e6 && !files[js].includes("UklGR")); for (const k of new Set(files[js].match(/art\/[\w.-]+\.webp/g))) assert.ok(files[k], k);
+});

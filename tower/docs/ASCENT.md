@@ -9,6 +9,7 @@ GPT 가 만든 독립판(기준 `40adaa0`)을 이 저장소에 이은 것이다.
 | 1~3층 정원(움직이는 렌·루미·상대, 층 이동) | `app/garden.js`, `app/garden.css` |
 | 1장 규칙(장면 고르기·전리품·방·데이터 검사) / 장면 재생 / 화면 | `app/story.js` / `app/scene.js` / `app/ch1.js`, `app/ch1.css` |
 | 1장 데이터 | `data/ch1/*.json`. 지금은 임시 내용이고 GPT 데이터로 바꾼다 |
+| 대결 입력과 화면 설정 / 탭 사이 자물쇠 | `app/input.js` / `app/lock.js` |
 | 최근 대결 기록 글 | `app/log.js` |
 | 연출·소리 | `app/stage.js`, 규칙은 `data/ascent/rules.json` |
 | 층·문제·상대 성향 | `data/ascent/floors.json` (100층, 문제 1,348개) |
@@ -16,6 +17,8 @@ GPT 가 만든 독립판(기준 `40adaa0`)을 이 저장소에 이은 것이다.
 
 ```sh
 node tower/tools/build-app.mjs     # → tower/dist/sky-tower.html (더블클릭으로 열림)
+node tower/tools/build-app.mjs web # → tower/dist/web/ (서버용, 그림을 나눔)
+node tower/tests/input.mjs         # 입력·기록 신뢰성 브라우저 검사
 node tower/tools/check-ch1.mjs     # 1장 데이터·그림 검사. 틀리면 build-app 도 멈춘다
 node tower/tests/app.mjs [폴더]    # 브라우저 검사. 폴더를 주면 화면을 남긴다
 node tower/tests/ch1.mjs [폴더]    # 1장 시스템 브라우저 검사
@@ -47,6 +50,15 @@ node tower/tests/ch1.mjs [폴더]    # 1장 시스템 브라우저 검사
 - 시트(`ren`·`lumi`·`foes`)는 768×576, 한 칸 192×192, 왼쪽 위부터 0~11. 그림이 칸마다 꽉 차게 맞춰져 있어 그대로 넘기면 발이 미끄러진다. `garden.js` 의 `FEET` 가 칸마다 기준점과 크기를 맞춘다. **시트를 바꾸면 다시 잰다.** 새 시트는 처음부터 발 위치와 비율을 맞춰 그리면 이 표가 필요 없다.
 - 화면이 바뀐 뒤 0.35초 동안의 터치는 버린다. 제출·올라가기·대결 시작·숫자판이 같은 자리에 겹치기 때문이다.
 - 그림은 처음 쓸 때 blob 주소로 바꾸고(`art`), 다음 층 그림은 결과 화면에서 미리 푼다.
+
+## 대결 입력
+
+기본은 "칸을 고르고 숫자"다. 손가락이 닿는 순간 받는다(`pointerdown`). 키보드와 보조 기술은 `click` 으로 온다. 화면을 밀어야 하는 낮은 창에서는 뗄 때 받는다.
+
+- 숫자 사이 틈을 눌러도 가까운 숫자로 친다. 같은 단추가 60ms 안에 다시 눌리면 튄 접촉으로 보고 버린다.
+- 제출은 칸이나 숫자를 누른 지 0.3초 안이면 채점하지 않고 단추가 "한 번 더"로 바뀐다. 다시 누르면 채점한다.
+- 아홉 번 쓴 숫자는 흐려진다. 개수만 세며 맞는지는 보지 않는다.
+- 설정 → 입력과 화면(대결 중에는 Ⅱ): 숫자 먼저 누르기, 큰 숫자판, 메모 자동 정리(엔진의 `peerNotes`, 다음 판부터), 제출 두 번 누르기, 어두운 판. 모두 기본은 꺼짐이고 `settings` 의 `ascent.input` 에 남는다.
 
 ## 최근 대결 복사
 
