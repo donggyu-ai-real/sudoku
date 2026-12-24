@@ -15,6 +15,7 @@
 ```sh
 node tower/tools/build-app.mjs                 # 기본 판 → dist/sky-tower.html
 node tower/tools/build-app.mjs --content=new   # 신규 판 → dist/sky-tower-new.html
+node tower/tools/build-app.mjs --chapter=tower/private/폴더 --out=파일.html   # 공개하지 않은 1장 데이터로 묶은 신규 판
 ```
 
 ## 바꾸는 순서

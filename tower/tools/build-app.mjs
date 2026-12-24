@@ -1,6 +1,7 @@
 /* 100층 게임을 묶는다.
    node tower/tools/build-app.mjs      → tower/dist/sky-tower.html 파일 하나. 더블클릭으로 열리고 바깥 요청이 없다
    node tower/tools/build-app.mjs web  → tower/dist/web/ index.html + app.해시.js + art/. 그림을 처음 쓸 때만 받는다(서버에 올릴 때)
+   --chapter=폴더 를 붙이면 그 1장 데이터로 새 판을 묶고(공개하지 않은 원고 확인용), --out=파일 로 이름을 정한다.
    --content=new 를 붙이면 새 콘텐츠 판으로 묶는다(sky-tower-new.html). 기본은 data/content.json 의 use.
    운영 빌드(release.py)와는 상관없다. */
 import fs from "node:fs"; import { createHash } from "node:crypto"; import path from "node:path"; import { fileURLToPath } from "node:url"; import { pack } from "./bundle.mjs"; import { loadChapter, check, artFile } from "./check-ch1.mjs";
@@ -28,7 +29,7 @@ export function buildApp({ chapter, content = chapter ? "new" : undefined, story
   if (!web) return page("<script>\n" + js + "\n</script>"); const name = `app.${hash(js)}.js`; files[name] = js; return { html: page(`<script src="./${name}"></script>`), files };
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const dist = path.join(root, "dist"), content = process.argv.find(a => a.startsWith("--content="))?.slice(10), tail = content ? "-" + content : "", mb = n => (n / 1048576).toFixed(1) + "MB"; fs.mkdirSync(dist, { recursive: true });
+  const opt = k => process.argv.find(a => a.startsWith(`--${k}=`))?.slice(k.length + 3), chapter = opt("chapter") && path.resolve(opt("chapter")), dist = path.join(root, "dist"), content = process.argv.find(a => a.startsWith("--content="))?.slice(10), tail = content ? "-" + content : "", mb = n => (n / 1048576).toFixed(1) + "MB"; fs.mkdirSync(dist, { recursive: true });
   if (process.argv[2] === "web") { const out = path.join(dist, "web" + tail), { html, files } = buildApp({ web: true, content }); fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(path.join(out, "art"), { recursive: true }); fs.writeFileSync(path.join(out, "index.html"), html); let n = 0; for (const [k, b] of Object.entries(files)) { fs.writeFileSync(path.join(out, k), b); n += b.length; } console.log(`tower/dist/web${tail}/`, Object.keys(files).length + 1 + "개", mb(n + html.length)); }
-  else { const h = buildApp({ content }); fs.writeFileSync(path.join(dist, `sky-tower${tail}.html`), h); console.log(`tower/dist/sky-tower${tail}.html`, mb(h.length)); }
+  else { const h = buildApp({ chapter, ...(content ? { content } : {}) }), to = opt("out") ? path.resolve(opt("out")) : path.join(dist, `sky-tower${tail || (chapter ? "-new" : "")}.html`); fs.writeFileSync(to, h); console.log(path.relative(path.dirname(root), to), mb(h.length)); }
 }

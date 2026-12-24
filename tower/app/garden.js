@@ -13,13 +13,9 @@ function warm(f){
 // Only public presentation events reach the arena. No board or solution access.
 let stopGarden=()=>{}
 const still=matchMedia('(prefers-reduced-motion: reduce)')
-/* 칸마다 [기준점 x(0~192), 크기]. 시트의 그림이 칸에 꽉 차게 맞춰져 있어서 그대로 넘기면 발이 미끄러지고 크기가 튄다.
-   서 있는 자세는 두 발의 가운데, 달리는 자세는 몸통, 크기는 렌의 머리와 루미의 별을 재어 맞췄다. 그림을 바꾸면 다시 잰다 */
-const FEET={
- ren:[[123,1],[126,1],[122.5,1],[114.5,1],[119,.9],[121,.9],[115,.9],[112,.9],[103,1],[109,1],[107,1],[126.5,1]],
- lumi:[[110,.9],[116,1],[98,1],[94,1],[99,1.15],[99,1.08],[102,1.09],[101,1.03],[97.5,.95],[102,1],[97,.97],[96,1]],
- foes:[[99,1],[99,1],[97.5,1],[90,1],[97,1],[101,1],[104,1],[95,1],[98,1],[95.5,1],[107.5,1],[106.5,1]]
-},BASE={ren:123,lumi:104,foes:98}
+/* 배우는 data/ch1/actors.json 의 시트·줄 수·발 위치·자세 이름으로 그린다. 장면·방과 같은 데이터라 그림을 바꿔도 여기는 고치지 않는다.
+   0~3번 칸은 어느 시트나 숨쉬기 줄이다. 상대는 idle 첫 칸부터 네 칸(대기 둘·행동·쓰러짐)을 쓴다. BASE 는 화면에서 발이 놓이는 자리 */
+const BASE={ren:123,lumi:104,foe:98},troupe=chapter.actors.actors
 function garden(where,outcome=''){
  stopGarden()
  const box=root.querySelector(where)
@@ -28,7 +24,8 @@ function garden(where,outcome=''){
  box.classList.add('garden','garden'+floor)
  box.innerHTML=`<div class="panorama"></div><div class="petals"></div><i class="sprite courier"></i><i class="sprite kitten"></i><i class="sprite enemy"></i>`
  const [ren,cat,foe]=box.querySelectorAll('i')
- for(const [node,key] of [[ren,'ren'],[cat,'lumi'],[foe,'foes']])node.style.backgroundImage='url('+art[key]+')'
+ const who={ren:troupe.ren,lumi:troupe.lumi,foe:troupe['foe0'+floor]}
+ for(const [node,key] of [[ren,'ren'],[cat,'lumi'],[foe,'foe']]){const d=who[key];node.style.backgroundImage='url('+art[d.sheet]+')';node.style.backgroundSize=d.cols*100+'% '+d.rows*100+'%'}
  box.style.setProperty('--vista','url('+(art['terrace'+floor]||art.terrace)+')')
  if(!mini){
    box.closest('.hero').classList.add('living')
@@ -48,19 +45,20 @@ function garden(where,outcome=''){
    }
  }
  let tickId,frame=0,hit='',until=0,climb=false
- const draw=(el,i,key)=>{if(el.dataset.n!=i){let [x,s]=FEET[key][i];el.style.transformOrigin=x/1.92+'% 100%';el.style.transform='translateX('+(BASE[key]-x)/1.92+'%) scale('+s+')';el.style.backgroundPosition=(i%4*100/3)+'% '+(Math.floor(i/4)*50)+'%';el.dataset.n=i}}
+ const cell=(key,pose,n=0)=>{const f=(who[key].poses[pose]||who[key].poses.idle).frames;return f[n%f.length]},foe0=cell('foe','idle')
+ const draw=(el,i,key)=>{if(el.dataset.n!=i){const d=who[key],[x,s]=Array.isArray(d.foot[0])?d.foot[i]:d.foot;el.style.transformOrigin=x/1.92+'% 100%';el.style.transform='translateX('+(BASE[key]-x)/1.92+'%) scale('+s+')';el.style.backgroundPosition=(d.cols>1?i%d.cols*100/(d.cols-1):0)+'% '+(d.rows>1?Math.floor(i/d.cols)*100/(d.rows-1):0)+'%';el.dataset.n=i}}
  function update(first){
    if(!first&&(!box.isConnected||dlg.open||playing||document.hidden))return
    const n=frame++,m=n%78,action=n<until?hit:''
    const moving=climb||(n<5&&!mini&&!outcome&&!still.matches)
    const happy=won&&n<10&&!still.matches
    const a=still.matches?0:m===34?2:m%22<6?1:m%22<13?0:3
-   const c=still.matches?0:m===38?2:m>67?8:m>49&&m<56?10:m%29<5?1:0
-   draw(ren,moving?4+n%4:lost?10:happy?9:won?11:action==='player'||action==='both'?8:a,'ren')
-   draw(cat,moving?4+(n+1)%4:won?3:lost?9:action?9:c,'lumi')
+   const c=still.matches?0:m===38?2:m>67?cell('lumi','lick'):m>49&&m<56?cell('lumi','wink'):m%29<5?1:0
+   draw(ren,moving?cell('ren','run',n):lost?cell('ren','sad'):happy?cell('ren','cheer'):won?cell('ren','look'):action==='player'||action==='both'?cell('ren','cast'):a,'ren')
+   draw(cat,moving?cell('lumi','run',n+1):won?cell('lumi','happy'):lost||action?cell('lumi','alert'):c,'lumi')
    const wing=[0,1,2,1][Math.floor(n/(mini?4:2))%4]
    const pose=still.matches?0:action==='rival'||action==='both'||lost?2:floor===1?wing:floor===2?[0,1,0,2][Math.floor(n/8)%4]:m>60&&m<69?1:0
-   draw(foe,4*(floor-1)+(won?3:pose),'foes')
+   draw(foe,foe0+(won?3:pose),'foe')
  }
  box.addEventListener('pulse',e=>{if(!still.matches){hit=e.detail;until=frame+5}})
  box.addEventListener('depart',()=>{climb=true;box.classList.add('depart')})

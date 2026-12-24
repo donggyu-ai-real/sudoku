@@ -4,7 +4,7 @@
 const $=q=>document.querySelector(q),root=$('main'),dlg=$('dialog'),clock=()=>performance.now(),tm=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'),exact=s=>tm(s)+'.'+String(Math.round(s*1000)%1000).padStart(3,'0')
 let db={quiet:true,zoneIntro:false,drill:0,practice:{},input:{}}
 const {tower,repo,saved,upcoming,spend}=setup(floors,{practiced:f=>db.practice[f]||0,peerNotes:()=>db.input.clean})
-let duel,roundID,trial=false,game,plan,g,p,m,sel,pencil,mode='',retry=false,paused=null,elapsed=0,number=1,zone=false,latest,busy=false
+let duel,roundID,trial=false,game,plan,g,p,m,sel,pencil,mode='',afterStory=()=>{},retry=false,paused=null,elapsed=0,number=1,zone=false,latest,busy=false
 // 독립판(twr1.ascent-ui-v1)에서 쓰던 설정은 처음 한 번만 읽어 온다
 try{Object.assign(db,saved.settings?.ascent||JSON.parse(localStorage.getItem('twr1.ascent-ui-v1')||'{}'))}catch{}
 db.practice??={};db.input=cleanInput(db.input);db.log=cleanLog(db.log);
@@ -35,6 +35,8 @@ function position(f){
  root.style.setProperty('--fight','url('+art.strip+')')
  root.style.setProperty('--win','url('+art[s.win]+')')
 }
+/** 루미의 작은 얼굴. 장면과 같은 표정 목록(actors.json)을 쓴다 */
+const lumiFace=k=>{let f=chapter.actors.actors.lumi.faces;return art[f[k]||f.default]}
 function emblem(f){return `<img alt="" class="icon" src="${art[scenes[fid(f)].face]}">`}
 // 화면이 바뀌면 단추가 같은 자리에 겹친다(제출 → 다음 층 → 대결 시작 → 숫자판). 이어서 누른 두 번째 터치는 버린다
 let shownAt=-1e9
@@ -73,7 +75,7 @@ function lobby(f=first(),practice=false,again=false){
  let known=tower.floor(fid(f)),title=trial?'연습　·　기록 제외':retry&&need===1?'단독 돌파 도전':need>1?`관문　${need}승 선취　 ·　 ${set[0]} : ${set[1]}`:`최고 돌파 ${db.top}층　 /　 100층`
  view('home',`<div class="hero"><div class="poster"></div>
  <div class="row topnav">${btn('층 지도','mapView()','badge')}${btn('여행자의 방','openRoom()','badge')}${btn('여행 수첩','journal()','badge')}${btn('설정','info()','badge')}</div>
- <button id="lb" aria-label="루미의 연습실" onclick="catRoom()"><img src="${art[f%2?"cat0":"cat2"]}"></button><section><div class="cap">${f===1&&!db.top?'첫 대결':title}</div><div class="title">${f}층　${f===3?'구리 바닥':f===2?'등불 회랑':worlds[r.region]}</div>
+ <button id="lb" aria-label="루미의 연습실" onclick="catRoom()"><img src="${lumiFace(f%2?"default":"surprise")}"></button><section><div class="cap">${f===1&&!db.top?'첫 대결':title}</div><div class="title">${f}층　${f===3?'구리 바닥':f===2?'등불 회랑':worlds[r.region]}</div>
  <div class="foeline">${emblem(f)}<div><b>${r.name}　·　${z?'구역전':'추월전'}</b><br>${goal}</div></div>
  ${go(active?'이어 풀기':trial?'연습 시작':need>1?(k+1)+'번째 대결 시작':'대결 시작',active?'resume()':'prepare()')}
  ${trial||retry?`<div class="row">${trial&&!db.active&&known.lumi&&!known.solo?btn('단독 돌파 도전',`lobby(${f},false,true)`):''}${btn('등반으로 돌아가기','lobby()')}</div>`:db.top===0&&!db.active?btn('루미와 60초 훈련','catRoom()'):btn('등반 기록','records()')}</section></div>`)
@@ -184,8 +186,11 @@ function finish(quit=false){
  if(r.win&&!win&&s.done&&!voided)why+=' 관문에서 필요한 승수를 채우지 못했어요.'
  latest={bad,board:before,z,times:!quit&&r.judge.zones||null,sec:r.endedAt,end:plan.end}
  let label=trial?'층 지도로':!s.done?'다음 판 준비':cleared&&!s.firstClear?'등반으로 돌아가기':cleared?number===100?'마지막 장 보기':(number+1)+'층으로 올라가기':'새 도전 준비'
+ // 장의 마지막 관문은 최종 승리 → 장면 → 전리품 → 다음 층 순서로 보여 준다. 전리품은 이미 가진 것이라 여기서 꺼져도 잃지 않는다
+ let later=cleared&&s.firstClear&&number===lib.scenes.chapter.floors[1]&&!!db.story.queue.length
+ afterStory=()=>onward(()=>{let b=$('.result .go');if(!b)return;b.insertAdjacentHTML('beforebegin',gain(s));b.outerHTML=go(label,'lobby()')})
  sync();flush()
- view('done',`<div class="hero result ${win?'won':'lost'}"><div class="poster"></div><div>${btn('층 지도','mapView()','badge')}</div><section><img class="react" src="${art['cat'+(win?1:quit?5:bad.length?3:4)]}"><div class="cap">${floors[number-1].name}　·　${zone?'구역전':'추월전'}　${floors[number-1].seq.length>1?'전적 '+s.points.join(' : '):''}${!trial&&s.done&&s.aided?'　루미와 함께':''}</div><div class="title">${title}</div><p>${why}</p>${gain(s)}${go(label,trial?'mapView()':cleared&&!s.firstClear?'onward(()=>lobby())':cleared&&number===100?'onward(ending)':cleared&&number<=3?'onward(ascend)':s.done&&retry?'onward(()=>lobby(number,false,true))':'onward(()=>lobby())')}<div class="row">${btn('제출 기록','review()')}${btn(cleared&&chapters.some(c=>c[0]===number)?'새 이야기 읽기':'여행 수첩','journal()')}</div></section></div>`)
+ view('done',`<div class="hero result ${win?'won':'lost'}"><div class="poster"></div><div>${btn('층 지도','mapView()','badge')}</div><section><img class="react" src="${lumiFace(win?'smile':quit?'calm':bad.length?'worry':'angry')}"><div class="cap">${floors[number-1].name}　·　${zone?'구역전':'추월전'}　${floors[number-1].seq.length>1?'전적 '+s.points.join(' : '):''}${!trial&&s.done&&s.aided?'　루미와 함께':''}</div><div class="title">${title}</div><p>${why}</p>${later?'':gain(s)}${go(later?'계속':label,later?'afterStory()':trial?'mapView()':cleared&&!s.firstClear?'onward(()=>lobby())':cleared&&number===100?'onward(ending)':cleared&&number<=3?'onward(ascend)':s.done&&retry?'onward(()=>lobby(number,false,true))':'onward(()=>lobby())')}<div class="row">${btn('제출 기록','review()')}${btn(cleared&&chapters.some(c=>c[0]===number)?'새 이야기 읽기':'여행 수첩','journal()')}</div></section></div>`)
  garden(".poster",win?"won":"lost")
  if(cleared&&s.firstClear)warm(number+1)
 }
@@ -256,7 +261,7 @@ async function mergeFile(){
 function catRoom(){
  let {q}=state(number,trial)
  let tip=q.mode==='zone'?'한 구역이 막히면 그 구역과 줄을 공유하는 다른 칸부터 확인해 봐.':q.tempo[0]>q.tempo[2]?'후반이 더 빠른 상대야. 마지막에 몰아서 쓰지 마.':q.tempo[0]<q.tempo[2]?'처음엔 빠른데 뒤로 갈수록 느려져.':q.tempo[1]<q.tempo[0]?'중간에 속도가 붙는 상대야.':'일정한 속도로 푸는 상대야.'
- modal(`<div class="catline"><img src="${art.cat0}"><div><b>루미 · ${number}층</b><br>${tip}</div></div><p>훈련 최고 기록　${db.drill||0}개<br>마법 사용권　${tower.lumi().left}장</p>${btn('기법 배우기','learn()')}${btn('60초 훈련 시작','drill()')}${btn('돌아가기','back()')}`)
+ modal(`<div class="catline"><img src="${lumiFace('default')}"><div><b>루미 · ${number}층</b><br>${tip}</div></div><p>훈련 최고 기록　${db.drill||0}개<br>마법 사용권　${tower.lumi().left}장</p>${btn('기법 배우기','learn()')}${btn('60초 훈련 시작','drill()')}${btn('돌아가기','back()')}`)
 }
 function learn(){
  let texts=[

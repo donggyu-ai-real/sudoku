@@ -12,7 +12,7 @@ function playStory(id,then=()=>{}){
  if(!s)return then()
  let host=document.createElement('div'),under=[...root.children];host.className='scene';under.forEach(e=>e.inert=true);root.append(host);window.scrollTo(0,0)
  playing=playScene({host,scene:s,actors:lib.actors.actors,backgrounds:lib.scenes.backgrounds,art:k=>art[k],still:still.matches,sound:sound.play,music:k=>tune(k?MUSIC[k]:0),onEnd(){
-  playing=null;host.remove();under.forEach(e=>e.inert=false);db.story.seen[id]??=Date.now();save();tune(mode==='home'?number:0);then()
+  playing=null;shownAt=clock();host.remove();under.forEach(e=>e.inert=false);db.story.seen[id]??=Date.now();save();tune(mode==='home'?number:0);then()
  }})
 }
 const due=ctx=>pickScene(lib.scenes.scenes,ctx,db.story.seen)
