@@ -28,3 +28,10 @@ test("새 배경(backdrops)은 새로 넣은 그림만 받는다", () => {
   const d = loadChapter(), at = b => { const c = structuredClone(d); c.art.backdrops = b; return check(c).map(e => e.path + ":" + e.code).filter(e => e.startsWith("art.backdrops")); };
   assert.deepEqual(at({ 4: { art: "w1", ground: .7 } }), ["art.backdrops.4.art:baked"]); assert.deepEqual(at({ 4: { art: "none", ground: .7 } }), ["art.backdrops.4.art:no-art"]); assert.deepEqual(at({ 0: { art: "w1", ground: 2 } }).length, 3); assert.deepEqual(at({}), []);
 });
+
+test("소품·삽화·왼쪽 자세·전리품 그림의 잘못을 짚는다", () => {
+  const d = loadChapter(), at = f => { const c = structuredClone(d); f(c); return check(c).map(e => e.path.replace(/^scenes\[0\]\./, "") + ":" + e.code); }, s = c => c.scenes.scenes[0];
+  assert.deepEqual(at(c => { s(c).start.props = { a: { art: "r1", x: 1, w: 5, h: 5 } }; s(c).steps.push({ do: "prop", id: "a", rot: 90 }, { do: "picture", art: "r1", alt: "글" }, { do: "picture", off: true }); }), []);
+  const n = s(d).steps.length; assert.deepEqual(at(c => { s(c).start.props = { a: { art: "none", x: 1, w: 5, h: 5 } }; s(c).steps.push({ do: "prop", id: "b" }, { do: "picture" }, { do: "picture", art: "r1" }); }), ["start.props.a.art:no-art", `steps[${n}].id:no-prop`, `steps[${n + 1}]:picture`, `steps[${n + 2}].alt:missing`]);
+  assert.deepEqual(at(c => { c.actors.actors.ren.poses.idle.left = [1]; }), ["actors.ren.poses.idle:value"]); assert.deepEqual(at(c => { c.art.icons = { loot01: "r1", x: "r1" }; }), ["art.icons.loot01:icons", "art.icons.x:icons"]);
+});

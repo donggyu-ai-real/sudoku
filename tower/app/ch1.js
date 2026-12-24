@@ -43,6 +43,12 @@ document.addEventListener('keydown',e=>{if(!playing||dlg.open)return;if([' ','En
 
 /* ── 수첩: 장면·전리품·상대 ── */
 const tabs=now=>`<div class="tabs" style="--n:${2+!!chapters.length+!!(lib.scenes.scenes.length||!chapters.length)}">${[...(chapters.length?[['이야기','journal()']]:[]),...(lib.scenes.scenes.length||!chapters.length?[['장면','sceneList()']]:[]),['전리품','lootList()'],['상대','foeList()']].map(([s,f])=>`<button class="${s===now?'on':''}" onclick="${f}">${s}</button>`).join('')}</div>`
+/** 전리품 그림. 전용 그림(art.json 의 icons)이 있으면 그것을, 없으면 지금처럼 icon 을 쓴다 */
+const lootArt=l=>art[lib.icons?.[l.id]||l.icon]
+/** 읽은 카드는 본 장면과 같은 자리(db.story.seen)에 id 로 남긴다. 저장 모양은 그대로고, 옛 코드는 모르는 id 를 지나친다 */
+const readCard=id=>{if(!db.story.seen[id]){db.story.seen[id]=Date.now();save()}},unread=id=>!db.story.seen[id]
+/** 가장 최근에 얻은 전리품. 처음 돌파하는 순서는 늘 층 순서다 */
+const newestLoot=()=>{let w=world();return lib.collection.loot.filter(l=>w.loot.has(l.id)).sort((a,b)=>b.floor-a.floor)[0]}
 const sheet=(tab,html)=>modal(`<div class="sticky">${btn('닫기','back()')}</div>${tabs(tab)}${html}`)
 const canSee=id=>{let s=sceneOf(id);return !!s&&canReplay(s,{cleared:world().cleared,seen:db.story.seen})}
 function replay(id,back='sceneList'){if(!canSee(id)||playing||mode==='play')return;closeBox();playStory(id,()=>back&&window[back]())}
@@ -52,26 +58,28 @@ function sceneList(){
 }
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c])
 function lootList(){
- let w=world(),cell=l=>{let on=w.loot.has(l.id);return `<button class="${on?'':'off'} ${l.kind}" onclick="lootCard('${l.id}')"><img alt="" src="${art[l.icon]}"><span>${on?esc(l.name):'???'}</span></button>`},of=k=>lib.collection.loot.filter(l=>l.kind===k)
- sheet('전리품',`<h3>전리품　${w.loot.size} / ${lib.collection.loot.length}</h3><div class="loots">${of('normal').map(cell).join('')}</div><h3>관문 전리품</h3><div class="loots">${of('boss').map(cell).join('')}</div>`)
+ let w=world(),cell=l=>{let on=w.loot.has(l.id);return `<button class="${on?'':'off'} ${l.kind}" onclick="lootCard('${l.id}')"><img alt="" src="${on?lootArt(l):art[l.icon]}"><span>${on?esc(l.name):'???'}</span>${on&&unread(l.id)?'<em>새것</em>':''}</button>`},top=newestLoot(),of=k=>lib.collection.loot.filter(l=>l.kind===k)
+ sheet('전리품',`<h3>전리품　${w.loot.size} / ${lib.collection.loot.length}</h3>${top?`<button class="recent" onclick="lootCard('${top.id}')"><img alt="" src="${lootArt(top)}"><span><small>최근에 얻은 것</small><b>${esc(top.name)}</b>${esc(top.desc)}</span></button>`:''}<div class="loots">${of('normal').map(cell).join('')}</div><h3>관문 전리품</h3><div class="loots">${of('boss').map(cell).join('')}</div>`)
 }
 function lootCard(id){
- let l=byId('loot',id),on=world().loot.has(id),f=byId('foes',l.foe)
- sheet('전리품',`<div class="card ${on?'':'off'} ${l.kind}"><img alt="" src="${art[l.icon]}"><h3>${on?esc(l.name):'???'}</h3></div>${on?`<p>${esc(l.desc)}</p>`:''}<p class="how">${esc(l.how)}</p>${on?btn(esc(f.name),`foeCard('${f.id}')`):''}${l.scene&&canSee(l.scene)?btn('이야기 다시 보기',`replay('${l.scene}','lootList')`):''}${btn('전리품 목록','lootList()')}`)
+ let l=byId('loot',id),on=world().loot.has(id),f=byId('foes',l.foe);if(on)readCard(id)
+ sheet('전리품',`<div class="card ${on?'':'off'} ${l.kind}"><img alt="" src="${on?lootArt(l):art[l.icon]}"><h3>${on?esc(l.name):'???'}</h3></div>${on?`<p>${esc(l.desc)}</p>`:''}<p class="how">${esc(l.how)}</p>${on?btn(esc(f.name),`foeCard('${f.id}')`):''}${l.scene&&canSee(l.scene)?btn('이야기 다시 보기',`replay('${l.scene}','lootList')`):''}${btn('전리품 목록','lootList()')}`)
 }
 const metFoe=f=>f.floor<=tower.summary().highest+1
 function foeList(){
  let w=world(),list=lib.collection.foes
- sheet('상대',`<h3>상대　${list.filter(f=>w.cleared.has(f.floor)).length} / ${list.length}</h3>${list.map(f=>`<button class="fl" ${metFoe(f)?'':'disabled'} onclick="foeCard('${f.id}')">${metFoe(f)?`<img alt="" class="icon" src="${art[f.art]}">`:'<span class="empty">?</span>'}<b>${f.floor}층　${metFoe(f)?esc(f.name):'???'}</b><small>${w.cleared.has(f.floor)?'돌파':metFoe(f)?'도전 중':'잠김'}</small></button>`).join('')}`)
+ sheet('상대',`<h3>상대　${list.filter(f=>w.cleared.has(f.floor)).length} / ${list.length}</h3>${list.map(f=>`<button class="fl" ${metFoe(f)?'':'disabled'} onclick="foeCard('${f.id}')">${metFoe(f)?`<img alt="" class="icon" src="${art[f.art]}">`:'<span class="empty">?</span>'}<b>${f.floor}층　${metFoe(f)?esc(f.name):'???'}</b><small>${w.cleared.has(f.floor)?unread(f.id)?'새 이야기':'돌파':metFoe(f)?'도전 중':'잠김'}</small></button>`).join('')}`)
 }
 function foeCard(id){
  let f=byId('foes',id);if(!metFoe(f))return
- let on=world().cleared.has(f.floor),l=byId('loot',f.loot)
+ let on=world().cleared.has(f.floor),l=byId('loot',f.loot);if(on)readCard(id)
  sheet('상대',`<div class="card face"><img alt="" src="${art[f.art]}"><h3>${f.floor}층　${esc(f.name)}</h3></div><p>${on?esc(f.desc):'돌파하면 이야기가 열려요.'}</p>${btn('전리품　'+(on?esc(l.name):'???'),`lootCard('${l.id}')`)}${f.scene&&canSee(f.scene)?btn('이야기 다시 보기',`replay('${f.scene}','foeList')`):''}${btn('상대 목록','foeList()')}`)
 }
 function gain(s){   // 결과 화면의 획득 줄
  let l=s.firstClear&&lootOf(number);if(!l)return ''
- return `<button class="gain" onclick="lootCard('${l.id}')"><img alt="" src="${art[l.icon]}"><span>전리품　<b>${esc(l.name)}</b>${number%10?'':'<br>루미의 마법 +1'}</span></button>`
+// 관문 전리품은 첫 층 전리품 곁(책상)에 놓인다. 놓인 곳과 열린 이야기를 여기서 알려 주고 따로 창을 띄우지 않는다
+ let boss=l.kind==='boss',first=boss&&lootOf(lib.scenes.chapter.floors[0]),pic=k=>`<img alt="" src="${lootArt(k)}">`
+ return `<button class="gain ${boss?'boss':''}" onclick="lootCard('${l.id}')">${first?pic(first):''}${pic(l)}<span>전리품　<b>${esc(l.name)}</b><small>${boss?'방 책상':'방 선반'}에 놓음 · 새 상대 이야기</small>${boss?`<small class="magic">${lib.icons?.magic?`<img alt="" src="${art[lib.icons.magic]}">`:''}루미의 마법 +1</small>`:''}</span></button>`
 }
 
 /* ── 여행자의 방 ── */
@@ -83,10 +91,10 @@ function openRoom(past=false){
  let seen=resolveRoom(lib.room,world([...world().cleared].filter(f=>!db.story.room.includes(f))),roomShape),now=resolveRoom(lib.room,world(past?[last]:[]),roomShape),fresh=past?[]:changed(seen,now)
  view('room',`<div class="room"><div class="row roomnav">${btn('돌아가기','lobby()','badge')}${last?btn(past?'지금 모습':'이전 모습',`openRoom(${!past})`,'badge'):''}</div>${now.map(o=>{
   if(o.backdrop)return `<img class="wall" alt="" src="${art[o.art]}" style="z-index:${o.z}">`
-  let at=`style="--x:${o.x};--y:${o.y};--w:${o.w};z-index:${o.z}" data-id="${o.id}"`,body=o.art?`<img alt="" src="${art[o.art]}">`:'',c=`thing ${o.actor?'live':''} ${fresh.includes(o.id)?'fresh':''}`
+  let at=`style="--x:${o.x};--y:${o.y};--w:${o.w};z-index:${o.z}" data-id="${o.id}"`,own=o.open?.loot&&byId('loot',o.open.loot),body=o.art?`<img alt="" src="${own&&o.art===own.icon?lootArt(own):art[o.art]}">`:'',c=`thing ${o.actor?'live':''} ${fresh.includes(o.id)?'fresh':''}`
   return o.open?`<button class="${c}" aria-label="${esc(says(o))}" onclick="touch('${o.id}')" ${at}>${body}</button>`:`<div class="${c}" ${at}>${body}</div>`}).join('')}</div>`)
  let live=now.filter(o=>o.actor).map(o=>{let d=lib.actors.actors[o.actor],s=createSprite(d,art[d.sheet]);root.querySelector(`[data-id="${o.id}"]`).append(s.el);return {s,o}}),t0=clock()
- let beat=first=>{if(!first&&(dlg.open||document.hidden||playing))return;for(let {s,o} of live){s.pose(o.pose,still.matches?0:clock()-t0);s.el.style.transform=`translateX(${50-s.fx*100}%) `+s.turn(o.dir)}}
+ let beat=first=>{if(!first&&(dlg.open||document.hidden||playing))return;for(let {s,o} of live){s.pose(o.pose,still.matches?0:clock()-t0,o.dir);s.el.style.transform=`translateX(${50-s.fx*100}%) `+s.turn(o.dir)}}
  beat(true);if(live.length&&!still.matches){let t=setInterval(beat,130);stopGarden=()=>clearInterval(t)}
  if(!past&&mine.join()!==db.story.room.join()){db.story.room=mine;save()}
 }

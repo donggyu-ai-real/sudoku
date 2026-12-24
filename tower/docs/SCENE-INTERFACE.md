@@ -57,6 +57,10 @@ GPT 가 채우는 파일: `tower/data/ch1/scenes.json`(장면), `actors.json`(�
 | `start` | 시작 모습. `bg` 필수. `cast` 에 적은 배우는 처음부터 서 있다. `"hidden": true` 면 나중에 `show` 로 나온다 |
 | `steps` | 위에서 아래로 하나씩 |
 
+`start.props` 는 배우가 아닌 소품이다. `"door": { "art": "ch1-prop-door", "x": 120, "y": -2, "w": 54, "h": 5, "pivot": [1, 0.5], "rot": 90, "sy": 1, "alpha": 1, "z": -1 }`
+- 크기 `w`·`h` 와 자리는 무대 폭의 %. `pivot`(그림 안의 비율, 기본 `[0.5, 1]` 아래 가운데)이 `x`, 바닥선 위 `y` 에 놓이고, 돌리기 `rot`(시계 방향 도)와 세로 배율 `sy` 도 그 점이 축이다.
+- 앞뒤 `z` 는 배우와 같은 줄에서 겨룬다. 소품 기본은 -1(배우 뒤).
+
 `cast` 의 이름은 장면 안에서 쓰는 별명이다. 배우 이름과 다르면 `actor` 로 알려 준다. 같은 배우를 둘 세울 때도 별명만 다르게 쓴다.
 `cast` 칸: `actor` `x` `y`(0) `dir`("right") `pose`("idle") `size` `z`(앞뒤, 클수록 앞) `hidden`.
 
@@ -75,6 +79,8 @@ GPT 가 채우는 파일: `tower/data/ch1/scenes.json`(장면), `actors.json`(�
 | `say` | `who`, `text`, `face`, `side`: `left` `right`, `pose`, `name`(이름을 달리 보일 때) | 터치하면 |
 | `think` | `who`, `text`, `face`, `side` | 터치하면(독백 모양) |
 | `tell` | `text` | 터치하면(내레이션 모양) |
+| `prop` | `id`, `x` `y` `rot` `sy` `alpha` 중 바꿀 것, `ms`(기본 500) | 다 움직이면 |
+| `picture` | `art`, `alt`(필수), `x`·`y`(가운데 자리, 화면의 %), `w`(폭 %), `back`(뒤를 같은 그림으로 흐리게 채움), `ms` 또는 `off` | 다 떠오르거나 사라지면. 한 장만 뜨고, 대사 상자와 일러스트보다 뒤다 |
 | `camera` | `x`, `zoom`(1~3), `y`(위로 %, 확대했을 때만), `ms`(기본 600) | 다 움직이면 |
 | `bg` | `id`, `via`: `cut` `black` `white`(기본 `black`), `ms` | 다 바뀌면. 배우는 그대로 남는다 |
 | `music` | `id` 또는 `null`(끄기) | 바로 |
@@ -169,6 +175,7 @@ GPT 가 채우는 파일: `tower/data/ch1/scenes.json`(장면), `actors.json`(�
 - `stand` 는 대화용 일러스트다. `faces` 에 표정마다 한 장(`default` 필수). `size`(0.4~1.4)는 키 차이, `x`(-40~40)·`y`(-20~60, 클수록 내려감)는 그림 폭·높이의 %로 자리를 조금 옮긴다. 왼쪽을 보게 그렸으면 `"faces_left": true`.
 - `head` 는 칸에서 머리끝의 높이(위에서부터, 칸 192 기준). 말풍선이 여기 위에 뜬다. 없으면 칸 맨 위.
 - 1~3층 입구·대결 화면의 정원도 이 데이터(시트, 줄 수, `foot`, 자세 이름)로 그린다. 렌 `run` `cast` `cheer` `sad` `look`, 루미 `run` `happy` `alert` `lick` `wink` 를 쓴다.
+- 왼쪽을 따로 그린 자세는 `"left": [칸, …]` 을 `frames` 와 같은 길이로 적는다. 왼쪽을 볼 때 그 칸을 **뒤집지 않고** 쓴다.
 - `poses` 에 `"loop": false` 를 적으면 한 번만 움직이고 마지막 칸에서 멈춘다.
 - 이름만 준비한 임시 배우: `kira`(키라) `elder`(노인) `girl`(아이). 시트와 일러스트가 오면 같은 이름에 채운다. `ren` `lumi` 는 그대로 쓴다.
 - `foot` 은 `[발 가운데 x, 배율]`(칸 폭 192 기준). 새 시트를 ART-SPEC-CH1 대로 그리면 `[96, 1]` 하나면 된다. 칸마다 다르면 칸 수만큼 배열로 적는다.
@@ -181,4 +188,5 @@ GPT 가 채우는 파일: `tower/data/ch1/scenes.json`(장면), `actors.json`(�
 { "schema": 1, "items": { "ch1-hall": { "url": "ch1/hall.webp", "w": 1200, "h": 1600 } } }
 ```
 
-`url` 은 `tower/app/` 기준. 이름은 기존 그림 이름과 겹치지 않게 `ch1-` 로 시작한다. 이 이름을 배경 `art`, 배우 `sheet`·`faces`, 전리품 `icon`, 방 `art` 에 쓴다. 기존 그림 이름(`terrace`, `r1`~`r10`, `cat0`~`cat5` …)도 그대로 쓸 수 있다.
+`url` 은 `tower/app/` 기준. 이름은 기존 그림 이름과 겹치지 않게 `ch1-` 로 시작한다. 이 이름을 배경 `art`, 배우 `sheet`·`faces`, 전리품 `icon`, 방 `art` 에 쓴다.
+전리품 전용 그림은 `icon` 을 바꾸지 말고 `art.json` 에 `"icons": { "loot01": "ch1-loot01", "magic": "ch1-magic" }` 로 잇는다. 획득 화면·도감·방이 함께 바뀌고, 상대 도감은 상대 얼굴 그대로다. 기존 그림 이름(`terrace`, `r1`~`r10`, `cat0`~`cat5` …)도 그대로 쓸 수 있다.

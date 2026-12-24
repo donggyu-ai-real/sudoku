@@ -3,15 +3,15 @@
 const GROUND = .66, ease = t => t < .5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2;
 /** 배우 하나. 장면과 여행자의 방이 함께 쓴다. set(칸 번호) 로 그림을 바꾸고 발 위치를 맞춘다 */
 export function createSprite(def, url) {
-  const el = document.createElement("i"), n = def.cols * def.rows; el.className = "actor"; el.style.backgroundImage = `url(${url})`; el.style.backgroundSize = `${def.cols * 100}% ${def.rows * 100}%`; let now = -1; const s = { el, fx: .5, k: 1 };
+  const el = document.createElement("i"), n = def.cols * def.rows; el.className = "actor"; el.style.backgroundImage = `url(${url})`; el.style.backgroundSize = `${def.cols * 100}% ${def.rows * 100}%`; let now = -1, own = false; const s = { el, fx: .5, k: 1 };
   const pose = p => def.poses[p] || (p === "walk" && def.poses.run) || (p === "run" && def.poses.walk) || def.poses.idle;
   s.set = i => { if (i === now || i >= n) return; now = i; const [x, k] = Array.isArray(def.foot[0]) ? def.foot[i] : def.foot; s.fx = x / 192; s.k = k; el.dataset.n = i; el.style.backgroundPosition = `${def.cols > 1 ? i % def.cols * 100 / (def.cols - 1) : 0}% ${def.rows > 1 ? Math.floor(i / def.cols) * 100 / (def.rows - 1) : 0}%`; };
   /** ms: 자세를 시작한 뒤 흐른 시간. 움직임을 줄이면 첫 칸에 멈춘다 */
-  s.pose = (p, ms = 0) => { const q = pose(p), k = Math.floor(ms / 1000 * (q.fps || 4)), n = q.frames.length; s.set(q.frames[q.loop === false ? Math.min(k, n - 1) : k % n]); };
+  s.pose = (p, ms = 0, dir = "right") => { const q = pose(p); own = dir === "left" && !!q.left; const f = own ? q.left : q.frames, k = Math.floor(ms / 1000 * (q.fps || 4)), n = f.length; s.set(f[q.loop === false ? Math.min(k, n - 1) : k % n]); };
   /** 자세를 한 번 다 보여 주는 데 걸리는 ms */
   s.length = p => { const q = pose(p); return q.frames.length / (q.fps || 4) * 1000; };
-  /** 뒤집기와 크기. 발 가운데를 축으로 한다 */
-  s.turn = dir => { const flip = (dir === "left") !== !!def.faces_left ? -1 : 1; el.style.transformOrigin = `${s.fx * 100}% 100%`; return `scale(${flip * s.k},${s.k})`; };
+  /** 뒤집기와 크기. 발 가운데를 축으로 한다. 왼쪽 그림(left)이 따로 있는 자세는 뒤집지 않는다 */
+  s.turn = dir => { const flip = !own && (dir === "left") !== !!def.faces_left ? -1 : 1; el.style.transformOrigin = `${s.fx * 100}% 100%`; return `scale(${flip * s.k},${s.k})`; };
   return s;
 }
 
@@ -19,7 +19,7 @@ export function playScene({ host, scene, actors, backgrounds, art, still = false
   host.innerHTML = `<div class="stage"><div class="world"><img class="back" alt=""><div class="troupe"></div><img class="front" alt=""></div></div><div class="stands">${["left", "right"].map(s => `<div class="stand ${s}"><img alt=""><img alt=""></div>`).join("")}</div><div class="marks"></div><div class="veil"></div><div class="talk" hidden><img class="who" alt=""><b></b><p aria-live="polite"></p><i class="more"></i></div><button class="skip">건너뛰기</button>`;
   const $ = q => host.querySelector(q), world = $(".world"), back = $(".back"), front = $(".front"), veil = $(".veil"), talk = $(".talk"), cast = {}, now = () => performance.now();
   const stands = { left: null, right: null }, slots = Object.fromEntries(["left", "right"].map(s => [s, { el: $(".stand." + s), at: 0, n: 0 }])), standBox = $(".stands"), marks = $(".marks"), keep = [];
-  let lift = 0, aim = 0, quiet = 0, bubbles = [], W = 0, H = 0, unit = 0, bg = null, cam = { x: 50, zoom: 1, y: 0 }, moves = [], waiting = null, raf = 0, dead = false, last = 0, clock = 0, tapped = -1e9, shade = 0;
+  const props = {}; let pic = null; let lift = 0, aim = 0, quiet = 0, bubbles = [], W = 0, H = 0, unit = 0, bg = null, cam = { x: 50, zoom: 1, y: 0 }, moves = [], waiting = null, raf = 0, dead = false, last = 0, clock = 0, tapped = -1e9, shade = 0;
 
   /* 배치: 배경의 바닥선을 무대의 바닥선(66%)에 맞추고, 어느 쪽도 비지 않을 만큼만 키운다 */
   function layBg() {
@@ -29,11 +29,13 @@ export function playScene({ host, scene, actors, backgrounds, art, still = false
   function measure() { W = host.clientWidth; H = host.clientHeight; unit = Math.min(W, H * .6) / 100; layBg(); laySt(); if (still) lift = aim; paint(); }
   function paint() {
     if (!W) return; const z = cam.zoom, span = (bg && bg.span) || 1, x = Math.min(0, Math.max(W - W * span * z, W / 2 - cam.x / 100 * W * z)), y = Math.min(0, Math.max(H - H * z, H * GROUND * (1 - z) + cam.y / 100 * H * z)) - lift;
-    world.style.transform = `translate(${x}px,${y}px) scale(${z})`; for (const a of Object.values(cast)) draw(a); veil.style.opacity = shade;
+    world.style.transform = `translate(${x}px,${y}px) scale(${z})`; for (const o of Object.values(props)) place(o); for (const a of Object.values(cast)) draw(a); veil.style.opacity = shade;
     for (const b of bubbles) { const a = b.a, w = b.el.offsetWidth, c = x + a.x / 100 * W * z, top = y + (H * GROUND - (a.size * a.s.k * (1 - a.head / 192) + a.y + a.up) * unit) * z, l = Math.max(8, Math.min(W - w - 8, c - w / 2)); b.el.style.transform = `translate(${l}px,${Math.max(60, top - 8) - b.el.offsetHeight}px)`; b.el.style.setProperty("--tail", Math.max(12, Math.min(w - 12, c - l)) + "px"); }
   }
+  /** 소품. 크기와 자리는 무대 폭의 %, 축(pivot)이 (x, 바닥선 위 y)에 놓이고 돌리기·높이도 축을 중심으로 한다 */
+  function place(o) { const u = W / 100, [px, py] = o.pivot, s = o.el.style; s.width = o.w * u + "px"; s.height = o.h * u + "px"; s.left = (o.x - px * o.w) * u + "px"; s.top = H * GROUND - (o.y + py * o.h) * u + "px"; s.transformOrigin = `${px * 100}% ${py * 100}%`; s.transform = `rotate(${o.rot}deg) scaleY(${o.sy})`; s.opacity = o.alpha; }
   function draw(a) {
-    a.s.pose(a.act || a.pose, still ? 0 : clock - a.since); const w = a.size * unit, t = a.s.turn(a.dir); a.s.el.style.width = a.s.el.style.height = w + "px"; a.s.el.style.opacity = a.alpha; a.s.el.style.transform = `translate(${a.x / 100 * W - a.s.fx * w}px,${H * GROUND - w - (a.y + a.up) * unit}px) ${t}`;
+    a.s.pose(a.act || a.pose, still ? 0 : clock - a.since, a.dir); const w = a.size * unit, t = a.s.turn(a.dir); a.s.el.style.width = a.s.el.style.height = w + "px"; a.s.el.style.opacity = a.alpha; a.s.el.style.transform = `translate(${a.x / 100 * W - a.s.fx * w}px,${H * GROUND - w - (a.y + a.up) * unit}px) ${t}`;
   }
   function frame(t) { if (dead) return; const dt = Math.min(100, last ? t - last : 16); last = t; clock += dt; if (talk.hidden && !open()) { quiet += dt; if (quiet > 260) aim = 0; } else quiet = 0; lift = still || Math.abs(aim - lift) < .5 ? aim : lift + (aim - lift) * (1 - Math.exp(-dt / 70)); for (const m of moves.slice()) { m.t += dt; if (m.t >= m.ms) settle(m); else m.fn(m.t / m.ms); } paint(); raf = requestAnimationFrame(frame); }
   function settle(m) { if (m.done) return; m.done = true; moves = moves.filter(x => x !== m); m.fn(1); m.ok(); }
@@ -85,6 +87,13 @@ export function playScene({ host, scene, actors, backgrounds, art, still = false
     say: c => speak(c, "say"), think: c => speak(c, "think"), tell: c => speak(c, "tell"),
     camera(c) { const a = { ...cam }, b = { ...cam, ...("x" in c ? { x: c.x } : {}), ...("zoom" in c ? { zoom: c.zoom } : {}), ...("y" in c ? { y: c.y } : {}) }; return move(c.ms ?? 600, k => { const e = ease(k); cam = { x: a.x + (b.x - a.x) * e, zoom: a.zoom + (b.zoom - a.zoom) * e, y: a.y + (b.y - a.y) * e }; }); },
     async bg(c) { if (c.via === "cut") return setBg(c.id); const ms = (c.ms ?? 600) / 2; await dim(1, ms, c.via === "white" ? "#fff" : "#05090f"); await setBg(c.id); await dim(0, ms); },
+    /** 소품을 옮기고 돌린다. 적은 칸만 바뀐다 */
+    prop(c) { const o = props[c.id], keys = ["x", "y", "rot", "sy", "alpha"].filter(k => k in c), from = keys.map(k => o[k]); return move(c.ms ?? 500, t => keys.forEach((k, i) => { o[k] = from[i] + (c[k] - from[i]) * ease(t); })); },
+    /** 필드 위에 삽화 한 장. 대사와 일러스트보다 뒤, 터치를 막지 않는다 */
+    async picture(c) {
+      const old = pic, el = c.off ? null : document.createElement("div"), ms = c.ms ?? 220; pic = el; if (el) { el.className = "picture" + (c.back ? " back" : ""); el.style.cssText = `--x:${c.x ?? 50}%;--y:${c.y ?? 38}%;--w:${c.w ?? 100}%;opacity:0`; if (c.back) { const b = new Image(); b.alt = ""; b.src = art(c.art); el.append(b); } const i = new Image(); i.className = "main"; i.alt = c.alt; i.src = art(c.art); el.append(i); await ready(i); if (dead) return; standBox.before(el); }
+      await move(ms, k => { if (el) el.style.opacity = k; else if (old) old.style.opacity = 1 - k; }); if (old) old.remove();
+    },
     async music(c) { if (!dead) music(c.id); }, async sound(c) { if (!dead) sound(c.id); },
     fade: c => dim(c.to === "clear" ? 0 : 1, c.ms ?? 500, c.to === "clear" ? null : c.to === "white" ? "#fff" : "#05090f"),
     wait: c => move(c.ms, null), all: c => Promise.all(c.steps.map(step)), async seq(c) { for (const x of c.steps) { if (dead) return; await step(x); } }
@@ -92,7 +101,7 @@ export function playScene({ host, scene, actors, backgrounds, art, still = false
   const step = c => dead ? undefined : DO[c.do](c);
 
   /** 이 장면에 나올 일러스트와 배경을 미리 풀어 둔다 */
-  function preload() { const want = new Set(), look = list => { for (const c of list) { if (c.steps) look(c.steps); if (c.do === "bg") want.add(backgrounds[c.id].art); if (["say", "think", "stand"].includes(c.do) && c.who && scene.talk !== "small") { const d = actors[cast[c.who] ? cast[c.who].id : c.who], f = d && d.stand && d.stand.faces; if (f) want.add(f[c.face] || f.default); } } }; look(scene.steps); for (const k of want) { const i = new Image(); i.src = art(k); if (i.decode) i.decode().catch(() => { }); keep.push(i); } }
+  function preload() { const want = new Set(), look = list => { for (const c of list) { if (c.steps) look(c.steps); if (c.do === "bg") want.add(backgrounds[c.id].art); if (c.do === "picture" && c.art) want.add(c.art); if (["say", "think", "stand"].includes(c.do) && c.who && scene.talk !== "small") { const d = actors[cast[c.who] ? cast[c.who].id : c.who], f = d && d.stand && d.stand.faces; if (f) want.add(f[c.face] || f.default); } } }; look(scene.steps); for (const k of want) { const i = new Image(); i.src = art(k); if (i.decode) i.decode().catch(() => { }); keep.push(i); } }
 
   function end(how) { if (dead) return; destroy(); onEnd(how); }
   function destroy() { if (dead) return; dead = true; cancelAnimationFrame(raf); size.disconnect(); for (const m of moves) { m.done = true; m.ok(); } moves = []; bubbles = []; keep.length = 0; if (waiting) waiting(); host.innerHTML = ""; }
@@ -105,8 +114,9 @@ export function playScene({ host, scene, actors, backgrounds, art, still = false
 
   (async () => {
     const S = scene.start; for (const [k, c] of Object.entries(S.cast || {})) { const id = c.actor || k, def = actors[id], s = createSprite(def, art(def.sheet)); cast[k] = { id, s, head: def.head || 0, x: c.x, y: c.y || 0, up: 0, dir: c.dir || "right", pose: c.pose || "idle", act: null, since: 0, size: c.size || def.size || 40, alpha: c.hidden ? 0 : 1, hidden: !!c.hidden }; s.el.hidden = !!c.hidden; s.el.style.zIndex = c.z || 0; s.el.dataset.who = k; $(".troupe").append(s.el); }
+    for (const [k, c] of Object.entries(S.props || {})) { const el = new Image(); el.alt = ""; el.className = "prop"; el.src = art(c.art); el.style.zIndex = c.z ?? -1; props[k] = { el, x: c.x, y: c.y || 0, w: c.w, h: c.h, pivot: c.pivot || [.5, 1], rot: c.rot || 0, sy: c.sy ?? 1, alpha: c.alpha ?? 1 }; $(".troupe").append(el); }
     if (S.camera) cam = { ...cam, ...S.camera }; else cam.x = 50; if ("music" in S) music(S.music); await setBg(S.bg); preload(); if (dead) return; measure(); raf = requestAnimationFrame(frame);
     for (const c of scene.steps) { await step(c); if (dead) return; } end("done");
   })().catch(e => { console.error(e); end("error"); });
-  return { next, skip: () => end("skip"), destroy, get cast() { return Object.fromEntries(Object.entries(cast).map(([k, a]) => [k, { x: a.x, up: a.up, dir: a.dir, pose: a.pose, act: a.act, hidden: a.hidden }])); }, get camera() { return { ...cam }; }, get stands() { return { left: stands.left && { ...stands.left }, right: stands.right && { ...stands.right } }; }, get ground() { return H * GROUND - lift; }, get settled() { return lift === aim; }, get busy() { return moves.length; } };
+  return { next, skip: () => end("skip"), destroy, get cast() { return Object.fromEntries(Object.entries(cast).map(([k, a]) => [k, { x: a.x, up: a.up, dir: a.dir, pose: a.pose, act: a.act, hidden: a.hidden }])); }, get camera() { return { ...cam }; }, get props() { return Object.fromEntries(Object.entries(props).map(([k, o]) => [k, { x: o.x, y: o.y, rot: o.rot, sy: o.sy, alpha: o.alpha }])); }, get picture() { return !!pic; }, get stands() { return { left: stands.left && { ...stands.left }, right: stands.right && { ...stands.right } }; }, get ground() { return H * GROUND - lift; }, get settled() { return lift === aim; }, get busy() { return moves.length; } };
 }
